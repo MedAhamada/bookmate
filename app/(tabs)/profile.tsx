@@ -5,10 +5,10 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Alert,
+  Alert, TextStyle, StyleProp
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
-import { lightTheme, darkTheme } from '@/constants/theme';
+import { lightTheme, darkTheme, Theme } from '@/constants/theme';
 import {
   UserCircle,
   Mail,
@@ -21,11 +21,12 @@ import {
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Edge } from 'react-native-safe-area-context';
 
 export default function ProfileScreen() {
   const { user, signOut, colorScheme, toggleColorScheme } = useAuth();
   const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
-  const styles = createStyles(theme);
+  const styles: Record<string, StyleProp<any>> = createStyles(theme);
   const router = useRouter();
 
   const handleSignOut = () => {
@@ -47,7 +48,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom'] as Edge[]}>
       <ScrollView>
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Profil</Text>
@@ -86,7 +87,7 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Paramètres</Text>
+          <Text style={styles.sectionTitle as StyleProp<TextStyle>}>Paramètres</Text>
           <View style={styles.settingsCard}>
             <TouchableOpacity
               style={styles.settingItem}
@@ -127,14 +128,14 @@ export default function ProfileScreen() {
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>Version 1.0.0</Text>
-          <Text style={styles.footerText}>Ma Bibliothèque</Text>
+          <Text style={styles.footerText}>Bookmate</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
-const createStyles = (theme: typeof lightTheme) =>
+const createStyles = (theme: Theme) =>
   StyleSheet.create({
     container: {
       flex: 1,

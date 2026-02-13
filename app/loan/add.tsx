@@ -19,6 +19,8 @@ import { ArrowLeft, Plus } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Picker } from '@react-native-picker/picker';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { formatDateDisplay, getDefaultReturnDate, parseDateYMD } from '@/util/date';
 
 export default function AddLoanScreen() {
   const { bookId } = useLocalSearchParams();
@@ -35,7 +37,12 @@ export default function AddLoanScreen() {
     typeof bookId === 'string' ? bookId : ''
   );
   const [selectedBorrowerId, setSelectedBorrowerId] = useState<string>('');
-  const [expectedReturnDate, setExpectedReturnDate] = useState('');
+  const defaultReturnDate = getDefaultReturnDate();
+  const [expectedReturnDate, setExpectedReturnDate] = useState(defaultReturnDate);
+  const [selectedReturnDate, setSelectedReturnDate] = useState(() =>
+    parseDateYMD(defaultReturnDate)
+  );
+  const [showDatePicker, setShowDatePicker] = useState(false);
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<any>({});
 
@@ -61,12 +68,6 @@ export default function AddLoanScreen() {
     } finally {
       setLoadingData(false);
     }
-  };
-
-  const getDefaultReturnDate = () => {
-    const date = new Date();
-    date.setDate(date.getDate() + 14);
-    return date.toISOString().split('T')[0];
   };
 
   const validateForm = (): boolean => {
@@ -133,7 +134,7 @@ export default function AddLoanScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -234,22 +235,45 @@ export default function AddLoanScreen() {
 
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
-                Date de retour prévue <Text style={styles.required}>*</Text>
+                Date de retour prevue <Text style={styles.required}>*</Text>
               </Text>
-              <TextInput
-                style={[styles.input, errors.date && styles.inputError]}
-                placeholder={getDefaultReturnDate()}
-                placeholderTextColor={theme.textTertiary}
-                value={expectedReturnDate}
-                onChangeText={(value) => {
-                  setExpectedReturnDate(value);
-                  if (errors.date) {
-                    setErrors((prev: any) => ({ ...prev, date: undefined }));
+              <TouchableOpacity
+                style={[styles.input, styles.dateButton, errors.date && styles.inputError]}
+                onPress={() => setShowDatePicker(true)}
+                disabled={loading}
+              >
+                <Text
+                  style={
+                    expectedReturnDate
+                      ? styles.dateText
+                      : [styles.dateText, styles.datePlaceholder]
                   }
-                }}
-                editable={!loading}
-              />
-              <Text style={styles.helperText}>Format: AAAA-MM-JJ</Text>
+                >
+                  {expectedReturnDate
+                    ? formatDateDisplay(selectedReturnDate)
+                    : formatDateDisplay(parseDateYMD(getDefaultReturnDate()))}
+                </Text>
+              </TouchableOpacity>
+              {showDatePicker && (
+                <DateTimePicker
+                  value={selectedReturnDate}
+                  mode="date"
+                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                  onChange={(_, date) => {
+                    if (Platform.OS !== 'ios') {
+                      setShowDatePicker(false);
+                    }
+                    if (date) {
+                      setSelectedReturnDate(date);
+                      setExpectedReturnDate(formatDateYMD(date));
+                      if (errors.date) {
+                        setErrors((prev: any) => ({ ...prev, date: undefined }));
+                      }
+                    }
+                  }}
+                />
+              )}
+              <Text style={styles.helperText}>Format: JJ/MM/AAAA</Text>
               {errors.date && <Text style={styles.errorText}>{errors.date}</Text>}
             </View>
 
@@ -365,6 +389,16 @@ const createStyles = (theme: typeof lightTheme) =>
       paddingHorizontal: 16,
       fontSize: 16,
       color: theme.text,
+    },
+    dateButton: {
+      justifyContent: 'center',
+    },
+    dateText: {
+      fontSize: 16,
+      color: theme.text,
+    },
+    datePlaceholder: {
+      color: theme.textTertiary,
     },
     inputError: {
       borderColor: theme.error,

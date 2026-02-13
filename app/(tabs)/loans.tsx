@@ -6,7 +6,7 @@ import {
   FlatList,
   TouchableOpacity,
   RefreshControl,
-  ActivityIndicator,
+  ActivityIndicator, StyleProp
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
@@ -14,12 +14,12 @@ import { supabase } from '@/lib/supabase';
 import { LoanWithDetails } from '@/types/database';
 import { Plus, Calendar, User, ArrowLeft } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 
 export default function LoansScreen() {
   const { colorScheme } = useAuth();
   const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
-  const styles = createStyles(theme);
+  const styles: Record<string, StyleProp<any>> = createStyles(theme);
   const router = useRouter();
 
   const [loans, setLoans] = useState<LoanWithDetails[]>([]);
@@ -208,7 +208,7 @@ export default function LoansScreen() {
   const filteredLoans = getFilteredLoans();
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom'] as Edge[]}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Mes Prêts</Text>
         <TouchableOpacity

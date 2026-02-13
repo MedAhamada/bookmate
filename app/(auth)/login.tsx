@@ -58,7 +58,7 @@ export default function LoginScreen() {
           <View style={styles.iconContainer}>
             <BookOpen size={48} color={theme.primary} />
           </View>
-          <Text style={styles.title}>Ma Bibliothèque</Text>
+          <Text style={styles.title}>Bookmate</Text>
           <Text style={styles.subtitle}>Connectez-vous à votre compte</Text>
         </View>
 

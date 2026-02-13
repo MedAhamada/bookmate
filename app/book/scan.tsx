@@ -5,19 +5,19 @@ import {
   StyleSheet,
   TouchableOpacity,
   Alert,
-  ActivityIndicator,
+  ActivityIndicator, StyleProp
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
 import { ArrowLeft, ScanLine } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 
 export default function ScanBarcodeScreen() {
   const { colorScheme } = useAuth();
   const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
-  const styles = createStyles(theme);
+  const styles: StyleProp<any> = createStyles(theme);
   const router = useRouter();
 
   const [permission, requestPermission] = useCameraPermissions();
@@ -114,7 +114,7 @@ export default function ScanBarcodeScreen() {
 
   if (!permission.granted) {
     return (
-      <SafeAreaView style={styles.container} edges={['top']}>
+      <SafeAreaView style={styles.container} edges={['top', 'bottom'] as Edge[]}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
             <ArrowLeft size={24} color={theme.text} />
@@ -138,7 +138,7 @@ export default function ScanBarcodeScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={styles.container} edges={['top', 'bottom'] as Edge[]}>
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}
