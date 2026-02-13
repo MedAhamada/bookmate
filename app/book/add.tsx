@@ -34,7 +34,7 @@ export default function AddBookScreen() {
     authors: authors as string || '',
     isbn: isbn as string || '',
     genre: '',
-    cover_image_url: '',
+    cover_image_url: cover as string || '',
     description: '',
   });
   const [errors, setErrors] = useState<Partial<BookFormData>>({});

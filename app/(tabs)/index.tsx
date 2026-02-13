@@ -8,6 +8,7 @@ import {
   TextInput,
   RefreshControl,
   ActivityIndicator,
+  Image,
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
@@ -87,7 +88,11 @@ export default function LibraryScreen() {
     >
       <View style={styles.bookCover}>
         {item.cover_image_url ? (
-          <Text style={styles.bookCoverText}>📖</Text>
+          <Image
+            source={{ uri: item.cover_image_url }}
+            style={styles.bookCoverImage}
+            resizeMode="cover"
+          />
         ) : (
           <BookOpenIcon size={32} color={theme.textTertiary} />
         )}
@@ -327,6 +332,12 @@ const createStyles = (theme: typeof lightTheme) =>
       justifyContent: 'center',
       alignItems: 'center',
       marginRight: 12,
+      overflow: 'hidden',
+    },
+    bookCoverImage: {
+      width: 80,
+      height: 120,
+      borderRadius: 8,
     },
     bookCoverText: {
       fontSize: 40,

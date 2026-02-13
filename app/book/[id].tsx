@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   Alert,
+  Image,
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
@@ -118,9 +119,15 @@ export default function BookDetailScreen() {
       <ScrollView style={styles.content}>
         <View style={styles.coverContainer}>
           {book.cover_image_url ? (
-            <View style={styles.coverPlaceholder}>
-              <Text style={styles.coverEmoji}>📖</Text>
-            </View>
+            <Image
+              source={{ uri: book.cover_image_url }}
+              style={styles.coverImage}
+              resizeMode="cover"
+              onError={() => {
+                // En cas d'erreur de chargement, afficher le placeholder
+                console.log('Erreur de chargement de l\'image');
+              }}
+            />
           ) : (
             <View style={styles.coverPlaceholder}>
               <BookOpen size={48} color={theme.textTertiary} />
@@ -243,6 +250,11 @@ const createStyles = (theme: typeof lightTheme) =>
     coverContainer: {
       alignItems: 'center',
       paddingVertical: 32,
+    },
+    coverImage: {
+      width: 160,
+      height: 240,
+      borderRadius: 12,
     },
     coverPlaceholder: {
       width: 160,
