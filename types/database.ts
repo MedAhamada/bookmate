@@ -1,0 +1,68 @@
+export type BookStatus = 'available' | 'borrowed';
+
+export type LoanStatus = 'active' | 'returned' | 'overdue';
+
+export interface Book {
+  id: string;
+  user_id: string;
+  title: string;
+  authors: string;
+  isbn?: string;
+  genre?: string;
+  cover_image_url?: string;
+  description?: string;
+  status: BookStatus;
+  added_date: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Borrower {
+  id: string;
+  user_id: string;
+  name: string;
+  email?: string;
+  phone?: string;
+  created_at: string;
+}
+
+export interface Loan {
+  id: string;
+  book_id: string;
+  borrower_id: string;
+  user_id: string;
+  loan_date: string;
+  expected_return_date: string;
+  actual_return_date?: string;
+  status: LoanStatus;
+  notes?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LoanWithDetails extends Loan {
+  book: Book;
+  borrower: Borrower;
+}
+
+export interface BookFormData {
+  title: string;
+  authors: string;
+  isbn?: string;
+  genre?: string;
+  cover_image_url?: string;
+  description?: string;
+}
+
+export interface BorrowerFormData {
+  name: string;
+  email?: string;
+  phone?: string;
+}
+
+export interface LoanFormData {
+  book_id: string;
+  borrower_id: string;
+  expected_return_date: string;
+  notes?: string;
+}

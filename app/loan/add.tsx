@@ -1,0 +1,406 @@
+import React, { useState, useEffect } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TextInput,
+  TouchableOpacity,
+  ScrollView,
+  KeyboardAvoidingView,
+  Platform,
+  ActivityIndicator,
+  Alert,
+} from 'react-native';
+import { useAuth } from '@/contexts/AuthContext';
+import { lightTheme, darkTheme } from '@/constants/theme';
+import { supabase } from '@/lib/supabase';
+import { Book, Borrower } from '@/types/database';
+import { ArrowLeft, Plus } from 'lucide-react-native';
+import { useRouter, useLocalSearchParams } from 'expo-router';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Picker } from '@react-native-picker/picker';
+
+export default function AddLoanScreen() {
+  const { bookId } = useLocalSearchParams();
+  const { user, colorScheme } = useAuth();
+  const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
+  const styles = createStyles(theme);
+  const router = useRouter();
+
+  const [loading, setLoading] = useState(false);
+  const [loadingData, setLoadingData] = useState(true);
+  const [books, setBooks] = useState<Book[]>([]);
+  const [borrowers, setBorrowers] = useState<Borrower[]>([]);
+  const [selectedBookId, setSelectedBookId] = useState<string>(
+    typeof bookId === 'string' ? bookId : ''
+  );
+  const [selectedBorrowerId, setSelectedBorrowerId] = useState<string>('');
+  const [expectedReturnDate, setExpectedReturnDate] = useState('');
+  const [notes, setNotes] = useState('');
+  const [errors, setErrors] = useState<any>({});
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    try {
+      const [booksRes, borrowersRes] = await Promise.all([
+        supabase.from('books').select('*').eq('status', 'available'),
+        supabase.from('borrowers').select('*').order('name'),
+      ]);
+
+      if (booksRes.error) throw booksRes.error;
+      if (borrowersRes.error) throw borrowersRes.error;
+
+      setBooks(booksRes.data || []);
+      setBorrowers(borrowersRes.data || []);
+    } catch (error) {
+      console.error('Error fetching data:', error);
+      Alert.alert('Erreur', 'Impossible de charger les données');
+    } finally {
+      setLoadingData(false);
+    }
+  };
+
+  const getDefaultReturnDate = () => {
+    const date = new Date();
+    date.setDate(date.getDate() + 14);
+    return date.toISOString().split('T')[0];
+  };
+
+  const validateForm = (): boolean => {
+    const newErrors: any = {};
+
+    if (!selectedBookId) {
+      newErrors.book = 'Veuillez sélectionner un livre';
+    }
+    if (!selectedBorrowerId) {
+      newErrors.borrower = 'Veuillez sélectionner un emprunteur';
+    }
+    if (!expectedReturnDate) {
+      newErrors.date = 'Veuillez saisir une date de retour prévue';
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleSubmit = async () => {
+    if (!validateForm()) {
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const { error: loanError } = await supabase.from('loans').insert([
+        {
+          book_id: selectedBookId,
+          borrower_id: selectedBorrowerId,
+          user_id: user!.id,
+          expected_return_date: expectedReturnDate,
+          notes: notes.trim() || null,
+          status: 'active',
+        },
+      ]);
+
+      if (loanError) throw loanError;
+
+      const { error: bookError } = await supabase
+        .from('books')
+        .update({ status: 'borrowed' })
+        .eq('id', selectedBookId);
+
+      if (bookError) throw bookError;
+
+      Alert.alert('Succès', 'Le prêt a été enregistré', [
+        { text: 'OK', onPress: () => router.back() },
+      ]);
+    } catch (error: any) {
+      Alert.alert('Erreur', error.message || 'Une erreur est survenue');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loadingData) {
+    return (
+      <View style={[styles.container, styles.centerContent]}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
+  }
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top']}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      >
+        <View style={styles.header}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.back()}
+            disabled={loading}
+          >
+            <ArrowLeft size={24} color={theme.text} />
+          </TouchableOpacity>
+          <Text style={styles.headerTitle}>Nouveau prêt</Text>
+          <View style={{ width: 40 }} />
+        </View>
+
+        <ScrollView
+          style={styles.content}
+          contentContainerStyle={styles.contentContainer}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.form}>
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>
+                Livre <Text style={styles.required}>*</Text>
+              </Text>
+              {books.length === 0 ? (
+                <Text style={styles.noDataText}>
+                  Aucun livre disponible. Ajoutez d'abord des livres à votre bibliothèque.
+                </Text>
+              ) : (
+                <View style={[styles.pickerContainer, errors.book && styles.inputError]}>
+                  <Picker
+                    selectedValue={selectedBookId}
+                    onValueChange={(value) => {
+                      setSelectedBookId(value);
+                      if (errors.book) {
+                        setErrors((prev: any) => ({ ...prev, book: undefined }));
+                      }
+                    }}
+                    style={styles.picker}
+                    enabled={!loading}
+                  >
+                    <Picker.Item label="Sélectionner un livre..." value="" />
+                    {books.map((book) => (
+                      <Picker.Item key={book.id} label={book.title} value={book.id} />
+                    ))}
+                  </Picker>
+                </View>
+              )}
+              {errors.book && <Text style={styles.errorText}>{errors.book}</Text>}
+            </View>
+
+            <View style={styles.inputGroup}>
+              <View style={styles.labelRow}>
+                <Text style={styles.label}>
+                  Emprunteur <Text style={styles.required}>*</Text>
+                </Text>
+                <TouchableOpacity
+                  onPress={() => router.push('/borrower/add')}
+                  disabled={loading}
+                >
+                  <Plus size={20} color={theme.primary} />
+                </TouchableOpacity>
+              </View>
+              {borrowers.length === 0 ? (
+                <Text style={styles.noDataText}>
+                  Aucun emprunteur enregistré. Ajoutez d'abord un emprunteur.
+                </Text>
+              ) : (
+                <View style={[styles.pickerContainer, errors.borrower && styles.inputError]}>
+                  <Picker
+                    selectedValue={selectedBorrowerId}
+                    onValueChange={(value) => {
+                      setSelectedBorrowerId(value);
+                      if (errors.borrower) {
+                        setErrors((prev: any) => ({ ...prev, borrower: undefined }));
+                      }
+                    }}
+                    style={styles.picker}
+                    enabled={!loading}
+                  >
+                    <Picker.Item label="Sélectionner un emprunteur..." value="" />
+                    {borrowers.map((borrower) => (
+                      <Picker.Item
+                        key={borrower.id}
+                        label={borrower.name}
+                        value={borrower.id}
+                      />
+                    ))}
+                  </Picker>
+                </View>
+              )}
+              {errors.borrower && (
+                <Text style={styles.errorText}>{errors.borrower}</Text>
+              )}
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>
+                Date de retour prévue <Text style={styles.required}>*</Text>
+              </Text>
+              <TextInput
+                style={[styles.input, errors.date && styles.inputError]}
+                placeholder={getDefaultReturnDate()}
+                placeholderTextColor={theme.textTertiary}
+                value={expectedReturnDate}
+                onChangeText={(value) => {
+                  setExpectedReturnDate(value);
+                  if (errors.date) {
+                    setErrors((prev: any) => ({ ...prev, date: undefined }));
+                  }
+                }}
+                editable={!loading}
+              />
+              <Text style={styles.helperText}>Format: AAAA-MM-JJ</Text>
+              {errors.date && <Text style={styles.errorText}>{errors.date}</Text>}
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Notes (optionnel)</Text>
+              <TextInput
+                style={[styles.input, styles.textArea]}
+                placeholder="Notes supplémentaires..."
+                placeholderTextColor={theme.textTertiary}
+                value={notes}
+                onChangeText={setNotes}
+                multiline
+                numberOfLines={4}
+                textAlignVertical="top"
+                editable={!loading}
+              />
+            </View>
+
+            <TouchableOpacity
+              style={[
+                styles.submitButton,
+                (loading || books.length === 0 || borrowers.length === 0) &&
+                  styles.submitButtonDisabled,
+              ]}
+              onPress={handleSubmit}
+              disabled={loading || books.length === 0 || borrowers.length === 0}
+            >
+              {loading ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.submitButtonText}>Enregistrer le prêt</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
+
+const createStyles = (theme: typeof lightTheme) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: theme.background,
+    },
+    centerContent: {
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: 20,
+      paddingVertical: 16,
+      borderBottomWidth: 1,
+      borderBottomColor: theme.border,
+    },
+    backButton: {
+      width: 40,
+      height: 40,
+      justifyContent: 'center',
+      alignItems: 'flex-start',
+    },
+    headerTitle: {
+      fontSize: 18,
+      fontWeight: '600',
+      color: theme.text,
+    },
+    content: {
+      flex: 1,
+    },
+    contentContainer: {
+      padding: 20,
+    },
+    form: {
+      gap: 20,
+    },
+    inputGroup: {
+      gap: 8,
+    },
+    labelRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    label: {
+      fontSize: 14,
+      fontWeight: '600',
+      color: theme.text,
+    },
+    required: {
+      color: theme.error,
+    },
+    pickerContainer: {
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: 12,
+      overflow: 'hidden',
+    },
+    picker: {
+      height: 48,
+      color: theme.text,
+    },
+    input: {
+      height: 48,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: 12,
+      paddingHorizontal: 16,
+      fontSize: 16,
+      color: theme.text,
+    },
+    inputError: {
+      borderColor: theme.error,
+    },
+    textArea: {
+      height: 100,
+      paddingTop: 12,
+      paddingBottom: 12,
+    },
+    helperText: {
+      fontSize: 12,
+      color: theme.textTertiary,
+    },
+    errorText: {
+      fontSize: 12,
+      color: theme.error,
+    },
+    noDataText: {
+      fontSize: 14,
+      color: theme.textSecondary,
+      fontStyle: 'italic',
+    },
+    submitButton: {
+      height: 48,
+      backgroundColor: theme.primary,
+      borderRadius: 12,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginTop: 8,
+    },
+    submitButtonDisabled: {
+      opacity: 0.6,
+    },
+    submitButtonText: {
+      color: '#FFFFFF',
+      fontSize: 16,
+      fontWeight: '600',
+    },
+  });
