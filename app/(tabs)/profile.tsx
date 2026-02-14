@@ -48,7 +48,7 @@ export default function ProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom'] as Edge[]}>
+    <SafeAreaView style={styles.container} edges={['top'] as Edge[]}>
       <ScrollView>
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Profil</Text>

@@ -13,17 +13,17 @@ import {
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
-import { supabase } from '@/lib/supabase';
+import { findBook, updateBook } from '@/lib/api';
 import { BookFormData, Book } from '@/types/database';
 import { ArrowLeft } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 
 export default function EditBookScreen() {
   const { id } = useLocalSearchParams();
   const { colorScheme } = useAuth();
   const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
-  const styles = createStyles(theme);
+  const styles: any = createStyles(theme);
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
@@ -35,6 +35,10 @@ export default function EditBookScreen() {
     genre: '',
     cover_image_url: '',
     description: '',
+    // defaults for new fields
+    language: 'fr',
+    condition: 'good',
+    copies: 1,
   });
   const [errors, setErrors] = useState<Partial<BookFormData>>({});
 
@@ -46,11 +50,7 @@ export default function EditBookScreen() {
 
   const fetchBook = async () => {
     try {
-      const { data, error } = await supabase
-        .from('books')
-        .select('*')
-        .eq('id', id)
-        .maybeSingle();
+      const { data, error } = await findBook(id as string);
 
       if (error) throw error;
 
@@ -62,6 +62,9 @@ export default function EditBookScreen() {
           genre: data.genre || '',
           cover_image_url: data.cover_image_url || '',
           description: data.description || '',
+          language: data.language || 'fr',
+          condition: data.condition || 'good',
+          copies: typeof data.copies === 'number' ? data.copies : 1,
         });
       }
     } catch (error) {
@@ -94,17 +97,18 @@ export default function EditBookScreen() {
     setLoading(true);
 
     try {
-      const { error } = await supabase
-        .from('books')
-        .update({
-          title: formData.title.trim(),
-          authors: formData.authors.trim(),
-          isbn: formData.isbn?.trim() || null,
-          genre: formData.genre?.trim() || null,
-          cover_image_url: formData.cover_image_url?.trim() || null,
-          description: formData.description?.trim() || null,
-        })
-        .eq('id', id);
+      const { error } = await updateBook(id as string, {
+        title: formData.title.trim(),
+        authors: formData.authors.trim(),
+        isbn: formData.isbn?.trim() || null,
+        genre: formData.genre?.trim() || null,
+        cover_image_url: formData.cover_image_url?.trim() || null,
+        description: formData.description?.trim() || null,
+        // new fields
+        language: formData.language || 'fr',
+        condition: formData.condition || 'good',
+        copies: typeof formData.copies === 'number' ? formData.copies : 1,
+      } as any);
 
       if (error) throw error;
 
@@ -134,7 +138,7 @@ export default function EditBookScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={['top'] as Edge[]}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -237,6 +241,75 @@ export default function EditBookScreen() {
                 multiline
                 numberOfLines={4}
                 textAlignVertical="top"
+                editable={!loading}
+              />
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Langue</Text>
+              <View style={styles.selectRow}>
+                <TouchableOpacity
+                  style={[styles.selectOption, formData.language === 'fr' && styles.selectOptionActive]}
+                  onPress={() => updateFormData('language', 'fr')}
+                >
+                  <Text style={styles.selectText}>Français</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.selectOption, formData.language === 'en' && styles.selectOptionActive]}
+                  onPress={() => updateFormData('language', 'en')}
+                >
+                  <Text style={styles.selectText}>English</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.selectOption, formData.language === 'ar' && styles.selectOptionActive]}
+                  onPress={() => updateFormData('language', 'ar')}
+                >
+                  <Text style={styles.selectText}>العربية</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>État</Text>
+              <View style={styles.selectRow}>
+                <TouchableOpacity
+                  style={[styles.selectOption, formData.condition === 'new' && styles.selectOptionActive]}
+                  onPress={() => updateFormData('condition', 'new')}
+                >
+                  <Text style={styles.selectText}>Neuf</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.selectOption, formData.condition === 'very_good' && styles.selectOptionActive]}
+                  onPress={() => updateFormData('condition', 'very_good')}
+                >
+                  <Text style={styles.selectText}>Très bon</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.selectOption, formData.condition === 'good' && styles.selectOptionActive]}
+                  onPress={() => updateFormData('condition', 'good')}
+                >
+                  <Text style={styles.selectText}>Bon</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.selectOption, formData.condition === 'poor' && styles.selectOptionActive]}
+                  onPress={() => updateFormData('condition', 'poor')}
+                >
+                  <Text style={styles.selectText}>Mauvais</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={styles.label}>Nombre d'exemplaires</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="1"
+                keyboardType="numeric"
+                value={String(formData.copies ?? 1)}
+                onChangeText={(value) => {
+                  const n = parseInt(value || '0', 10);
+                  setFormData((prev) => ({ ...prev, copies: isNaN(n) ? 1 : Math.max(1, n) }));
+                }}
                 editable={!loading}
               />
             </View>
@@ -346,5 +419,30 @@ const createStyles = (theme: typeof lightTheme) =>
       color: '#FFFFFF',
       fontSize: 16,
       fontWeight: '600',
+    },
+    selectRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      height: 48,
+      backgroundColor: theme.surface,
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: 12,
+      paddingHorizontal: 16,
+    },
+    selectOption: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingVertical: 12,
+      borderRadius: 12,
+    },
+    selectOptionActive: {
+      backgroundColor: theme.primary,
+    },
+    selectText: {
+      fontSize: 16,
+      color: theme.text,
     },
   });

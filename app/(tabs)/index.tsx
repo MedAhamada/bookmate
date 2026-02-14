@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
-import { supabase } from '@/lib/supabase';
+import { findBooks } from '@/lib/api';
 import { Book } from '@/types/database';
 import { Plus, Search, Filter, BookOpen as BookOpenIcon } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
@@ -41,10 +41,8 @@ export default function LibraryScreen() {
 
   const fetchBooks = async () => {
     try {
-      const { data, error } = await supabase
-        .from('books')
-        .select('*')
-        .order('added_date', { ascending: false });
+      const { data, error } = await findBooks();
+      console.log('data', data);
 
       if (error) throw error;
       setBooks(data || []);
@@ -147,7 +145,7 @@ export default function LibraryScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Ma Bibliothèque</Text>
         <TouchableOpacity

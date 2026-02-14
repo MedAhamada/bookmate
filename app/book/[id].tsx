@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
-import { supabase } from '@/lib/supabase';
+import { findBook, deleteBook } from '@/lib/api';
 import { Book } from '@/types/database';
 import { ArrowLeft, Edit, Trash2, BookOpen } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -21,7 +21,7 @@ export default function BookDetailScreen() {
   const { id } = useLocalSearchParams();
   const { colorScheme } = useAuth();
   const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
-  const styles = createStyles(theme);
+  const styles: any = createStyles(theme);
   const router = useRouter();
 
   const [book, setBook] = useState<Book | null>(null);
@@ -35,11 +35,7 @@ export default function BookDetailScreen() {
 
   const fetchBook = async () => {
     try {
-      const { data, error } = await supabase
-        .from('books')
-        .select('*')
-        .eq('id', id)
-        .maybeSingle();
+      const { data, error } = await findBook(id as string);
 
       if (error) throw error;
       setBook(data);
@@ -62,10 +58,7 @@ export default function BookDetailScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              const { error } = await supabase
-                .from('books')
-                .delete()
-                .eq('id', id);
+              const { error } = await deleteBook(id as string);
 
               if (error) throw error;
 
@@ -92,13 +85,41 @@ export default function BookDetailScreen() {
   if (!book) {
     return (
       <View style={[styles.container, styles.centerContent]}>
-        <Text style={styles.errorText}>Livre introuvable</Text>
+        <Text style={styles.errorText as any}>Livre introuvable</Text>
       </View>
     );
   }
 
+  const languageLabel = (code?: string) => {
+    switch (code) {
+      case 'fr':
+        return 'Français';
+      case 'en':
+        return 'English';
+      case 'ar':
+        return 'العربية';
+      default:
+        return 'Français';
+    }
+  };
+
+  const conditionLabel = (code?: string) => {
+    switch (code) {
+      case 'new':
+        return 'Neuf';
+      case 'very_good':
+        return 'Très bon';
+      case 'good':
+        return 'Bon';
+      case 'poor':
+        return 'Mauvais';
+      default:
+        return 'Bon';
+    }
+  };
+
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={['top'] as any}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
           <ArrowLeft size={24} color={theme.text} />
@@ -106,7 +127,7 @@ export default function BookDetailScreen() {
         <View style={styles.headerActions}>
           <TouchableOpacity
             style={styles.iconButton}
-            onPress={() => router.push(`/book/edit/${id}`)}
+            onPress={() => router.push(`/book/edit/${id}` as any)}
           >
             <Edit size={20} color={theme.text} />
           </TouchableOpacity>
@@ -136,8 +157,8 @@ export default function BookDetailScreen() {
         </View>
 
         <View style={styles.infoSection}>
-          <Text style={styles.title}>{book.title}</Text>
-          <Text style={styles.authors}>{book.authors}</Text>
+          <Text style={styles.title as any}>{book.title}</Text>
+          <Text style={styles.authors as any}>{book.authors}</Text>
 
           <View
             style={[
@@ -152,7 +173,7 @@ export default function BookDetailScreen() {
               style={[
                 styles.statusText,
                 { color: book.status === 'available' ? theme.success : theme.warning },
-              ]}
+              ] as any}
             >
               {book.status === 'available' ? 'Disponible' : 'Emprunté'}
             </Text>
@@ -162,29 +183,45 @@ export default function BookDetailScreen() {
         <View style={styles.detailsSection}>
           {book.isbn && (
             <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>ISBN</Text>
-              <Text style={styles.detailValue}>{book.isbn}</Text>
+              <Text style={styles.detailLabel as any}>ISBN</Text>
+              <Text style={styles.detailValue as any}>{book.isbn}</Text>
             </View>
           )}
 
           {book.genre && (
             <View style={styles.detailRow}>
-              <Text style={styles.detailLabel}>Genre</Text>
-              <Text style={styles.detailValue}>{book.genre}</Text>
+              <Text style={styles.detailLabel as any}>Genre</Text>
+              <Text style={styles.detailValue as any}>{book.genre}</Text>
             </View>
           )}
 
+          {/* New details: language, condition, copies */}
           <View style={styles.detailRow}>
-            <Text style={styles.detailLabel}>Date d'ajout</Text>
-            <Text style={styles.detailValue}>
+            <Text style={styles.detailLabel as any}>Langue</Text>
+            <Text style={styles.detailValue as any}>{languageLabel(book.language)}</Text>
+          </View>
+
+          <View style={styles.detailRow}>
+            <Text style={styles.detailLabel as any}>État</Text>
+            <Text style={styles.detailValue as any}>{conditionLabel(book.condition)}</Text>
+          </View>
+
+          <View style={styles.detailRow}>
+            <Text style={styles.detailLabel as any}>Exemplaires</Text>
+            <Text style={styles.detailValue as any}>{book.copies ?? 1}</Text>
+          </View>
+
+          <View style={styles.detailRow}>
+            <Text style={styles.detailLabel as any}>Date d'ajout</Text>
+            <Text style={styles.detailValue as any}>
               {new Date(book.added_date).toLocaleDateString('fr-FR')}
             </Text>
           </View>
 
           {book.description && (
             <View style={styles.descriptionContainer}>
-              <Text style={styles.detailLabel}>Description</Text>
-              <Text style={styles.description}>{book.description}</Text>
+              <Text style={styles.detailLabel as any}>Description</Text>
+              <Text style={styles.description as any}>{book.description}</Text>
             </View>
           )}
         </View>
@@ -195,12 +232,12 @@ export default function BookDetailScreen() {
               style={styles.loanButton}
               onPress={() =>
                 router.push({
-                  pathname: '/loan/add',
-                  params: { bookId: book.id },
+                  pathname: '/loan/add' as any,
+                  params: { bookId: book!.id as string },
                 })
               }
             >
-              <Text style={styles.loanButtonText}>Prêter ce livre</Text>
+              <Text style={styles.loanButtonText as any}>Prêter ce livre</Text>
             </TouchableOpacity>
           </View>
         )}

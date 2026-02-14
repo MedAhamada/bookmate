@@ -10,11 +10,11 @@ import {
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
-import { supabase } from '@/lib/supabase';
 import { LoanWithDetails } from '@/types/database';
 import { Plus, Calendar, User, ArrowLeft } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
+import { findLoansWithDetails, returnLoanWithBookUpdate } from '@/lib/api';
 
 export default function LoansScreen() {
   const { colorScheme } = useAuth();
@@ -33,14 +33,7 @@ export default function LoansScreen() {
 
   const fetchLoans = async () => {
     try {
-      const { data, error } = await supabase
-        .from('loans')
-        .select(`
-          *,
-          book:books(*),
-          borrower:borrowers(*)
-        `)
-        .order('loan_date', { ascending: false });
+      const { data, error } = await findLoansWithDetails();
 
       if (error) throw error;
 
@@ -66,22 +59,9 @@ export default function LoansScreen() {
 
   const markAsReturned = async (loanId: string, bookId: string) => {
     try {
-      const { error: loanError } = await supabase
-        .from('loans')
-        .update({
-          status: 'returned',
-          actual_return_date: new Date().toISOString(),
-        })
-        .eq('id', loanId);
+      const { error } = await returnLoanWithBookUpdate(loanId, bookId);
 
-      if (loanError) throw loanError;
-
-      const { error: bookError } = await supabase
-        .from('books')
-        .update({ status: 'available' })
-        .eq('id', bookId);
-
-      if (bookError) throw bookError;
+      if (error) throw error;
 
       fetchLoans();
     } catch (error) {
@@ -208,7 +188,7 @@ export default function LoansScreen() {
   const filteredLoans = getFilteredLoans();
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom'] as Edge[]}>
+    <SafeAreaView style={styles.container} edges={['top'] as Edge[]}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Mes Prêts</Text>
         <TouchableOpacity

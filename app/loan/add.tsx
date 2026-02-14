@@ -9,24 +9,31 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Alert,
+  Alert, StyleProp
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
-import { supabase } from '@/lib/supabase';
 import { Book, Borrower } from '@/types/database';
+import { findAvailableBooks, findBorrowers, createLoanWithBookUpdate } from '@/lib/api';
 import { ArrowLeft, Plus } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { Picker } from '@react-native-picker/picker';
+import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { formatDateDisplay, getDefaultReturnDate, parseDateYMD } from '@/util/date';
+import SearchableSelect from '@/components/SearchableSelect';
+
+function formatDateYMD(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
 
 export default function AddLoanScreen() {
   const { bookId } = useLocalSearchParams();
   const { user, colorScheme } = useAuth();
   const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
-  const styles = createStyles(theme);
+  const styles: StyleProp<any> = createStyles(theme);
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
@@ -53,8 +60,8 @@ export default function AddLoanScreen() {
   const fetchData = async () => {
     try {
       const [booksRes, borrowersRes] = await Promise.all([
-        supabase.from('books').select('*').eq('status', 'available'),
-        supabase.from('borrowers').select('*').order('name'),
+        findAvailableBooks(),
+        findBorrowers(),
       ]);
 
       if (booksRes.error) throw booksRes.error;
@@ -95,25 +102,19 @@ export default function AddLoanScreen() {
     setLoading(true);
 
     try {
-      const { error: loanError } = await supabase.from('loans').insert([
+      const { error } = await createLoanWithBookUpdate(
         {
           book_id: selectedBookId,
           borrower_id: selectedBorrowerId,
           user_id: user!.id,
           expected_return_date: expectedReturnDate,
-          notes: notes.trim() || null,
+          notes: notes.trim() || undefined,
           status: 'active',
         },
-      ]);
+        selectedBookId
+      );
 
-      if (loanError) throw loanError;
-
-      const { error: bookError } = await supabase
-        .from('books')
-        .update({ status: 'borrowed' })
-        .eq('id', selectedBookId);
-
-      if (bookError) throw bookError;
+      if (error) throw error;
 
       Alert.alert('Succès', 'Le prêt a été enregistré', [
         { text: 'OK', onPress: () => router.back() },
@@ -134,7 +135,7 @@ export default function AddLoanScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={['top'] as Edge[]}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -166,24 +167,26 @@ export default function AddLoanScreen() {
                   Aucun livre disponible. Ajoutez d'abord des livres à votre bibliothèque.
                 </Text>
               ) : (
-                <View style={[styles.pickerContainer, errors.book && styles.inputError]}>
-                  <Picker
-                    selectedValue={selectedBookId}
-                    onValueChange={(value) => {
-                      setSelectedBookId(value);
-                      if (errors.book) {
-                        setErrors((prev: any) => ({ ...prev, book: undefined }));
-                      }
-                    }}
-                    style={styles.picker}
-                    enabled={!loading}
-                  >
-                    <Picker.Item label="Sélectionner un livre..." value="" />
-                    {books.map((book) => (
-                      <Picker.Item key={book.id} label={book.title} value={book.id} />
-                    ))}
-                  </Picker>
-                </View>
+                <SearchableSelect
+                  items={books.map((book) => ({
+                    id: book.id,
+                    label: book.title,
+                    subtitle: book.authors,
+                  }))}
+                  selectedId={selectedBookId}
+                  onSelect={(value) => {
+                    setSelectedBookId(value);
+                    if (errors.book) {
+                      setErrors((prev: any) => ({ ...prev, book: undefined }));
+                    }
+                  }}
+                  placeholder="Sélectionner un livre..."
+                  searchPlaceholder="Rechercher par titre, auteur..."
+                  theme={theme}
+                  disabled={loading}
+                  error={!!errors.book}
+                  noItemsText="Aucun livre trouvé"
+                />
               )}
               {errors.book && <Text style={styles.errorText}>{errors.book}</Text>}
             </View>
@@ -205,28 +208,26 @@ export default function AddLoanScreen() {
                   Aucun emprunteur enregistré. Ajoutez d'abord un emprunteur.
                 </Text>
               ) : (
-                <View style={[styles.pickerContainer, errors.borrower && styles.inputError]}>
-                  <Picker
-                    selectedValue={selectedBorrowerId}
-                    onValueChange={(value) => {
-                      setSelectedBorrowerId(value);
-                      if (errors.borrower) {
-                        setErrors((prev: any) => ({ ...prev, borrower: undefined }));
-                      }
-                    }}
-                    style={styles.picker}
-                    enabled={!loading}
-                  >
-                    <Picker.Item label="Sélectionner un emprunteur..." value="" />
-                    {borrowers.map((borrower) => (
-                      <Picker.Item
-                        key={borrower.id}
-                        label={borrower.name}
-                        value={borrower.id}
-                      />
-                    ))}
-                  </Picker>
-                </View>
+                <SearchableSelect
+                  items={borrowers.map((borrower) => ({
+                    id: borrower.id,
+                    label: borrower.name,
+                    subtitle: borrower.email || borrower.phone || undefined,
+                  }))}
+                  selectedId={selectedBorrowerId}
+                  onSelect={(value) => {
+                    setSelectedBorrowerId(value);
+                    if (errors.borrower) {
+                      setErrors((prev: any) => ({ ...prev, borrower: undefined }));
+                    }
+                  }}
+                  placeholder="Sélectionner un emprunteur..."
+                  searchPlaceholder="Rechercher par nom, email, téléphone..."
+                  theme={theme}
+                  disabled={loading}
+                  error={!!errors.borrower}
+                  noItemsText="Aucun emprunteur trouvé"
+                />
               )}
               {errors.borrower && (
                 <Text style={styles.errorText}>{errors.borrower}</Text>

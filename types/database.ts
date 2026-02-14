@@ -2,6 +2,10 @@ export type BookStatus = 'available' | 'borrowed';
 
 export type LoanStatus = 'active' | 'returned' | 'overdue';
 
+// New small enums for language and condition (store codes in DB)
+export type BookLanguage = 'fr' | 'en' | 'ar';
+export type BookCondition = 'new' | 'very_good' | 'good' | 'poor';
+
 export interface Book {
   id: string;
   user_id: string;
@@ -12,6 +16,10 @@ export interface Book {
   cover_image_url?: string;
   description?: string;
   status: BookStatus;
+  // New fields
+  language?: BookLanguage;
+  condition?: BookCondition;
+  copies?: number;
   added_date: string;
   created_at: string;
   updated_at: string;
@@ -52,6 +60,10 @@ export interface BookFormData {
   genre?: string;
   cover_image_url?: string;
   description?: string;
+  // form fields for new features
+  language?: BookLanguage;
+  condition?: BookCondition;
+  copies?: number;
 }
 
 export interface BorrowerFormData {

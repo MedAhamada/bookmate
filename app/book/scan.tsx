@@ -114,7 +114,7 @@ export default function ScanBarcodeScreen() {
 
   if (!permission.granted) {
     return (
-      <SafeAreaView style={styles.container} edges={['top', 'bottom'] as Edge[]}>
+      <SafeAreaView style={styles.container} edges={['top'] as Edge[]}>
         <View style={styles.header}>
           <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
             <ArrowLeft size={24} color={theme.text} />
@@ -138,7 +138,7 @@ export default function ScanBarcodeScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom'] as Edge[]}>
+    <SafeAreaView style={styles.container} edges={['top'] as Edge[]}>
       <View style={styles.header}>
         <TouchableOpacity
           style={styles.backButton}

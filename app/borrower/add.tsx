@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
-import { supabase } from '@/lib/supabase';
+import { createBorrower } from '@/lib/api';
 import { BorrowerFormData } from '@/types/database';
 import { ArrowLeft } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
@@ -52,14 +52,12 @@ export default function AddBorrowerScreen() {
     setLoading(true);
 
     try {
-      const { error } = await supabase.from('borrowers').insert([
-        {
-          user_id: user!.id,
-          name: formData.name.trim(),
-          email: formData.email?.trim() || null,
-          phone: formData.phone?.trim() || null,
-        },
-      ]);
+      const { error } = await createBorrower({
+        user_id: user!.id,
+        name: formData.name.trim(),
+        email: formData.email?.trim() || null,
+        phone: formData.phone?.trim() || null,
+      } as any);
 
       if (error) throw error;
 
@@ -81,7 +79,7 @@ export default function AddBorrowerScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}

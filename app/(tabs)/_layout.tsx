@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { BookOpen, Users, UserCircle } from 'lucide-react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function TabLayout() {
   const { colorScheme } = useAuth();
