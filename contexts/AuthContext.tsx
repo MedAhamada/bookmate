@@ -15,6 +15,8 @@ interface AuthContextType {
   signOut: () => Promise<void>;
   colorScheme: ColorScheme;
   toggleColorScheme: () => void;
+  // secret code (readonly)
+  secretCode: string | null;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -25,6 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const systemColorScheme = useColorScheme();
   const [colorScheme, setColorScheme] = useState<ColorScheme>(systemColorScheme || 'light');
+  const [secretCode, setSecretCode] = useState<string | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -42,6 +45,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  // Load profile.secret_code when user changes
+  useEffect(() => {
+    let mounted = true;
+    const loadSecret = async () => {
+      if (!user) {
+        if (mounted) setSecretCode(null);
+        return;
+      }
+      try {
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('secret_code')
+          .eq('user_id', user.id)
+          .single();
+        if (error) {
+          // If the profile row doesn't exist yet, secretCode stays null
+          if (mounted) setSecretCode(null);
+        } else {
+          if (mounted) setSecretCode((data as any)?.secret_code ?? null);
+        }
+      } catch (e) {
+        if (mounted) setSecretCode(null);
+      }
+    };
+    loadSecret();
+    return () => {
+      mounted = false;
+    };
+  }, [user]);
 
   const signIn = async (email: string, password: string) => {
     const { error } = await login(email, password);
@@ -71,6 +104,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signOut,
     colorScheme,
     toggleColorScheme,
+    secretCode,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -24,7 +24,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Edge } from 'react-native-safe-area-context';
 
 export default function ProfileScreen() {
-  const { user, signOut, colorScheme, toggleColorScheme } = useAuth();
+  const { user, signOut, colorScheme, toggleColorScheme, secretCode } = useAuth();
   const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
   const styles: Record<string, StyleProp<any>> = createStyles(theme);
   const router = useRouter();
@@ -45,6 +45,21 @@ export default function ProfileScreen() {
         },
       ]
     );
+  };
+
+  const handleCopyCode = async () => {
+    if (!secretCode) return;
+    try {
+      if (typeof navigator !== 'undefined' && (navigator as any).clipboard && (navigator as any).clipboard.writeText) {
+        await (navigator as any).clipboard.writeText(secretCode);
+      } else {
+        const mod = await import('expo-clipboard');
+        await mod.setStringAsync(secretCode);
+      }
+      Alert.alert('Copié', "Le code confidentiel a été copié dans le presse-papiers.");
+    } catch (e) {
+      Alert.alert('Erreur', "Impossible de copier le code sur cette plateforme.");
+    }
   };
 
   return (
@@ -107,6 +122,26 @@ export default function ProfileScreen() {
                 {colorScheme === 'dark' ? 'Activé' : 'Désactivé'}
               </Text>
             </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Secret code section */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Informations</Text>
+          <View style={styles.settingsCard}>
+            <View style={styles.settingItem}>
+              <View style={styles.settingLeft}>
+                <Text style={styles.settingText}>Code confidentiel</Text>
+              </View>
+              <View style={styles.rowAlignCenter}>
+                <Text style={[styles.settingValue, { fontFamily: 'monospace', marginRight: 8 }]}>
+                  {secretCode ?? '-'}
+                </Text>
+                <TouchableOpacity onPress={handleCopyCode} disabled={!secretCode}>
+                  <Text style={[styles.link, { fontSize: 14 }]}>Copier</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
           </View>
         </View>
 
@@ -183,6 +218,10 @@ const createStyles = (theme: Theme) =>
       paddingHorizontal: 20,
       marginBottom: 24,
     },
+    rowAlignCenter: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
     sectionTitle: {
       fontSize: 18,
       fontWeight: '600',
@@ -253,5 +292,10 @@ const createStyles = (theme: Theme) =>
     footerText: {
       fontSize: 12,
       color: theme.textTertiary,
+    },
+    link: {
+      fontSize: 14,
+      color: theme.primary,
+      fontWeight: '600',
     },
   });

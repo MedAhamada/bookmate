@@ -78,3 +78,10 @@ export interface LoanFormData {
   expected_return_date: string;
   notes?: string;
 }
+
+// Profile type for user secret code
+export interface Profile {
+  user_id: string;
+  secret_code: string;
+  created_at: string;
+}
