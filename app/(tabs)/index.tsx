@@ -42,8 +42,6 @@ export default function LibraryScreen() {
   const fetchBooks = async () => {
     try {
       const { data, error } = await findBooks();
-      console.log('data', data);
-
       if (error) throw error;
       setBooks(data || []);
     } catch (error) {

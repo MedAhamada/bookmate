@@ -36,7 +36,6 @@ export default function ScanBarcodeScreen() {
       );
       const bookData = await response.json();
       const bookKey = `ISBN:${data}`;
-      console.log('bookData', bookData);
 
       if (bookData[bookKey]) {
         const book = bookData[bookKey];
