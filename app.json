@@ -4,10 +4,20 @@
     "slug": "bookmate",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/logo.png",
+    "icon": "./assets/images/app-icon-all.png",
     "scheme": "com.kandorlab.bookmate",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "android": {
+      "package": "com.wujeez.bookmate",
+      "icon": "./assets/images/app-icon-all.png",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/logo-foreground.png",
+        "backgroundImage": "./assets/images/background.png"
+      },
+      "allowBackup": false,
+      "edgeToEdgeEnabled": true
+    },
     "ios": {
       "supportsTablet": true
     },
@@ -18,6 +28,15 @@
         "expo-image-picker",
         {
           "photosPermission": "The app accesses your photos to let you share them with your friends."
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/logo-foreground.png",
+          "imageWidth": 300,
+          "resizeMode": "contain",
+          "backgroundColor": "#191015"
         }
       ],
         [
@@ -36,9 +55,6 @@
         "projectId": "518870e5-2001-409a-b494-ebcbf5071845"
       }
     },
-    "owner": "wujeez",
-    "android": {
-      "package": "com.wujeez.bookmate"
-    }
+    "owner": "wujeez"
   }
 }

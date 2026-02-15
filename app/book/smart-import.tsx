@@ -7,7 +7,6 @@ import {
   Image,
   Alert,
   ActivityIndicator,
-  FlatList,
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -25,7 +24,8 @@ export default function SmartImportScreen() {
   const params = useLocalSearchParams();
   const isbn = (params?.isbn as string) || '';
 
-  const [images, setImages] = useState<{ uri: string; name?: string; type?: string }[]>([]);
+  const [frontCover, setFrontCover] = useState<{ uri: string; name?: string; type?: string } | null>(null);
+  const [backCover, setBackCover] = useState<{ uri: string; name?: string; type?: string } | null>(null);
   const [loading, setLoading] = useState(false);
 
   const onPrimary = (theme as any).onPrimary || '#fff';
@@ -42,68 +42,71 @@ export default function SmartImportScreen() {
     })();
   }, []);
 
-  const takePhoto = async () => {
+  const takePhoto = async (target: 'front' | 'back') => {
     try {
       const result = await ImagePicker.launchCameraAsync({ quality: 0.8, allowsEditing: true });
       if (!result.canceled && (result as any).assets && (result as any).assets.length > 0) {
         const asset = (result as any).assets[0];
-        await addImage(asset.uri);
+        await addImageForTarget(target, asset.uri);
       }
     } catch (err) {
       Alert.alert('Erreur', 'Impossible de prendre la photo');
     }
   };
 
-  const pickFromGallery = async () => {
+  const pickFromGallery = async (target: 'front' | 'back') => {
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
         quality: 0.8,
-        allowsMultipleSelection: true,
+        allowsMultipleSelection: false,
       });
       if (!result.canceled && (result as any).assets && (result as any).assets.length > 0) {
-        for (const asset of (result as any).assets) {
-          if (images.length >= 5) break;
-          // eslint-disable-next-line no-await-in-loop
-          await addImage(asset.uri);
-        }
+        const asset = (result as any).assets[0];
+        await addImageForTarget(target, asset.uri);
       }
     } catch (err) {
       Alert.alert('Erreur', 'Impossible de sélectionner des images');
     }
   };
 
-  const addImage = async (uri: string) => {
-    if (images.length >= 5) {
-      Alert.alert('Limite atteinte', "Vous pouvez ajouter jusqu'à 5 photos");
-      return;
-    }
-
+  const addImageForTarget = async (target: 'front' | 'back', uri: string) => {
     try {
       const name = uri.split('/').pop();
-      setImages(prev => [...prev, { uri, name, type: 'image/jpeg' }]);
+      const file = { uri, name, type: 'image/jpeg' };
+
+      if (target === 'front') {
+        setFrontCover(file);
+      } else if (target === 'back') {
+        setBackCover(file);
+      }
     } catch (err) {
       console.error(err);
       Alert.alert('Erreur', "Impossible d'optimiser l'image");
     }
   };
 
-  const removeImage = (index: number) => {
-    setImages(prev => prev.filter((_, i) => i !== index));
-  };
+  const clearFront = () => setFrontCover(null);
+  const clearBack = () => setBackCover(null);
 
   const handleSend = async () => {
     if (!isbn) {
       Alert.alert('Erreur', "ISBN non fourni");
       return;
     }
-    if (images.length === 0) {
+
+    if (!frontCover && !backCover) {
       Alert.alert('Erreur', "Ajoutez au moins une photo");
       return;
     }
 
     setLoading(true);
     try {
-      const { data, error } = await smartImport(isbn, images);
+      const filesPayload = {
+        frontCover: frontCover || null,
+        backCover: backCover || null,
+      };
+
+      const { data, error } = await smartImport(isbn, filesPayload as any);
       if (error) throw error;
       const res: SmartImportResult = data as any;
       if (res.found) {
@@ -137,31 +140,62 @@ export default function SmartImportScreen() {
         <Text style={styles.isbn as any}>{isbn}</Text>
 
         <View style={styles.actionsRow}>
-          <TouchableOpacity style={[styles.actionButton, { backgroundColor: theme.primary }]} onPress={takePhoto}>
+          <TouchableOpacity style={[styles.actionButton, { backgroundColor: theme.primary }]} onPress={() => takePhoto('front')}>
             <Camera size={18} color={onPrimary} />
-            <Text style={styles.actionText as any}>Appareil photo</Text>
+            <Text style={styles.actionText as any}>Photo couv. avant</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={[styles.actionButton, { backgroundColor: theme.primary }]} onPress={pickFromGallery}>
+          <TouchableOpacity style={[styles.actionButton, { backgroundColor: theme.primary }]} onPress={() => pickFromGallery('front')}>
             <ImageIcon size={18} color={onPrimary} />
-            <Text style={styles.actionText as any}>Gallerie Photo</Text>
+            <Text style={styles.actionText as any}>Galerie couv. avant</Text>
           </TouchableOpacity>
         </View>
 
-        <FlatList
-          data={images}
-          horizontal
-          keyExtractor={(_, idx) => String(idx)}
-          contentContainerStyle={styles.previewList}
-          renderItem={({ item, index }) => (
-            <View style={styles.previewItem}>
-              <Image source={{ uri: item.uri }} style={styles.previewImage} />
-              <TouchableOpacity style={styles.removeButton} onPress={() => removeImage(index)}>
+        <View style={{ flexDirection: 'row', marginBottom: 12 } as any}>
+          {frontCover ? (
+            <View style={{ ...styles.previewItem, justifyContent: 'center', alignItems: 'center' } as any}>
+              <Image source={{ uri: frontCover.uri }} style={styles.previewImage} />
+              <TouchableOpacity style={styles.removeButton} onPress={clearFront}>
                 <Trash2 size={14} color={onPrimary} />
               </TouchableOpacity>
             </View>
+          ) : (
+            <View style={{ ...styles.previewItem, justifyContent: 'center', alignItems: 'center' } as any}>
+              <Text style={{ color: theme.textSecondary } as any}>Aucune couv. avant</Text>
+            </View>
           )}
-        />
+
+          <View style={{ flex: 1 }} />
+        </View>
+
+        <View style={styles.actionsRow}>
+          <TouchableOpacity style={[styles.actionButton, { backgroundColor: theme.primary }]} onPress={() => takePhoto('back')}>
+            <Camera size={18} color={onPrimary} />
+            <Text style={styles.actionText as any}>Photo couv. arrière</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={[styles.actionButton, { backgroundColor: theme.primary }]} onPress={() => pickFromGallery('back')}>
+            <ImageIcon size={18} color={onPrimary} />
+            <Text style={styles.actionText as any}>Galerie couv. arrière</Text>
+          </TouchableOpacity>
+        </View>
+
+        <View style={{ flexDirection: 'row', marginBottom: 12 } as any}>
+          {backCover ? (
+            <View style={{ ...styles.previewItem, justifyContent: 'center', alignItems: 'center' } as any}>
+              <Image source={{ uri: backCover.uri }} style={styles.previewImage} />
+              <TouchableOpacity style={styles.removeButton} onPress={clearBack}>
+                <Trash2 size={14} color={onPrimary} />
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={{ ...styles.previewItem, justifyContent: 'center', alignItems: 'center' } as any}>
+              <Text style={{ color: theme.textSecondary } as any}>Aucune couv. arrière</Text>
+            </View>
+          )}
+
+          <View style={{ flex: 1 }} />
+        </View>
 
         <TouchableOpacity style={[styles.sendButton, { backgroundColor: theme.primary }]} onPress={handleSend} disabled={loading}>
           {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.sendText as any}>Envoyer</Text>}
@@ -264,4 +298,3 @@ const createStyles = (theme: any) =>
       fontSize: 16,
     },
   });
-
