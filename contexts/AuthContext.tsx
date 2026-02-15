@@ -83,7 +83,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUp = async (email: string, password: string) => {
     const { error } = await register(email, password);
-    if (error) throw error;
+    if (error) {
+      console.error(error);
+      throw error;
+    }
   };
 
   const signOut = async () => {

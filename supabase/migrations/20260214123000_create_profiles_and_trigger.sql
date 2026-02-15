@@ -32,7 +32,8 @@ CREATE POLICY "Users can delete own profile"
 -- Do NOT create a policy allowing UPDATE of secret_code to prevent modification
 -- If in future other fields are added, create a policy that allows updating specific fields only.
 
--- Function to generate a unique 5-char alphanumeric code (A-Z,0-9)
+-- Function to generate a 5-char alphanumeric code (A-Z,0-9)
+-- NOTE: removed any SELECT on public.profiles to avoid permission issues under RLS.
 CREATE OR REPLACE FUNCTION public.generate_secret_code()
 RETURNS text AS $$
 DECLARE
@@ -40,36 +41,48 @@ DECLARE
   res text := '';
   i int;
 BEGIN
-  LOOP
-    res := '';
-    FOR i IN 1..5 LOOP
-      res := res || substr(chars, floor(random() * length(chars)::double precision) + 1, 1);
-    END LOOP;
-    -- Ensure uniqueness
-    IF NOT EXISTS (SELECT 1 FROM public.profiles WHERE secret_code = res) THEN
-      RETURN res;
-    END IF;
-    -- Otherwise loop again
+  res := '';
+  FOR i IN 1..5 LOOP
+    -- Cast the generated index to integer before passing to substr
+    res := res || substr(chars, (floor(random() * length(chars)::double precision) + 1)::int, 1);
   END LOOP;
+  RETURN res;
 END;
 $$ LANGUAGE plpgsql VOLATILE;
 
 -- Trigger function to create profile after a new auth user is created
+-- Use SECURITY DEFINER so the trigger can insert into public.profiles despite RLS
 CREATE OR REPLACE FUNCTION public.create_profile_on_user_insert()
-RETURNS trigger AS $$
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $$
 DECLARE
-  code text;
+    code text;
 BEGIN
-  -- Generate a unique secret code and insert into profiles
-  code := public.generate_secret_code();
-  INSERT INTO public.profiles(user_id, secret_code) VALUES (NEW.id, code);
-  RETURN NEW;
+  -- Generate and insert a unique secret code; if INSERT fails due to a unique
+  -- violation (rare collision), catch it and retry.
+  LOOP
+code := public.generate_secret_code();
+BEGIN
+INSERT INTO public.profiles(user_id, secret_code) VALUES (NEW.id, code);
+EXIT; -- success
+EXCEPTION WHEN unique_violation THEN
+      -- collision occurred; loop and try a new code
+      NULL;
 END;
-$$ LANGUAGE plpgsql;
+END LOOP;
+RETURN NEW;
+END;
+$$
+
+-- IMPORTANT: after deploying this, ensure the function owner is a privileged role (e.g. postgres)
+-- so that SECURITY DEFINER grants the needed rights. Example (run manually in SQL editor as admin):
+-- ALTER FUNCTION public.create_profile_on_user_insert() OWNER TO postgres;
 
 -- Create trigger on auth.users
 CREATE TRIGGER create_profile_after_user_insert
   AFTER INSERT ON auth.users
   FOR EACH ROW
   EXECUTE FUNCTION public.create_profile_on_user_insert();
-

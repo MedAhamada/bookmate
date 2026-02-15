@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -24,7 +24,7 @@ export default function ScanBarcodeScreen() {
   const [scanned, setScanned] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const handleBarCodeScanned = async ({ type, data }: { type: string; data: string }) => {
+  const handleBarCodeScanned = async ({ data }: { data: string }) => {
     if (scanned) return;
 
     setScanned(true);
@@ -53,15 +53,7 @@ export default function ScanBarcodeScreen() {
             {
               text: 'Ajouter',
               onPress: () => {
-                router.replace({
-                  pathname: '/book/add',
-                  params: {
-                    isbn: data,
-                    title: book.title || '',
-                    authors: book.authors?.map((a: any) => a.name).join(', ') || '',
-                    cover: book.cover?.large || book.cover?.medium || '',
-                  },
-                });
+                router.replace({ pathname: '/book/add', params: { isbn: data, title: book.title || '', authors: book.authors?.map((a: any) => a.name).join(', ') || '', cover: book.cover?.large || book.cover?.medium || '' } });
               },
             },
           ]
@@ -69,7 +61,7 @@ export default function ScanBarcodeScreen() {
       } else {
         Alert.alert(
           'Livre non trouvé',
-          'Aucune information trouvée pour cet ISBN. Voulez-vous l\'ajouter manuellement ?',
+          'Aucune information trouvée pour cet ISBN. Voulez-vous l\'ajouter manuellement ou utiliser l\'import intelligent ?',
           [
             {
               text: 'Annuler',
@@ -79,12 +71,15 @@ export default function ScanBarcodeScreen() {
               },
             },
             {
-              text: 'Ajouter',
+              text: 'Import intelligent',
               onPress: () => {
-                router.replace({
-                  pathname: '/book/add',
-                  params: { isbn: data },
-                });
+                router.replace({ pathname: '/book/smart-import', params: { isbn: data } });
+              },
+            },
+            {
+              text: 'Ajouter manuellement',
+              onPress: () => {
+                router.replace({ pathname: '/book/add', params: { isbn: data } });
               },
             },
           ]
