@@ -4,28 +4,76 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
   ActivityIndicator,
   Alert,
-  Image,
+  StatusBar,
 } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
 import { findBook, deleteBook } from '@/lib/api';
 import { Book } from '@/types/database';
-import { ArrowLeft, Edit, Trash2, BookOpen } from 'lucide-react-native';
+import { Quote, FileText, History, Info } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
+
+// Components
+import BookDetailTabs, { TabKey } from '@/components/BookDetailTabs';
+import AddContentModal from '@/components/AddContentModal';
+import EditPurchaseInfoModal from '@/components/EditPurchaseInfoModal';
+import BookDetailHeader, { HEADER_MAX_HEIGHT } from './components/BookDetailHeader';
+import BookInfoCard from './components/BookInfoCard';
+import { DetailsTab, QuotesTab, NotesTab, LoansTab } from './components/BookDetailTabContent';
+
+// Hooks
+import { useBookLocalData } from '@/hooks/useBookLocalData';
+import { useBookDetailAnimations } from '@/hooks/useBookDetailAnimations';
+
+const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 
 export default function BookDetailScreen() {
   const { id } = useLocalSearchParams();
   const { colorScheme } = useAuth();
   const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
-  const styles: any = createStyles(theme);
+  const styles = createStyles(theme);
   const router = useRouter();
 
+  // Book data
   const [book, setBook] = useState<Book | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // UI states
+  const [activeTab, setActiveTab] = useState<TabKey>('details');
+  const [modalVisible, setModalVisible] = useState(false);
+  const [modalType, setModalType] = useState<'quote' | 'note'>('quote');
+  const [purchaseModalVisible, setPurchaseModalVisible] = useState(false);
+
+  // Custom hooks
+  const {
+    rating,
+    currentPage,
+    totalPages,
+    quotes,
+    notes,
+    setRating,
+    setCurrentPage,
+    setTotalPages,
+    addQuote,
+    addNote,
+    deleteQuote,
+    deleteNote,
+    clearLocalData,
+    readingStatus,
+    setReadingStatus,
+    purchaseInfo,
+    setPurchaseInfo,
+  } = useBookLocalData(id as string);
+
+  const {
+    scrollHandler,
+    headerAnimatedStyle,
+    coverAnimatedStyle,
+    titleAnimatedStyle,
+  } = useBookDetailAnimations();
 
   useEffect(() => {
     if (id) {
@@ -36,7 +84,6 @@ export default function BookDetailScreen() {
   const fetchBook = async () => {
     try {
       const { data, error } = await findBook(id as string);
-
       if (error) throw error;
       setBook(data);
     } catch (error) {
@@ -59,9 +106,8 @@ export default function BookDetailScreen() {
           onPress: async () => {
             try {
               const { error } = await deleteBook(id as string);
-
               if (error) throw error;
-
+              await clearLocalData();
               Alert.alert('Succès', 'Le livre a été supprimé', [
                 { text: 'OK', onPress: () => router.back() },
               ]);
@@ -74,6 +120,32 @@ export default function BookDetailScreen() {
     );
   };
 
+  const handleDeleteQuote = (quoteId: string) => {
+    Alert.alert('Supprimer', 'Supprimer cette citation ?', [
+      { text: 'Annuler', style: 'cancel' },
+      { text: 'Supprimer', style: 'destructive', onPress: () => deleteQuote(quoteId) },
+    ]);
+  };
+
+  const handleDeleteNote = (noteId: string) => {
+    Alert.alert('Supprimer', 'Supprimer cette note ?', [
+      { text: 'Annuler', style: 'cancel' },
+      { text: 'Supprimer', style: 'destructive', onPress: () => deleteNote(noteId) },
+    ]);
+  };
+
+  const openModal = (type: 'quote' | 'note') => {
+    setModalType(type);
+    setModalVisible(true);
+  };
+
+  const tabs = [
+    { key: 'details' as TabKey, label: 'Détails', icon: <Info size={16} color={activeTab === 'details' ? theme.primary : theme.textTertiary} /> },
+    { key: 'quotes' as TabKey, label: 'Citations', icon: <Quote size={16} color={activeTab === 'quotes' ? theme.primary : theme.textTertiary} /> },
+    { key: 'notes' as TabKey, label: 'Notes', icon: <FileText size={16} color={activeTab === 'notes' ? theme.primary : theme.textTertiary} /> },
+    { key: 'loans' as TabKey, label: 'Prêts', icon: <History size={16} color={activeTab === 'loans' ? theme.primary : theme.textTertiary} /> },
+  ];
+
   if (loading) {
     return (
       <View style={[styles.container, styles.centerContent]}>
@@ -85,164 +157,119 @@ export default function BookDetailScreen() {
   if (!book) {
     return (
       <View style={[styles.container, styles.centerContent]}>
-        <Text style={styles.errorText as any}>Livre introuvable</Text>
+        <Text style={styles.errorText}>Livre introuvable</Text>
       </View>
     );
   }
 
-  const languageLabel = (code?: string) => {
-    switch (code) {
-      case 'fr':
-        return 'Français';
-      case 'en':
-        return 'English';
-      case 'ar':
-        return 'العربية';
+  const renderTabContent = () => {
+    switch (activeTab) {
+      case 'details':
+        return (
+          <DetailsTab
+            book={book}
+            theme={theme}
+            rating={rating}
+            setRating={setRating}
+            currentPage={currentPage}
+            setCurrentPage={setCurrentPage}
+            totalPages={totalPages}
+            setTotalPages={setTotalPages}
+            readingStatus={readingStatus}
+            setReadingStatus={setReadingStatus}
+            purchaseInfo={purchaseInfo}
+            onEditPurchaseInfo={() => setPurchaseModalVisible(true)}
+          />
+        );
+      case 'quotes':
+        return (
+          <QuotesTab
+            theme={theme}
+            quotes={quotes}
+            onAddQuote={() => openModal('quote')}
+            onDeleteQuote={handleDeleteQuote}
+          />
+        );
+      case 'notes':
+        return (
+          <NotesTab
+            theme={theme}
+            notes={notes}
+            onAddNote={() => openModal('note')}
+            onDeleteNote={handleDeleteNote}
+          />
+        );
+      case 'loans':
+        return <LoansTab theme={theme} />;
       default:
-        return 'Français';
-    }
-  };
-
-  const conditionLabel = (code?: string) => {
-    switch (code) {
-      case 'new':
-        return 'Neuf';
-      case 'very_good':
-        return 'Très bon';
-      case 'good':
-        return 'Bon';
-      case 'poor':
-        return 'Mauvais';
-      default:
-        return 'Bon';
+        return null;
     }
   };
 
   return (
-    <SafeAreaView style={styles.container} edges={['top'] as any}>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
-          <ArrowLeft size={24} color={theme.text} />
-        </TouchableOpacity>
-        <View style={styles.headerActions}>
-          <TouchableOpacity
-            style={styles.iconButton}
-            onPress={() => router.push(`/book/edit/${id}` as any)}
-          >
-            <Edit size={20} color={theme.text} />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.iconButton} onPress={handleDelete}>
-            <Trash2 size={20} color={theme.error} />
-          </TouchableOpacity>
-        </View>
-      </View>
+    <View style={styles.container}>
+      <StatusBar
+        barStyle={colorScheme === 'dark' ? 'light-content' : 'dark-content'}
+        translucent
+        backgroundColor="transparent"
+      />
 
-      <ScrollView style={styles.content}>
-        <View style={styles.coverContainer}>
-          {book.cover_image_url ? (
-            <Image
-              source={{ uri: book.cover_image_url }}
-              style={styles.coverImage}
-              resizeMode="cover"
-              onError={() => {
-                // En cas d'erreur de chargement, afficher le placeholder
-                console.log('Erreur de chargement de l\'image');
-              }}
-            />
-          ) : (
-            <View style={styles.coverPlaceholder}>
-              <BookOpen size={48} color={theme.textTertiary} />
-            </View>
-          )}
-        </View>
+      {/* Animated Header with Parallax Cover */}
+      <BookDetailHeader
+        book={book}
+        bookId={id as string}
+        theme={theme}
+        colorScheme={colorScheme}
+        headerAnimatedStyle={headerAnimatedStyle}
+        coverAnimatedStyle={coverAnimatedStyle}
+        titleAnimatedStyle={titleAnimatedStyle}
+        onDelete={handleDelete}
+      />
 
-        <View style={styles.infoSection}>
-          <Text style={styles.title as any}>{book.title}</Text>
-          <Text style={styles.authors as any}>{book.authors}</Text>
+      {/* Scrollable Content */}
+      <AnimatedScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        onScroll={scrollHandler}
+        scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Spacer for header */}
+        <View style={{ height: HEADER_MAX_HEIGHT + 40 }} />
 
-          <View
-            style={[
-              styles.statusBadge,
-              {
-                backgroundColor:
-                  book.status === 'available' ? theme.success + '20' : theme.warning + '20',
-              },
-            ]}
-          >
-            <Text
-              style={[
-                styles.statusText,
-                { color: book.status === 'available' ? theme.success : theme.warning },
-              ] as any}
-            >
-              {book.status === 'available' ? 'Disponible' : 'Emprunté'}
-            </Text>
-          </View>
-        </View>
+        {/* Book Info Card */}
+        <BookInfoCard book={book} theme={theme} />
 
-        <View style={styles.detailsSection}>
-          {book.isbn && (
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel as any}>ISBN</Text>
-              <Text style={styles.detailValue as any}>{book.isbn}</Text>
-            </View>
-          )}
+        {/* Tabs Navigation */}
+        <BookDetailTabs
+          tabs={tabs}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          theme={theme}
+        />
 
-          {book.genre && (
-            <View style={styles.detailRow}>
-              <Text style={styles.detailLabel as any}>Genre</Text>
-              <Text style={styles.detailValue as any}>{book.genre}</Text>
-            </View>
-          )}
+        {/* Tab Content */}
+        {renderTabContent()}
+      </AnimatedScrollView>
 
-          {/* New details: language, condition, copies */}
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel as any}>Langue</Text>
-            <Text style={styles.detailValue as any}>{languageLabel(book.language)}</Text>
-          </View>
+      {/* Add Content Modal */}
+      <AddContentModal
+        visible={modalVisible}
+        type={modalType}
+        onClose={() => setModalVisible(false)}
+        onSubmit={modalType === 'quote' ? addQuote : addNote}
+        theme={theme}
+      />
 
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel as any}>État</Text>
-            <Text style={styles.detailValue as any}>{conditionLabel(book.condition)}</Text>
-          </View>
-
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel as any}>Exemplaires</Text>
-            <Text style={styles.detailValue as any}>{book.copies ?? 1}</Text>
-          </View>
-
-          <View style={styles.detailRow}>
-            <Text style={styles.detailLabel as any}>Date d'ajout</Text>
-            <Text style={styles.detailValue as any}>
-              {new Date(book.added_date).toLocaleDateString('fr-FR')}
-            </Text>
-          </View>
-
-          {book.description && (
-            <View style={styles.descriptionContainer}>
-              <Text style={styles.detailLabel as any}>Description</Text>
-              <Text style={styles.description as any}>{book.description}</Text>
-            </View>
-          )}
-        </View>
-
-        {book.status === 'available' && (
-          <View style={styles.actionSection}>
-            <TouchableOpacity
-              style={styles.loanButton}
-              onPress={() =>
-                router.push({
-                  pathname: '/loan/add' as any,
-                  params: { bookId: book!.id as string },
-                })
-              }
-            >
-              <Text style={styles.loanButtonText as any}>Prêter ce livre</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </ScrollView>
-    </SafeAreaView>
+      {/* Edit Purchase Info Modal */}
+      <EditPurchaseInfoModal
+        visible={purchaseModalVisible}
+        purchaseInfo={purchaseInfo}
+        onClose={() => setPurchaseModalVisible(false)}
+        onSave={setPurchaseInfo}
+        theme={theme}
+      />
+    </View>
   );
 }
 
@@ -256,128 +283,14 @@ const createStyles = (theme: typeof lightTheme) =>
       justifyContent: 'center',
       alignItems: 'center',
     },
-    header: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      paddingHorizontal: 20,
-      paddingVertical: 16,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.border,
-    },
-    backButton: {
-      width: 40,
-      height: 40,
-      justifyContent: 'center',
-      alignItems: 'flex-start',
-    },
-    headerActions: {
-      flexDirection: 'row',
-      gap: 12,
-    },
-    iconButton: {
-      width: 40,
-      height: 40,
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-    content: {
-      flex: 1,
-    },
-    coverContainer: {
-      alignItems: 'center',
-      paddingVertical: 32,
-    },
-    coverImage: {
-      width: 160,
-      height: 240,
-      borderRadius: 12,
-    },
-    coverPlaceholder: {
-      width: 160,
-      height: 240,
-      borderRadius: 12,
-      backgroundColor: theme.surface,
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-    coverEmoji: {
-      fontSize: 80,
-    },
-    infoSection: {
-      paddingHorizontal: 20,
-      alignItems: 'center',
-      marginBottom: 32,
-    },
-    title: {
-      fontSize: 24,
-      fontWeight: 'bold',
-      color: theme.text,
-      textAlign: 'center',
-      marginBottom: 8,
-    },
-    authors: {
-      fontSize: 18,
-      color: theme.textSecondary,
-      textAlign: 'center',
-      marginBottom: 16,
-    },
-    statusBadge: {
-      paddingHorizontal: 16,
-      paddingVertical: 8,
-      borderRadius: 20,
-    },
-    statusText: {
-      fontSize: 14,
-      fontWeight: '600',
-    },
-    detailsSection: {
-      paddingHorizontal: 20,
-      marginBottom: 32,
-    },
-    detailRow: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      paddingVertical: 12,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.border,
-    },
-    detailLabel: {
-      fontSize: 14,
-      fontWeight: '600',
-      color: theme.textSecondary,
-    },
-    detailValue: {
-      fontSize: 14,
-      color: theme.text,
-    },
-    descriptionContainer: {
-      marginTop: 20,
-    },
-    description: {
-      fontSize: 14,
-      color: theme.text,
-      lineHeight: 22,
-      marginTop: 8,
-    },
-    actionSection: {
-      paddingHorizontal: 20,
-      paddingBottom: 32,
-    },
-    loanButton: {
-      height: 48,
-      backgroundColor: theme.primary,
-      borderRadius: 12,
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-    loanButtonText: {
-      color: '#FFFFFF',
-      fontSize: 16,
-      fontWeight: '600',
-    },
     errorText: {
       fontSize: 16,
       color: theme.textSecondary,
+    },
+    scrollView: {
+      flex: 1,
+    },
+    scrollContent: {
+      paddingBottom: 40,
     },
   });

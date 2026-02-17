@@ -211,6 +211,62 @@ export default function BookForm({theme, formData, loading, onSubmit}: BookFormP
                     name='copies' />
       </View>
 
+      {/* Publisher input */}
+      <View style={styles.inputGroup}>
+        <Text style={styles.label}>Éditeur</Text>
+        <Controller control={control} render={({ field: { onChange, onBlur, value } }) => (
+          <TextInput
+            style={styles.input}
+            placeholder="Ex: Gallimard, Hachette, etc."
+            placeholderTextColor={theme.textTertiary}
+            value={value}
+            onChangeText={onChange}
+            editable={!loading}
+            onBlur={onBlur}
+          />
+        )} name='publisher' />
+      </View>
+
+      {/* Published Date input */}
+      <View style={styles.inputGroup}>
+        <Text style={styles.label}>Date de publication</Text>
+        <Controller control={control} render={({ field: { onChange, onBlur, value } }) => (
+          <TextInput
+            style={styles.input}
+            placeholder="Ex: 2023 ou 2023-05-15"
+            placeholderTextColor={theme.textTertiary}
+            value={value}
+            onChangeText={onChange}
+            editable={!loading}
+            onBlur={onBlur}
+          />
+        )} name='publishedDate' />
+      </View>
+
+      {/* Page Count input */}
+      <View style={styles.inputGroup}>
+        <Text style={styles.label}>Nombre de pages</Text>
+        <Controller control={control} render={({ field: { onChange, onBlur, value } }) => (
+          <TextInput
+            style={styles.input}
+            placeholder="Ex: 350"
+            placeholderTextColor={theme.textTertiary}
+            value={value ? String(value) : ''}
+            onChangeText={(text) => {
+              const num = parseInt(text, 10);
+              if (!isNaN(num) && num > 0) {
+                onChange(num);
+              } else if (text === '') {
+                onChange(undefined);
+              }
+            }}
+            editable={!loading}
+            keyboardType="numeric"
+            onBlur={onBlur}
+          />
+        )} name='pageCount' />
+      </View>
+
       <TouchableOpacity
         style={[styles.submitButton, loading && styles.submitButtonDisabled]}
         onPress={handleSubmit(onSubmit)}

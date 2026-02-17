@@ -13,6 +13,7 @@ import { lightTheme, darkTheme } from '@/constants/theme';
 import { ArrowLeft, ScanLine } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
+import { fetchBookByISBN } from '@/lib/bookApi';
 
 export default function ScanBarcodeScreen() {
   const { colorScheme } = useAuth();
@@ -31,17 +32,13 @@ export default function ScanBarcodeScreen() {
     setLoading(true);
 
     try {
-      const response = await fetch(
-        `https://openlibrary.org/api/books?bibkeys=ISBN:${data}&format=json&jscmd=data`
-      );
-      const bookData = await response.json();
-      const bookKey = `ISBN:${data}`;
+      const bookInfo = await fetchBookByISBN(data);
 
-      if (bookData[bookKey]) {
-        const book = bookData[bookKey];
+      if (bookInfo) {
+        const sourceLabel = bookInfo.source === 'google' ? 'Google Books' : 'Open Library';
         Alert.alert(
           'Livre trouvé',
-          `${book.title}\nAuteur(s): ${book.authors?.map((a: any) => a.name).join(', ') || 'Inconnu'}`,
+          `${bookInfo.title}\nAuteur(s): ${bookInfo.authors || 'Inconnu'}\n(Source: ${sourceLabel})`,
           [
             {
               text: 'Annuler',
@@ -53,7 +50,21 @@ export default function ScanBarcodeScreen() {
             {
               text: 'Ajouter',
               onPress: () => {
-                router.replace({ pathname: '/book/add', params: { isbn: data, title: book.title || '', authors: book.authors?.map((a: any) => a.name).join(', ') || '', cover: book.cover?.large || book.cover?.medium || '' } });
+                router.replace({
+                  pathname: '/book/add',
+                  params: {
+                    isbn: data,
+                    title: bookInfo.title || '',
+                    authors: bookInfo.authors || '',
+                    cover: bookInfo.cover || '',
+                    description: bookInfo.description || '',
+                    genre: bookInfo.genre || '',
+                    language: bookInfo.language || '',
+                    publisher: bookInfo.publisher || '',
+                    publishedDate: bookInfo.publishedDate || '',
+                    pageCount: bookInfo.pageCount?.toString() || '',
+                  },
+                });
               },
             },
           ]
@@ -92,6 +103,12 @@ export default function ScanBarcodeScreen() {
           onPress: () => {
             setScanned(false);
             setLoading(false);
+          },
+        },
+        {
+          text: 'Import intelligent',
+          onPress: () => {
+            router.replace({ pathname: '/book/smart-import', params: { isbn: data } });
           },
         },
       ]);

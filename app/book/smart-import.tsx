@@ -111,7 +111,15 @@ export default function SmartImportScreen() {
       const res: SmartImportResult = data as any;
       if (res.found) {
         // Redirect to add page with metadata
-        router.replace({ pathname: '/book/add', params: { isbn, title: res.result?.title || '', authors: res.result?.authors || '' } });
+        router.replace({ pathname: '/book/add', params: {
+          isbn,
+            title: res.result?.title || '',
+            authors: res.result?.authors || '',
+            description: res.result?.description || '',
+            genre: res.result?.genre || '',
+            language: res.result?.language || '',
+            cover: res.result?.front_cover_image
+        } });
       } else {
         Alert.alert('Aucune donnée', 'L\'import n\'a pas permis de trouver des informations. Vous pouvez ajouter manuellement.', [
           { text: 'Annuler', onPress: () => {} },

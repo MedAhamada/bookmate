@@ -12,29 +12,32 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
 import { createBook } from '@/lib/api';
-import { BookFormData } from '@/types/database';
+import { BookFormData, BookLanguage } from '@/types/database';
 import { ArrowLeft, Scan } from 'lucide-react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import BookForm from '@/components/BookForm';
+
 
 export default function AddBookScreen() {
   const { user, colorScheme } = useAuth();
   const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
   const styles: any = createStyles(theme);
   const router = useRouter();
-    const {authors, cover, isbn, title} = useLocalSearchParams();
+    const {authors, cover, isbn, title, description, genre, language: lng, publisher, publishedDate, pageCount} = useLocalSearchParams();
     const initialData: BookFormData = {
       title: title as string || '',
       authors: authors as string || '',
       isbn: isbn as string || '',
-      genre: '',
+      genre: genre as string || '',
       cover_image_url: cover as string || '',
-      description: '',
-      // default values for new fields (Option A: copies default 1)
-      language: 'fr',
+      description: description as string || '',
+      language: lng as BookLanguage || 'fr',
       condition: 'good',
       copies: 1,
+      publisher: publisher as string || '',
+      publishedDate: publishedDate as string || '',
+      pageCount: pageCount ? parseInt(pageCount as string, 10) : undefined,
     };
 
   const [loading, setLoading] = useState(false);

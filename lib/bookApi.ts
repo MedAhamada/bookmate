@@ -4,8 +4,129 @@
  * ==========================================
  */
 import { supabase } from '@/lib/supabase';
-import { Book } from '@/types/database';
+import { Book, BookLanguage } from '@/types/database';
 
+/**
+ * Normalized book info returned by ISBN lookup
+ */
+export interface BookInfo {
+  title: string;
+  authors: string;
+  description?: string;
+  cover?: string;
+  genre?: string;
+  language?: BookLanguage;
+  publisher?: string;
+  publishedDate?: string;
+  pageCount?: number;
+  source: 'google' | 'openlibrary';
+}
+
+/**
+ * Fetch book information from Google Books API
+ */
+export const fetchBookFromGoogleBooks = async (isbn: string): Promise<BookInfo | null> => {
+  try {
+    const response = await fetch(
+      `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`
+    );
+    const data = await response.json();
+
+    if (!data.items || data.items.length === 0) {
+      return null;
+    }
+
+    const selfLink = data.items[0].selfLink;
+    if (selfLink) {
+      // Fetch the full volume info to get all details (some fields are only in the full volume response)
+      const volumeResponse = await fetch(selfLink);
+      const volumeData = await volumeResponse.json();
+      if (volumeData.volumeInfo) {
+        data.items[0].volumeInfo = volumeData.volumeInfo;
+      }
+    }
+
+
+    const volumeInfo = data.items[0].volumeInfo;
+
+
+    // Map Google Books language code to our BookLanguage type
+    const mapLanguage = (langCode?: string): BookLanguage | undefined => {
+      if (!langCode) return undefined;
+      const code = langCode.toLowerCase();
+      if (code === 'fr') return 'fr';
+      if (code === 'en') return 'en';
+      if (code === 'ar') return 'ar';
+      return undefined;
+    };
+
+    return {
+      title: volumeInfo.subtitle ? `${volumeInfo.title}: ${volumeInfo.subtitle}` : volumeInfo.title || '',
+      authors: volumeInfo.authors?.join(', ') || '',
+      description: volumeInfo.description,
+      cover: volumeInfo.imageLinks?.thumbnail?.replace('http://', 'https://')
+        || volumeInfo.imageLinks?.smallThumbnail?.replace('http://', 'https://'),
+      genre: volumeInfo.categories?.join(', '),
+      language: mapLanguage(volumeInfo.language),
+      publisher: volumeInfo.publisher,
+      publishedDate: volumeInfo.publishedDate,
+      pageCount: volumeInfo.pageCount,
+      source: 'google',
+    };
+  } catch (error) {
+    console.error('Error fetching from Google Books:', error);
+    return null;
+  }
+};
+
+/**
+ * Fetch book information from Open Library API
+ */
+export const fetchBookFromOpenLibrary = async (isbn: string): Promise<BookInfo | null> => {
+  try {
+    const response = await fetch(
+      `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`
+    );
+    const data = await response.json();
+    const bookKey = `ISBN:${isbn}`;
+
+    if (!data[bookKey]) {
+      return null;
+    }
+
+    const book = data[bookKey];
+
+    return {
+      title: book.title || '',
+      authors: book.authors?.map((a: any) => a.name).join(', ') || '',
+      description: book.notes || book.excerpts?.[0]?.text,
+      cover: book.cover?.large || book.cover?.medium || book.cover?.small,
+      genre: book.subjects?.slice(0, 3).map((s: any) => s.name).join(', '),
+      publisher: book.publishers?.[0]?.name,
+      publishedDate: book.publish_date,
+      pageCount: book.number_of_pages,
+      source: 'openlibrary',
+    };
+  } catch (error) {
+    console.error('Error fetching from Open Library:', error);
+    return null;
+  }
+};
+
+/**
+ * Fetch book by ISBN - tries Google Books first, then Open Library as fallback
+ */
+export const fetchBookByISBN = async (isbn: string): Promise<BookInfo | null> => {
+  // Try Google Books first
+  const googleResult = await fetchBookFromGoogleBooks(isbn);
+  if (googleResult) {
+    return googleResult;
+  }
+
+  // Fallback to Open Library
+  const openLibraryResult = await fetchBookFromOpenLibrary(isbn);
+  return openLibraryResult;
+};
 
 export const findBooks = async () => {
   const { data, error } = await supabase
@@ -59,6 +180,8 @@ export type SmartImportResult = {
     genre?: string;
     price?: string;
     language?: string;
+    front_cover_image?: string;
+    back_cover_image?: string;
   };
   error?: {
     status: number;
@@ -118,4 +241,9 @@ export const smartImport = async (
   } catch (error) {
     return { error };
   }
+};
+
+export const deleteBook = async (bookId: string) => {
+  const { data, error } = await supabase.from('books').delete().eq('id', bookId);
+  return { data, error };
 };

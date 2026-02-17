@@ -64,6 +64,10 @@ export interface BookFormData {
   language?: BookLanguage;
   condition?: BookCondition;
   copies?: number;
+  // additional fields from API
+  publisher?: string;
+  publishedDate?: string;
+  pageCount?: number;
 }
 
 export interface BorrowerFormData {

@@ -17,6 +17,9 @@ export default function RootLayout() {
           <Stack.Screen name="index" />
           <Stack.Screen name="(auth)" />
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="book" />
+          <Stack.Screen name="loan" />
+          <Stack.Screen name="borrower" />
           <Stack.Screen name="+not-found" />
         </Stack>
         <StatusBar style="auto" />
