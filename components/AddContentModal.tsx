@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -8,14 +8,16 @@ import {
   TextInput,
   KeyboardAvoidingView,
   Platform,
-  TouchableWithoutFeedback,
+  Pressable,
   Keyboard,
   TextStyle,
   Dimensions,
   ScrollView,
+  ViewStyle,
 } from 'react-native';
 import { X, Quote, FileText, BookOpen, Hash, Type, AlignLeft } from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
+import RichTextEditor from './RichTextEditor';
 
 const { height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -40,31 +42,23 @@ export default function AddContentModal({
   const [text, setText] = useState('');
   const [page, setPage] = useState('');
   const [title, setTitle] = useState('');
-  const textInputRef = useRef<TextInput>(null);
 
   const isQuote = type === 'quote';
   const modalTitle = isQuote ? 'Nouvelle citation' : 'Nouvelle note';
   const Icon = isQuote ? Quote : FileText;
   const iconColor = isQuote ? theme.primary : theme.secondary;
 
-  // Focus sur le champ texte à l'ouverture
-  useEffect(() => {
-    if (visible) {
-      setTimeout(() => {
-        textInputRef.current?.focus();
-      }, 300);
-    }
-  }, [visible]);
-
-  // Compteur de caractères
-  const charCount = text.length;
-  const maxChars = isQuote ? 500 : 2000;
+  // Helper pour vérifier si le HTML contient du vrai contenu
+  const hasContent = (html: string) => {
+    const stripped = html.replace(/<[^>]*>/g, '').trim();
+    return stripped.length > 0;
+  };
 
   const handleSubmit = () => {
-    if (!text.trim()) return;
+    if (!hasContent(text)) return;
 
     onSubmit({
-      text: text.trim(),
+      text: text,
       page: page ? parseInt(page, 10) : undefined,
       title: title.trim() || undefined,
     });
@@ -84,18 +78,22 @@ export default function AddContentModal({
   };
 
   return (
+
     <Modal
       visible={visible}
       transparent
       animationType="slide"
       onRequestClose={handleClose}
     >
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-        <View style={styles.overlay}>
-          <KeyboardAvoidingView
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-            style={styles.keyboardAvoid}
-          >
+      <View style={styles.overlay}>
+        {/* Zone cliquable pour fermer le clavier (overlay sombre en haut) */}
+        <Pressable style={styles.overlayDismiss as ViewStyle} onPress={Keyboard.dismiss} />
+
+        <KeyboardAvoidingView
+          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+          keyboardVerticalOffset={Platform.OS === 'android' ? 120 : 0}
+          style={styles.keyboardAvoid}
+        >
             <View style={styles.modalContainer}>
               {/* Handle bar */}
               <View style={styles.handleBar} />
@@ -122,6 +120,10 @@ export default function AddContentModal({
                 style={styles.scrollContent}
                 showsVerticalScrollIndicator={false}
                 keyboardShouldPersistTaps="handled"
+                contentInsetAdjustmentBehavior="automatic"
+                contentContainerStyle={{
+                  paddingBottom: Platform.OS === 'android' ? 60 : 20,
+                }}
               >
                 <View style={styles.form}>
                   {/* Titre (pour les notes uniquement) */}
@@ -153,33 +155,18 @@ export default function AddContentModal({
                       <Text style={styles.required as TextStyle}>*</Text>
                     </View>
                     <View style={styles.textAreaContainer}>
-                      <TextInput
-                        ref={textInputRef}
-                        style={styles.textArea}
+                      <RichTextEditor
                         value={text}
-                        onChangeText={(val) => setText(val.slice(0, maxChars))}
+                        onChange={setText}
                         placeholder={
                           isQuote
                             ? '« Écrivez ici la citation qui vous a marqué... »'
                             : 'Partagez vos pensées, réflexions ou analyses sur ce livre...'
                         }
-                        placeholderTextColor={theme.textTertiary}
-                        multiline
-                        textAlignVertical="top"
-                        maxLength={maxChars}
+                        theme={theme}
+                        minHeight={180}
+                        // autoFocus={visible}
                       />
-                      {/* Compteur de caractères */}
-                      <View style={styles.charCountContainer}>
-                        <Text
-                          style={[
-                            styles.charCount as TextStyle,
-                            charCount > maxChars * 0.9 && { color: theme.warning },
-                            charCount >= maxChars && { color: theme.error },
-                          ]}
-                        >
-                          {charCount} / {maxChars}
-                        </Text>
-                      </View>
                     </View>
                   </View>
 
@@ -229,10 +216,10 @@ export default function AddContentModal({
                   style={[
                     styles.submitButton,
                     { backgroundColor: iconColor },
-                    !text.trim() && styles.submitButtonDisabled,
+                    !hasContent(text) && styles.submitButtonDisabled,
                   ]}
                   onPress={handleSubmit}
-                  disabled={!text.trim()}
+                  disabled={!hasContent(text)}
                 >
                   <Icon size={18} color="#FFFFFF" />
                   <Text style={styles.submitButtonText as TextStyle}>
@@ -243,7 +230,6 @@ export default function AddContentModal({
             </View>
           </KeyboardAvoidingView>
         </View>
-      </TouchableWithoutFeedback>
     </Modal>
   );
 }
@@ -255,6 +241,9 @@ const createStyles = (theme: Theme) =>
       backgroundColor: 'rgba(0, 0, 0, 0.6)',
       justifyContent: 'flex-end',
     },
+    overlayDismiss: {
+      flex: 1,
+    },
     keyboardAvoid: {
       width: '100%',
     },
@@ -262,8 +251,8 @@ const createStyles = (theme: Theme) =>
       backgroundColor: theme.background,
       borderTopLeftRadius: 28,
       borderTopRightRadius: 28,
-      minHeight: SCREEN_HEIGHT * 0.7,
-      maxHeight: SCREEN_HEIGHT * 0.92,
+      minHeight: SCREEN_HEIGHT * 0.95,
+      maxHeight: SCREEN_HEIGHT,
     },
     handleBar: {
       width: 40,
@@ -421,7 +410,7 @@ const createStyles = (theme: Theme) =>
       gap: 12,
       borderTopWidth: 1,
       borderTopColor: theme.border,
-      paddingBottom: Platform.OS === 'ios' ? 34 : 20,
+      paddingBottom: Platform.OS === 'ios' ? 34 : 60,
     },
     cancelButton: {
       flex: 1,

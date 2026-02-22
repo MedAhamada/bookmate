@@ -1,12 +1,15 @@
-import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Dimensions } from 'react-native';
+import React, { useState } from 'react';
+import { Text, StyleSheet, TouchableOpacity, Dimensions, TextStyle } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated from 'react-native-reanimated';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, Edit, Trash2, BookOpen } from 'lucide-react-native';
+import { SafeAreaView, Edge } from 'react-native-safe-area-context';
+import { ArrowLeft, MoreVertical, Edit, Trash2, BookOpen, HandHelping, CheckCircle, Image } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { Theme } from '@/constants/theme';
 import { Book } from '@/types/database';
+import { ReadingStatus } from '@/hooks/useBookLocalData';
+import ActionMenuBottomSheet, { ActionMenuItem } from '@/components/ActionMenuBottomSheet';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 export const HEADER_MAX_HEIGHT = 300;
@@ -20,7 +23,10 @@ interface BookDetailHeaderProps {
   headerAnimatedStyle: any;
   coverAnimatedStyle: any;
   titleAnimatedStyle: any;
+  readingStatus: ReadingStatus;
   onDelete: () => void;
+  onMarkAsRead: () => void;
+  onChangeCover?: () => void;
 }
 
 export default function BookDetailHeader({
@@ -31,10 +37,60 @@ export default function BookDetailHeader({
   headerAnimatedStyle,
   coverAnimatedStyle,
   titleAnimatedStyle,
+  readingStatus,
   onDelete,
+  onMarkAsRead,
+  onChangeCover,
 }: BookDetailHeaderProps) {
   const styles = createStyles(theme);
   const router = useRouter();
+  const [menuVisible, setMenuVisible] = useState(false);
+
+  const handleOpenMenu = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setMenuVisible(true);
+  };
+
+  const isBookLoaned = book.status !== 'available';
+  const isAlreadyRead = readingStatus === 'read';
+
+  const menuActions: ActionMenuItem[] = [
+    {
+      key: 'changeCover',
+      label: 'Changer la couverture',
+      icon: <Image size={22} color={theme.primary} />,
+      onPress: onChangeCover || (() => {}),
+    },
+    {
+      key: 'edit',
+      label: 'Modifier',
+      icon: <Edit size={22} color={theme.primary} />,
+      onPress: () => router.push(`/book/edit/${bookId}` as any),
+    },
+    {
+      key: 'loan',
+      label: 'Prêter le livre',
+      icon: <HandHelping size={22} color={isBookLoaned ? theme.textTertiary : theme.secondary} />,
+      onPress: () => router.push({ pathname: '/loan/add' as any, params: { bookId } }),
+      disabled: isBookLoaned,
+      disabledLabel: 'Ce livre est actuellement prêté',
+    },
+    {
+      key: 'markAsRead',
+      label: 'Marquer comme lu',
+      icon: <CheckCircle size={22} color={isAlreadyRead ? theme.textTertiary : theme.success} />,
+      onPress: onMarkAsRead,
+      disabled: isAlreadyRead,
+      disabledLabel: 'Déjà marqué comme lu',
+    },
+    {
+      key: 'delete',
+      label: 'Supprimer',
+      icon: <Trash2 size={22} color={theme.error} />,
+      onPress: onDelete,
+      color: theme.error,
+    },
+  ];
 
   return (
     <Animated.View style={[styles.headerContainer, headerAnimatedStyle]}>
@@ -62,13 +118,13 @@ export default function BookDetailHeader({
 
       {/* Collapsed Title */}
       <Animated.View style={[styles.collapsedTitle, titleAnimatedStyle]}>
-        <Text style={styles.collapsedTitleText} numberOfLines={1}>
+        <Text style={styles.collapsedTitleText as TextStyle} numberOfLines={1}>
           {book.title}
         </Text>
       </Animated.View>
 
       {/* Floating Action Buttons */}
-      <SafeAreaView style={styles.floatingHeader} edges={['top']}>
+      <SafeAreaView style={styles.floatingHeader} edges={['top'] as Edge[]}>
         <TouchableOpacity
           style={styles.floatingButton}
           onPress={() => router.back()}
@@ -76,18 +132,22 @@ export default function BookDetailHeader({
           <ArrowLeft size={22} color={theme.text} />
         </TouchableOpacity>
 
-        <View style={styles.floatingActions}>
-          <TouchableOpacity
-            style={styles.floatingButton}
-            onPress={() => router.push(`/book/edit/${bookId}` as any)}
-          >
-            <Edit size={20} color={theme.text} />
-          </TouchableOpacity>
-          <TouchableOpacity style={styles.floatingButton} onPress={onDelete}>
-            <Trash2 size={20} color={theme.error} />
-          </TouchableOpacity>
-        </View>
+        <TouchableOpacity
+          style={styles.floatingButton}
+          onPress={handleOpenMenu}
+        >
+          <MoreVertical size={22} color={theme.text} />
+        </TouchableOpacity>
       </SafeAreaView>
+
+      {/* Action Menu Bottom Sheet */}
+      <ActionMenuBottomSheet
+        visible={menuVisible}
+        onClose={() => setMenuVisible(false)}
+        actions={menuActions}
+        theme={theme}
+        title="Actions"
+      />
     </Animated.View>
   );
 }
@@ -120,7 +180,7 @@ const createStyles = (theme: Theme) =>
       position: 'absolute',
       bottom: 16,
       left: 60,
-      right: 100,
+      right: 60,
     },
     collapsedTitleText: {
       fontSize: 18,
@@ -151,9 +211,4 @@ const createStyles = (theme: Theme) =>
       shadowRadius: 4,
       elevation: 3,
     },
-    floatingActions: {
-      flexDirection: 'row',
-      gap: 8,
-    },
   });
-

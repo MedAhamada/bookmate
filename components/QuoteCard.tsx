@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextStyle } from 'react-native';
 import { Quote, Trash2 } from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
+import RichTextRenderer from './RichTextRenderer';
 
 export interface QuoteData {
   id: string;
@@ -26,7 +27,13 @@ export default function QuoteCard({ quote, onDelete, theme }: QuoteCardProps) {
       </View>
 
       <View style={styles.content}>
-        <Text style={styles.quoteText as TextStyle}>"{quote.text}"</Text>
+        <View style={styles.quoteText}>
+          <RichTextRenderer
+            html={quote.text}
+            theme={theme}
+            baseStyle={{ fontStyle: 'italic', color: theme.text }}
+          />
+        </View>
 
         <View style={styles.footer}>
           {quote.page && (
@@ -74,10 +81,6 @@ const createStyles = (theme: Theme) =>
       flex: 1,
     },
     quoteText: {
-      fontSize: 15,
-      color: theme.text,
-      fontStyle: 'italic',
-      lineHeight: 22,
       marginBottom: 8,
     },
     footer: {

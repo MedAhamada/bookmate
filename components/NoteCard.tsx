@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, TextStyle } from 'react-native';
 import { FileText, Trash2 } from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
+import RichTextRenderer from './RichTextRenderer';
 
 export interface NoteData {
   id: string;
@@ -43,9 +44,13 @@ export default function NoteCard({ note, onDelete, theme }: NoteCardProps) {
         )}
       </View>
 
-      <Text style={styles.content as TextStyle} numberOfLines={4}>
-        {note.content}
-      </Text>
+      <View style={styles.content}>
+        <RichTextRenderer
+          html={note.content}
+          theme={theme}
+          numberOfLines={4}
+        />
+      </View>
     </View>
   );
 }
@@ -87,8 +92,6 @@ const createStyles = (theme: Theme) =>
       marginLeft: 4,
     },
     content: {
-      fontSize: 14,
-      color: theme.textSecondary,
-      lineHeight: 20,
+      marginTop: 4,
     },
   });

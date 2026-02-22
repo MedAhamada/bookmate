@@ -46,7 +46,7 @@ export default function BookInfoCard({ book, theme }: BookInfoCardProps) {
           {book.status === 'available' ? 'Disponible' : 'Emprunté'}
         </Text>
       </View>
-
+      {/*
       {book.status === 'available' && (
         <TouchableOpacity
           style={styles.loanButton}
@@ -59,7 +59,7 @@ export default function BookInfoCard({ book, theme }: BookInfoCardProps) {
         >
           <Text style={styles.loanButtonText}>Prêter ce livre</Text>
         </TouchableOpacity>
-      )}
+      )}*/}
     </View>
   );
 }

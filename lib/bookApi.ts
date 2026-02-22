@@ -42,7 +42,9 @@ export const fetchBookFromGoogleBooks = async (isbn: string): Promise<BookInfo |
       const volumeResponse = await fetch(selfLink);
       const volumeData = await volumeResponse.json();
       if (volumeData.volumeInfo) {
-        data.items[0].volumeInfo = volumeData.volumeInfo;
+        const volumeInfo = volumeData.volumeInfo;
+        const dataVolumeInfo = data.items[0].volumeInfo;
+        data.items[0].volumeInfo = {...dataVolumeInfo, ...volumeInfo};
       }
     }
 
@@ -117,15 +119,30 @@ export const fetchBookFromOpenLibrary = async (isbn: string): Promise<BookInfo |
  * Fetch book by ISBN - tries Google Books first, then Open Library as fallback
  */
 export const fetchBookByISBN = async (isbn: string): Promise<BookInfo | null> => {
-  // Try Google Books first
+  const openLibraryResult = await fetchBookFromOpenLibrary(isbn);
+
   const googleResult = await fetchBookFromGoogleBooks(isbn);
-  if (googleResult) {
+
+  if (!googleResult) {
+    return openLibraryResult;
+  }
+  if (!openLibraryResult) {
     return googleResult;
   }
 
-  // Fallback to Open Library
-  const openLibraryResult = await fetchBookFromOpenLibrary(isbn);
-  return openLibraryResult;
+  const result: BookInfo = {
+    title: openLibraryResult.title || googleResult.title,
+    authors: openLibraryResult.authors || googleResult.authors,
+    description: openLibraryResult.description || googleResult.description,
+    cover: googleResult.cover || openLibraryResult.cover, // prefer Google cover if available
+    genre: openLibraryResult.genre || googleResult.genre,
+    publisher: openLibraryResult.publisher || googleResult.publisher,
+    publishedDate: openLibraryResult.publishedDate || googleResult.publishedDate,
+    pageCount: openLibraryResult.pageCount || googleResult.pageCount,
+    source: 'google', // we can choose which source to prioritize for the "source" field
+  }
+
+  return result;
 };
 
 export const findBooks = async () => {

@@ -9,9 +9,10 @@ import {
   StatusBar,
 } from 'react-native';
 import Animated from 'react-native-reanimated';
+import * as Haptics from 'expo-haptics';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
-import { findBook, deleteBook } from '@/lib/api';
+import { findBook, deleteBook, updateBook } from '@/lib/api';
 import { Book } from '@/types/database';
 import { Quote, FileText, History, Info } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
@@ -20,9 +21,10 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import BookDetailTabs, { TabKey } from '@/components/BookDetailTabs';
 import AddContentModal from '@/components/AddContentModal';
 import EditPurchaseInfoModal from '@/components/EditPurchaseInfoModal';
-import BookDetailHeader, { HEADER_MAX_HEIGHT } from './components/BookDetailHeader';
-import BookInfoCard from './components/BookInfoCard';
-import { DetailsTab, QuotesTab, NotesTab, LoansTab } from './components/BookDetailTabContent';
+import ChangeCoverImageModal from '@/components/ChangeCoverImageModal';
+import BookDetailHeader, { HEADER_MAX_HEIGHT } from '@/components/book/BookDetailHeader';
+import BookInfoCard from '@/components/book/BookInfoCard';
+import { DetailsTab, QuotesTab, NotesTab, LoansTab } from '@/components/book/BookDetailTabContent';
 
 // Hooks
 import { useBookLocalData } from '@/hooks/useBookLocalData';
@@ -46,6 +48,8 @@ export default function BookDetailScreen() {
   const [modalVisible, setModalVisible] = useState(false);
   const [modalType, setModalType] = useState<'quote' | 'note'>('quote');
   const [purchaseModalVisible, setPurchaseModalVisible] = useState(false);
+  const [coverModalVisible, setCoverModalVisible] = useState(false);
+  const [coverLoading, setCoverLoading] = useState(false);
 
   // Custom hooks
   const {
@@ -132,6 +136,39 @@ export default function BookDetailScreen() {
       { text: 'Annuler', style: 'cancel' },
       { text: 'Supprimer', style: 'destructive', onPress: () => deleteNote(noteId) },
     ]);
+  };
+
+  const handleMarkAsRead = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    setReadingStatus('read');
+  };
+
+  const handleChangeCover = async (newCoverUrl: string) => {
+    if (!book) return;
+
+    setCoverLoading(true);
+    try {
+      const { error } = await updateBook(id as string, {
+        cover_image_url: newCoverUrl,
+      });
+
+      if (error) throw error;
+
+      // Update local state
+      setBook({
+        ...book,
+        cover_image_url: newCoverUrl,
+      });
+
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      Alert.alert('Succès', 'La couverture a été mise à jour');
+    } catch (error: any) {
+      console.error('Error updating cover:', error);
+      Alert.alert('Erreur', error.message || 'Impossible de mettre à jour la couverture');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    } finally {
+      setCoverLoading(false);
+    }
   };
 
   const openModal = (type: 'quote' | 'note') => {
@@ -223,7 +260,10 @@ export default function BookDetailScreen() {
         headerAnimatedStyle={headerAnimatedStyle}
         coverAnimatedStyle={coverAnimatedStyle}
         titleAnimatedStyle={titleAnimatedStyle}
+        readingStatus={readingStatus}
         onDelete={handleDelete}
+        onMarkAsRead={handleMarkAsRead}
+        onChangeCover={() => setCoverModalVisible(true)}
       />
 
       {/* Scrollable Content */}
@@ -267,6 +307,15 @@ export default function BookDetailScreen() {
         purchaseInfo={purchaseInfo}
         onClose={() => setPurchaseModalVisible(false)}
         onSave={setPurchaseInfo}
+        theme={theme}
+      />
+
+      {/* Change Cover Image Modal */}
+      <ChangeCoverImageModal
+        visible={coverModalVisible}
+        currentCoverUrl={book.cover_image_url}
+        onClose={() => setCoverModalVisible(false)}
+        onSave={handleChangeCover}
         theme={theme}
       />
     </View>

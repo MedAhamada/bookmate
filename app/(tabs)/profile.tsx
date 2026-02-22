@@ -134,7 +134,7 @@ export default function ProfileScreen() {
                 <Text style={styles.settingText}>Code confidentiel</Text>
               </View>
               <View style={styles.rowAlignCenter}>
-                <Text style={[styles.settingValue, { fontFamily: 'monospace', marginRight: 8 }]}>
+                <Text selectable={true} style={[styles.settingValue, { fontFamily: 'monospace', marginRight: 8 }]}>
                   {secretCode ?? '-'}
                 </Text>
                 <TouchableOpacity onPress={handleCopyCode} disabled={!secretCode}>

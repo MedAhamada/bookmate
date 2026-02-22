@@ -5,7 +5,7 @@ import {
   interpolate,
   Extrapolation,
 } from 'react-native-reanimated';
-import { HEADER_MAX_HEIGHT, HEADER_MIN_HEIGHT } from '@/app/book/components/BookDetailHeader';
+import { HEADER_MAX_HEIGHT, HEADER_MIN_HEIGHT } from '@/components/book/BookDetailHeader';
 
 export function useBookDetailAnimations() {
   const scrollY = useSharedValue(0);
