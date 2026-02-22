@@ -77,18 +77,22 @@ export default function EditBookScreen() {
   const handleSubmit = async (submittedData: BookFormData) => {
     setLoading(true);
     try {
-      const { error } = await updateBook(id as string, {
-        title: submittedData.title.trim(),
-        authors: submittedData.authors.trim(),
-        isbn: submittedData.isbn?.trim() || null,
-        genre: submittedData.genre?.trim() || null,
-        cover_image_url: submittedData.cover_image_url?.trim() || null,
-        description: submittedData.description?.trim() || null,
-        // new fields
-        language: submittedData.language || 'fr',
-        condition: submittedData.condition || 'good',
-        copies: typeof submittedData.copies === 'number' ? submittedData.copies : 1,
-      } as any);
+      const { error } = await updateBook(
+        id as string,
+        {
+          title: submittedData.title.trim(),
+          authors: submittedData.authors.trim(),
+          isbn: submittedData.isbn?.trim() || null,
+          genre: submittedData.genre?.trim() || null,
+          cover_image_url: submittedData.cover_image_url?.trim() || null,
+          description: submittedData.description?.trim() || null,
+          // new fields
+          language: submittedData.language || 'fr',
+          condition: submittedData.condition || 'good',
+          copies:
+            typeof submittedData.copies === 'number' ? submittedData.copies : 1,
+        } as any,
+      );
 
       if (error) throw error;
 
@@ -101,7 +105,6 @@ export default function EditBookScreen() {
       setLoading(false);
     }
   };
-
 
   if (loadingData) {
     return (
@@ -134,7 +137,14 @@ export default function EditBookScreen() {
           contentContainerStyle={styles.contentContainer}
           keyboardShouldPersistTaps="handled"
         >
-          {formData && (<BookForm theme={theme} formData={formData} loading={loading} onSubmit={handleSubmit} />)}
+          {formData && (
+            <BookForm
+              theme={theme}
+              formData={formData}
+              loading={loading}
+              onSubmit={handleSubmit}
+            />
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

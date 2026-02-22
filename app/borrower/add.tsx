@@ -61,7 +61,7 @@ export default function AddBorrowerScreen() {
 
       if (error) throw error;
 
-      Alert.alert('Succès', 'L\'emprunteur a été ajouté', [
+      Alert.alert('Succès', "L'emprunteur a été ajouté", [
         { text: 'OK', onPress: () => router.back() },
       ]);
     } catch (error: any) {
@@ -114,7 +114,9 @@ export default function AddBorrowerScreen() {
                 onChangeText={(value) => updateFormData('name', value)}
                 editable={!loading}
               />
-              {errors.name && <Text style={styles.errorText}>{errors.name}</Text>}
+              {errors.name && (
+                <Text style={styles.errorText}>{errors.name}</Text>
+              )}
             </View>
 
             <View style={styles.inputGroup}>
@@ -145,14 +147,19 @@ export default function AddBorrowerScreen() {
             </View>
 
             <TouchableOpacity
-              style={[styles.submitButton, loading && styles.submitButtonDisabled]}
+              style={[
+                styles.submitButton,
+                loading && styles.submitButtonDisabled,
+              ]}
               onPress={handleSubmit}
               disabled={loading}
             >
               {loading ? (
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
-                <Text style={styles.submitButtonText}>Ajouter l'emprunteur</Text>
+                <Text style={styles.submitButtonText}>
+                  Ajouter l'emprunteur
+                </Text>
               )}
             </TouchableOpacity>
           </View>

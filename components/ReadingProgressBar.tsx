@@ -24,7 +24,8 @@ export default function ReadingProgressBar({
   editable = true,
   theme,
 }: ReadingProgressBarProps) {
-  const percentage = totalPages > 0 ? Math.min((currentPage / totalPages) * 100, 100) : 0;
+  const percentage =
+    totalPages > 0 ? Math.min((currentPage / totalPages) * 100, 100) : 0;
   const styles = createStyles(theme);
 
   const animatedBarStyle = useAnimatedStyle(() => ({
@@ -43,7 +44,9 @@ export default function ReadingProgressBar({
     <View style={styles.container}>
       <View style={styles.header}>
         <Text style={styles.label as TextStyle}>Progression de lecture</Text>
-        <Text style={styles.percentage as TextStyle}>{Math.round(percentage)}%</Text>
+        <Text style={styles.percentage as TextStyle}>
+          {Math.round(percentage)}%
+        </Text>
       </View>
 
       <View style={styles.progressBarContainer}>

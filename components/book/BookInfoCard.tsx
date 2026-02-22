@@ -1,5 +1,12 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity, ActivityIndicator } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import { useRouter } from 'expo-router';
 import { Camera } from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
@@ -12,7 +19,12 @@ interface BookInfoCardProps {
   coverLoading?: boolean;
 }
 
-export default function BookInfoCard({ book, theme, onChangeCover, coverLoading }: BookInfoCardProps) {
+export default function BookInfoCard({
+  book,
+  theme,
+  onChangeCover,
+  coverLoading,
+}: BookInfoCardProps) {
   const styles = createStyles(theme);
   const router = useRouter();
 
@@ -35,35 +47,49 @@ export default function BookInfoCard({ book, theme, onChangeCover, coverLoading 
         ) : (
           <View style={[styles.coverShadowContainer, styles.coverPlaceholder]}>
             <Camera size={32} color={theme.textTertiary} />
-            <Text style={{ color: theme.textTertiary, fontSize: 12, marginTop: 6 }}>
+            <Text
+              style={{ color: theme.textTertiary, fontSize: 12, marginTop: 6 }}
+            >
               Ajouter
             </Text>
           </View>
         )}
-        <View style={[styles.coverEditBadge, { backgroundColor: theme.primary }]}>
-          {coverLoading
-            ? <ActivityIndicator size={12} color="#fff" />
-            : <Camera size={14} color="#fff" />
-          }
+        <View
+          style={[styles.coverEditBadge, { backgroundColor: theme.primary }]}
+        >
+          {coverLoading ? (
+            <ActivityIndicator size={12} color="#fff" />
+          ) : (
+            <Camera size={14} color="#fff" />
+          )}
         </View>
       </TouchableOpacity>
 
-      <Text selectable={true} style={styles.bookTitle}>{book.title}</Text>
-      <Text selectable={true} style={styles.bookAuthors}>{book.authors}</Text>
+      <Text selectable={true} style={styles.bookTitle}>
+        {book.title}
+      </Text>
+      <Text selectable={true} style={styles.bookAuthors}>
+        {book.authors}
+      </Text>
 
       <View
         style={[
           styles.statusBadge,
           {
             backgroundColor:
-              book.status === 'available' ? theme.success + '20' : theme.warning + '20',
+              book.status === 'available'
+                ? theme.success + '20'
+                : theme.warning + '20',
           },
         ]}
       >
         <Text
           style={[
             styles.statusText,
-            { color: book.status === 'available' ? theme.success : theme.warning },
+            {
+              color:
+                book.status === 'available' ? theme.success : theme.warning,
+            },
           ]}
         >
           {book.status === 'available' ? 'Disponible' : 'Emprunté'}

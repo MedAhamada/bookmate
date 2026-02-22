@@ -16,7 +16,15 @@ import {
   ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { X, Quote, FileText, BookOpen, Hash, Type, AlignLeft } from 'lucide-react-native';
+import {
+  X,
+  Quote,
+  FileText,
+  BookOpen,
+  Hash,
+  Type,
+  AlignLeft,
+} from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
 import RichTextEditor from './RichTextEditor';
 
@@ -80,7 +88,6 @@ export default function AddContentModal({
   };
 
   return (
-
     <Modal
       visible={visible}
       transparent
@@ -89,149 +96,174 @@ export default function AddContentModal({
     >
       <View style={styles.overlay}>
         {/* Zone cliquable pour fermer le clavier (overlay sombre en haut) */}
-        <Pressable style={styles.overlayDismiss as ViewStyle} onPress={Keyboard.dismiss} />
+        <Pressable
+          style={styles.overlayDismiss as ViewStyle}
+          onPress={Keyboard.dismiss}
+        />
 
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           keyboardVerticalOffset={Platform.OS === 'android' ? 120 : 0}
           style={styles.keyboardAvoid}
         >
-            <View style={styles.modalContainer}>
-              {/* Handle bar */}
-              <View style={styles.handleBar} />
+          <View style={styles.modalContainer}>
+            {/* Handle bar */}
+            <View style={styles.handleBar} />
 
-              {/* Header */}
-              <View style={styles.header}>
-                <View style={styles.titleContainer}>
-                  <View style={[styles.iconContainer, { backgroundColor: iconColor + '20' }]}>
-                    <Icon size={22} color={iconColor} />
-                  </View>
-                  <View>
-                    <Text style={styles.modalTitle as TextStyle}>{modalTitle}</Text>
-                    <Text style={styles.modalSubtitle as TextStyle}>
-                      {isQuote ? 'Capturez un passage marquant' : 'Notez vos réflexions'}
-                    </Text>
-                  </View>
+            {/* Header */}
+            <View style={styles.header}>
+              <View style={styles.titleContainer}>
+                <View
+                  style={[
+                    styles.iconContainer,
+                    { backgroundColor: iconColor + '20' },
+                  ]}
+                >
+                  <Icon size={22} color={iconColor} />
                 </View>
-                <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
-                  <X size={24} color={theme.textSecondary} />
-                </TouchableOpacity>
+                <View>
+                  <Text style={styles.modalTitle as TextStyle}>
+                    {modalTitle}
+                  </Text>
+                  <Text style={styles.modalSubtitle as TextStyle}>
+                    {isQuote
+                      ? 'Capturez un passage marquant'
+                      : 'Notez vos réflexions'}
+                  </Text>
+                </View>
               </View>
-
-              <ScrollView
-                style={styles.scrollContent}
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                contentInsetAdjustmentBehavior="automatic"
-                contentContainerStyle={{
-                  paddingBottom: Math.max(insets.bottom, 20),
-                }}
+              <TouchableOpacity
+                onPress={handleClose}
+                style={styles.closeButton}
               >
-                <View style={styles.form}>
-                  {/* Titre (pour les notes uniquement) */}
-                  {!isQuote && (
-                    <View style={styles.inputGroup}>
-                      <View style={styles.labelRow}>
-                        <Type size={16} color={theme.textTertiary} />
-                        <Text style={styles.label as TextStyle}>Titre</Text>
-                        <Text style={styles.optional as TextStyle}>optionnel</Text>
-                      </View>
-                      <TextInput
-                        style={styles.input}
-                        value={title}
-                        onChangeText={setTitle}
-                        placeholder="Donnez un titre à votre note..."
-                        placeholderTextColor={theme.textTertiary}
-                        maxLength={100}
-                      />
-                    </View>
-                  )}
+                <X size={24} color={theme.textSecondary} />
+              </TouchableOpacity>
+            </View>
 
-                  {/* Zone de texte principale */}
+            <ScrollView
+              style={styles.scrollContent}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentInsetAdjustmentBehavior="automatic"
+              contentContainerStyle={{
+                paddingBottom: Math.max(insets.bottom, 20),
+              }}
+            >
+              <View style={styles.form}>
+                {/* Titre (pour les notes uniquement) */}
+                {!isQuote && (
                   <View style={styles.inputGroup}>
                     <View style={styles.labelRow}>
-                      <AlignLeft size={16} color={theme.textTertiary} />
-                      <Text style={styles.label as TextStyle}>
-                        {isQuote ? 'Citation' : 'Contenu'}
+                      <Type size={16} color={theme.textTertiary} />
+                      <Text style={styles.label as TextStyle}>Titre</Text>
+                      <Text style={styles.optional as TextStyle}>
+                        optionnel
                       </Text>
-                      <Text style={styles.required as TextStyle}>*</Text>
                     </View>
-                    <View style={styles.textAreaContainer}>
-                      <RichTextEditor
-                        value={text}
-                        onChange={setText}
-                        placeholder={
-                          isQuote
-                            ? '« Écrivez ici la citation qui vous a marqué... »'
-                            : 'Partagez vos pensées, réflexions ou analyses sur ce livre...'
-                        }
-                        theme={theme}
-                        minHeight={180}
-                        // autoFocus={visible}
-                      />
-                    </View>
+                    <TextInput
+                      style={styles.input}
+                      value={title}
+                      onChangeText={setTitle}
+                      placeholder="Donnez un titre à votre note..."
+                      placeholderTextColor={theme.textTertiary}
+                      maxLength={100}
+                    />
                   </View>
+                )}
 
-                  {/* Numéro de page (pour les citations) */}
-                  {isQuote && (
-                    <View style={styles.inputGroup}>
-                      <View style={styles.labelRow}>
-                        <Hash size={16} color={theme.textTertiary} />
-                        <Text style={styles.label as TextStyle}>Page</Text>
-                        <Text style={styles.optional as TextStyle}>optionnel</Text>
-                      </View>
-                      <View style={styles.pageInputRow}>
-                        <TextInput
-                          style={styles.pageInput}
-                          value={page}
-                          onChangeText={setPage}
-                          placeholder="N°"
-                          placeholderTextColor={theme.textTertiary}
-                          keyboardType="number-pad"
-                          maxLength={5}
-                        />
-                        <Text style={styles.pageHint as TextStyle}>
-                          Ajoutez le numéro de page pour retrouver facilement ce passage
-                        </Text>
-                      </View>
-                    </View>
-                  )}
-
-                  {/* Conseils d'écriture */}
-                  <View style={styles.tipsContainer}>
-                    <BookOpen size={16} color={theme.textTertiary} />
-                    <Text style={styles.tipsText as TextStyle}>
-                      {isQuote
-                        ? 'Astuce : Incluez le contexte si nécessaire pour mieux comprendre la citation plus tard.'
-                        : "Astuce : Notez vos impressions à chaud, vos questions ou les liens avec d'autres lectures."}
+                {/* Zone de texte principale */}
+                <View style={styles.inputGroup}>
+                  <View style={styles.labelRow}>
+                    <AlignLeft size={16} color={theme.textTertiary} />
+                    <Text style={styles.label as TextStyle}>
+                      {isQuote ? 'Citation' : 'Contenu'}
                     </Text>
+                    <Text style={styles.required as TextStyle}>*</Text>
+                  </View>
+                  <View style={styles.textAreaContainer}>
+                    <RichTextEditor
+                      value={text}
+                      onChange={setText}
+                      placeholder={
+                        isQuote
+                          ? '« Écrivez ici la citation qui vous a marqué... »'
+                          : 'Partagez vos pensées, réflexions ou analyses sur ce livre...'
+                      }
+                      theme={theme}
+                      minHeight={180}
+                      // autoFocus={visible}
+                    />
                   </View>
                 </View>
-              </ScrollView>
 
-              {/* Actions */}
-              <View style={styles.actions}>
-                <TouchableOpacity style={styles.cancelButton} onPress={handleClose}>
-                  <Text style={styles.cancelButtonText as TextStyle}>Annuler</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.submitButton,
-                    { backgroundColor: iconColor },
-                    !hasContent(text) && styles.submitButtonDisabled,
-                  ]}
-                  onPress={handleSubmit}
-                  disabled={!hasContent(text)}
-                >
-                  <Icon size={18} color="#FFFFFF" />
-                  <Text style={styles.submitButtonText as TextStyle}>
-                    {isQuote ? 'Sauvegarder' : 'Enregistrer'}
+                {/* Numéro de page (pour les citations) */}
+                {isQuote && (
+                  <View style={styles.inputGroup}>
+                    <View style={styles.labelRow}>
+                      <Hash size={16} color={theme.textTertiary} />
+                      <Text style={styles.label as TextStyle}>Page</Text>
+                      <Text style={styles.optional as TextStyle}>
+                        optionnel
+                      </Text>
+                    </View>
+                    <View style={styles.pageInputRow}>
+                      <TextInput
+                        style={styles.pageInput}
+                        value={page}
+                        onChangeText={setPage}
+                        placeholder="N°"
+                        placeholderTextColor={theme.textTertiary}
+                        keyboardType="number-pad"
+                        maxLength={5}
+                      />
+                      <Text style={styles.pageHint as TextStyle}>
+                        Ajoutez le numéro de page pour retrouver facilement ce
+                        passage
+                      </Text>
+                    </View>
+                  </View>
+                )}
+
+                {/* Conseils d'écriture */}
+                <View style={styles.tipsContainer}>
+                  <BookOpen size={16} color={theme.textTertiary} />
+                  <Text style={styles.tipsText as TextStyle}>
+                    {isQuote
+                      ? 'Astuce : Incluez le contexte si nécessaire pour mieux comprendre la citation plus tard.'
+                      : "Astuce : Notez vos impressions à chaud, vos questions ou les liens avec d'autres lectures."}
                   </Text>
-                </TouchableOpacity>
+                </View>
               </View>
+            </ScrollView>
+
+            {/* Actions */}
+            <View style={styles.actions}>
+              <TouchableOpacity
+                style={styles.cancelButton}
+                onPress={handleClose}
+              >
+                <Text style={styles.cancelButtonText as TextStyle}>
+                  Annuler
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.submitButton,
+                  { backgroundColor: iconColor },
+                  !hasContent(text) && styles.submitButtonDisabled,
+                ]}
+                onPress={handleSubmit}
+                disabled={!hasContent(text)}
+              >
+                <Icon size={18} color="#FFFFFF" />
+                <Text style={styles.submitButtonText as TextStyle}>
+                  {isQuote ? 'Sauvegarder' : 'Enregistrer'}
+                </Text>
+              </TouchableOpacity>
             </View>
-          </KeyboardAvoidingView>
-        </View>
+          </View>
+        </KeyboardAvoidingView>
+      </View>
     </Modal>
   );
 }
@@ -447,4 +479,3 @@ const createStyles = (theme: Theme, bottomInset: number) =>
       color: '#FFFFFF',
     },
   });
-

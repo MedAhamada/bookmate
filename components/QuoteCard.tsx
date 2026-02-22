@@ -1,5 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextStyle } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  TextStyle,
+} from 'react-native';
 import { Quote, Trash2 } from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
 import RichTextRenderer from './RichTextRenderer';
@@ -37,7 +43,9 @@ export default function QuoteCard({ quote, onDelete, theme }: QuoteCardProps) {
 
         <View style={styles.footer}>
           {quote.page && (
-            <Text style={styles.pageNumber as TextStyle}>Page {quote.page}</Text>
+            <Text style={styles.pageNumber as TextStyle}>
+              Page {quote.page}
+            </Text>
           )}
           <Text style={styles.date as TextStyle}>
             {quote.createdAt.toLocaleDateString('fr-FR', {

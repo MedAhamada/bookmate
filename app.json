@@ -39,12 +39,12 @@
           "backgroundColor": "#191015"
         }
       ],
-        [
-            "expo-camera",
-            {
-            "cameraPermission": "The app accesses your camera to let you take photos and share them with your friends."
-            }
-        ]
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "The app accesses your camera to let you take photos and share them with your friends."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

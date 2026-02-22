@@ -52,7 +52,7 @@ export default function RegisterScreen() {
       await signUp(email, password);
       router.replace('/(tabs)');
     } catch (err: any) {
-      setError(err.message || 'Erreur lors de l\'inscription');
+      setError(err.message || "Erreur lors de l'inscription");
     } finally {
       setLoading(false);
     }
@@ -72,7 +72,9 @@ export default function RegisterScreen() {
             <BookOpen size={48} color={theme.primary} />
           </View>
           <Text style={styles.title}>Créer un compte</Text>
-          <Text style={styles.subtitle}>Commencez à gérer votre bibliothèque</Text>
+          <Text style={styles.subtitle}>
+            Commencez à gérer votre bibliothèque
+          </Text>
         </View>
 
         <View style={styles.form}>
@@ -116,7 +118,11 @@ export default function RegisterScreen() {
               <TouchableOpacity
                 onPress={() => setShowPassword((s) => !s)}
                 disabled={loading}
-                accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                accessibilityLabel={
+                  showPassword
+                    ? 'Masquer le mot de passe'
+                    : 'Afficher le mot de passe'
+                }
                 style={styles.eyeButton}
               >
                 {showPassword ? (
@@ -145,7 +151,11 @@ export default function RegisterScreen() {
               <TouchableOpacity
                 onPress={() => setShowConfirmPassword((s) => !s)}
                 disabled={loading}
-                accessibilityLabel={showConfirmPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                accessibilityLabel={
+                  showConfirmPassword
+                    ? 'Masquer le mot de passe'
+                    : 'Afficher le mot de passe'
+                }
                 style={styles.eyeButton}
               >
                 {showConfirmPassword ? (

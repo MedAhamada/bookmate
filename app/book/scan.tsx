@@ -5,7 +5,8 @@ import {
   StyleSheet,
   TouchableOpacity,
   Alert,
-  ActivityIndicator, StyleProp
+  ActivityIndicator,
+  StyleProp,
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useAuth } from '@/contexts/AuthContext';
@@ -35,7 +36,8 @@ export default function ScanBarcodeScreen() {
       const bookInfo = await fetchBookByISBN(data);
 
       if (bookInfo) {
-        const sourceLabel = bookInfo.source === 'google' ? 'Google Books' : 'Open Library';
+        const sourceLabel =
+          bookInfo.source === 'google' ? 'Google Books' : 'Open Library';
         Alert.alert(
           'Livre trouvé',
           `${bookInfo.title}\nAuteur(s): ${bookInfo.authors || 'Inconnu'}\n(Source: ${sourceLabel})`,
@@ -67,12 +69,12 @@ export default function ScanBarcodeScreen() {
                 });
               },
             },
-          ]
+          ],
         );
       } else {
         Alert.alert(
           'Livre non trouvé',
-          'Aucune information trouvée pour cet ISBN. Voulez-vous l\'ajouter manuellement ou utiliser l\'import intelligent ?',
+          "Aucune information trouvée pour cet ISBN. Voulez-vous l'ajouter manuellement ou utiliser l'import intelligent ?",
           [
             {
               text: 'Annuler',
@@ -84,34 +86,47 @@ export default function ScanBarcodeScreen() {
             {
               text: 'Import intelligent',
               onPress: () => {
-                router.replace({ pathname: '/book/smart-import', params: { isbn: data } });
+                router.replace({
+                  pathname: '/book/smart-import',
+                  params: { isbn: data },
+                });
               },
             },
             {
               text: 'Ajouter manuellement',
               onPress: () => {
-                router.replace({ pathname: '/book/add', params: { isbn: data } });
+                router.replace({
+                  pathname: '/book/add',
+                  params: { isbn: data },
+                });
               },
             },
-          ]
+          ],
         );
       }
     } catch (error) {
-      Alert.alert('Erreur', 'Impossible de récupérer les informations du livre', [
-        {
-          text: 'OK',
-          onPress: () => {
-            setScanned(false);
-            setLoading(false);
+      Alert.alert(
+        'Erreur',
+        'Impossible de récupérer les informations du livre',
+        [
+          {
+            text: 'OK',
+            onPress: () => {
+              setScanned(false);
+              setLoading(false);
+            },
           },
-        },
-        {
-          text: 'Import intelligent',
-          onPress: () => {
-            router.replace({ pathname: '/book/smart-import', params: { isbn: data } });
+          {
+            text: 'Import intelligent',
+            onPress: () => {
+              router.replace({
+                pathname: '/book/smart-import',
+                params: { isbn: data },
+              });
+            },
           },
-        },
-      ]);
+        ],
+      );
     }
   };
 
@@ -127,7 +142,10 @@ export default function ScanBarcodeScreen() {
     return (
       <SafeAreaView style={styles.container} edges={['top'] as Edge[]}>
         <View style={styles.header}>
-          <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
+          <TouchableOpacity
+            style={styles.backButton}
+            onPress={() => router.back()}
+          >
             <ArrowLeft size={24} color={theme.text} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>Scanner ISBN</Text>
@@ -137,10 +155,13 @@ export default function ScanBarcodeScreen() {
           <ScanLine size={64} color={theme.textTertiary} />
           <Text style={styles.permissionTitle}>Autorisation requise</Text>
           <Text style={styles.permissionText}>
-            Nous avons besoin de votre autorisation pour accéder à la caméra afin de
-            scanner les codes-barres ISBN.
+            Nous avons besoin de votre autorisation pour accéder à la caméra
+            afin de scanner les codes-barres ISBN.
           </Text>
-          <TouchableOpacity style={styles.permissionButton} onPress={requestPermission}>
+          <TouchableOpacity
+            style={styles.permissionButton}
+            onPress={requestPermission}
+          >
             <Text style={styles.permissionButtonText}>Autoriser l'accès</Text>
           </TouchableOpacity>
         </View>
@@ -158,7 +179,9 @@ export default function ScanBarcodeScreen() {
         >
           <ArrowLeft size={24} color="#FFFFFF" />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: '#FFFFFF' }]}>Scanner ISBN</Text>
+        <Text style={[styles.headerTitle, { color: '#FFFFFF' }]}>
+          Scanner ISBN
+        </Text>
         <View style={{ width: 40 }} />
       </View>
 

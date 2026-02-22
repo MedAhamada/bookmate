@@ -28,10 +28,12 @@ export interface BookInfo {
 /**
  * Fetch book information from Google Books API
  */
-export const fetchBookFromGoogleBooks = async (isbn: string): Promise<BookInfo | null> => {
+export const fetchBookFromGoogleBooks = async (
+  isbn: string,
+): Promise<BookInfo | null> => {
   try {
     const response = await fetch(
-      `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`
+      `https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}`,
     );
     const data = await response.json();
 
@@ -47,13 +49,11 @@ export const fetchBookFromGoogleBooks = async (isbn: string): Promise<BookInfo |
       if (volumeData.volumeInfo) {
         const volumeInfo = volumeData.volumeInfo;
         const dataVolumeInfo = data.items[0].volumeInfo;
-        data.items[0].volumeInfo = {...dataVolumeInfo, ...volumeInfo};
+        data.items[0].volumeInfo = { ...dataVolumeInfo, ...volumeInfo };
       }
     }
 
-
     const volumeInfo = data.items[0].volumeInfo;
-
 
     // Map Google Books language code to our BookLanguage type
     const mapLanguage = (langCode?: string): BookLanguage | undefined => {
@@ -66,11 +66,14 @@ export const fetchBookFromGoogleBooks = async (isbn: string): Promise<BookInfo |
     };
 
     return {
-      title: volumeInfo.subtitle ? `${volumeInfo.title}: ${volumeInfo.subtitle}` : volumeInfo.title || '',
+      title: volumeInfo.subtitle
+        ? `${volumeInfo.title}: ${volumeInfo.subtitle}`
+        : volumeInfo.title || '',
       authors: volumeInfo.authors?.join(', ') || '',
       description: volumeInfo.description,
-      cover: volumeInfo.imageLinks?.thumbnail?.replace('http://', 'https://')
-        || volumeInfo.imageLinks?.smallThumbnail?.replace('http://', 'https://'),
+      cover:
+        volumeInfo.imageLinks?.thumbnail?.replace('http://', 'https://') ||
+        volumeInfo.imageLinks?.smallThumbnail?.replace('http://', 'https://'),
       genre: volumeInfo.categories?.join(', '),
       language: mapLanguage(volumeInfo.language),
       publisher: volumeInfo.publisher,
@@ -87,10 +90,12 @@ export const fetchBookFromGoogleBooks = async (isbn: string): Promise<BookInfo |
 /**
  * Fetch book information from Open Library API
  */
-export const fetchBookFromOpenLibrary = async (isbn: string): Promise<BookInfo | null> => {
+export const fetchBookFromOpenLibrary = async (
+  isbn: string,
+): Promise<BookInfo | null> => {
   try {
     const response = await fetch(
-      `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`
+      `https://openlibrary.org/api/books?bibkeys=ISBN:${isbn}&format=json&jscmd=data`,
     );
     const data = await response.json();
     const bookKey = `ISBN:${isbn}`;
@@ -106,7 +111,10 @@ export const fetchBookFromOpenLibrary = async (isbn: string): Promise<BookInfo |
       authors: book.authors?.map((a: any) => a.name).join(', ') || '',
       description: book.notes || book.excerpts?.[0]?.text,
       cover: book.cover?.large || book.cover?.medium || book.cover?.small,
-      genre: book.subjects?.slice(0, 3).map((s: any) => s.name).join(', '),
+      genre: book.subjects
+        ?.slice(0, 3)
+        .map((s: any) => s.name)
+        .join(', '),
       publisher: book.publishers?.[0]?.name,
       publishedDate: book.publish_date,
       pageCount: book.number_of_pages,
@@ -121,7 +129,9 @@ export const fetchBookFromOpenLibrary = async (isbn: string): Promise<BookInfo |
 /**
  * Fetch book by ISBN - tries Google Books first, then Open Library as fallback
  */
-export const fetchBookByISBN = async (isbn: string): Promise<BookInfo | null> => {
+export const fetchBookByISBN = async (
+  isbn: string,
+): Promise<BookInfo | null> => {
   const openLibraryResult = await fetchBookFromOpenLibrary(isbn);
 
   const googleResult = await fetchBookFromGoogleBooks(isbn);
@@ -140,10 +150,11 @@ export const fetchBookByISBN = async (isbn: string): Promise<BookInfo | null> =>
     cover: googleResult.cover || openLibraryResult.cover, // prefer Google cover if available
     genre: openLibraryResult.genre || googleResult.genre,
     publisher: openLibraryResult.publisher || googleResult.publisher,
-    publishedDate: openLibraryResult.publishedDate || googleResult.publishedDate,
+    publishedDate:
+      openLibraryResult.publishedDate || googleResult.publishedDate,
     pageCount: openLibraryResult.pageCount || googleResult.pageCount,
     source: 'google', // we can choose which source to prioritize for the "source" field
-  }
+  };
 
   return result;
 };
@@ -175,7 +186,10 @@ export const createBook = async (bookData: Partial<Book>) => {
 
 type NullablePartial<T> = { [K in keyof T]?: T[K] | null };
 
-export const updateBook = async (bookId: string, bookData: NullablePartial<Book>) => {
+export const updateBook = async (
+  bookId: string,
+  bookData: NullablePartial<Book>,
+) => {
   const { data, error } = await supabase
     .from('books')
     .update({ ...bookData })
@@ -191,7 +205,7 @@ export const updateBook = async (bookId: string, bookData: NullablePartial<Book>
 export const pickAndUploadBookCover = async (
   userId: string,
   bookId: string,
-  source: 'camera' | 'gallery'
+  source: 'camera' | 'gallery',
 ): Promise<string | null> => {
   try {
     // Request appropriate permissions
@@ -202,7 +216,8 @@ export const pickAndUploadBookCover = async (
         return null;
       }
     } else {
-      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      const { status } =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (status !== 'granted') {
         console.error('Media library permissions denied');
         return null;
@@ -217,9 +232,10 @@ export const pickAndUploadBookCover = async (
       quality: 0.8,
     };
 
-    const result = source === 'camera'
-      ? await ImagePicker.launchCameraAsync(pickerOptions)
-      : await ImagePicker.launchImageLibraryAsync(pickerOptions);
+    const result =
+      source === 'camera'
+        ? await ImagePicker.launchCameraAsync(pickerOptions)
+        : await ImagePicker.launchImageLibraryAsync(pickerOptions);
 
     if (result.canceled) {
       return null;
@@ -266,7 +282,7 @@ export const findAvailableBooks = async () => {
     .eq('status', 'available')
     .order('added_date', { ascending: false });
   return { data, error };
-}
+};
 
 export type SmartImportResult = {
   found: boolean;
@@ -292,7 +308,7 @@ export const smartImport = async (
   files: {
     frontCover?: { uri: string; name?: string; type?: string } | null;
     backCover?: { uri: string; name?: string; type?: string } | null;
-  }
+  },
 ): Promise<{ data?: SmartImportResult; error?: any }> => {
   try {
     const base = process.env.API_BASE_URL || 'http://192.168.11.116';
@@ -331,7 +347,11 @@ export const smartImport = async (
 
     const data = await res.json();
     if (!data.found) {
-      return { error: new Error(`Book not found in OCR results: ${data.error?.message || 'Unknown error'}`) };
+      return {
+        error: new Error(
+          `Book not found in OCR results: ${data.error?.message || 'Unknown error'}`,
+        ),
+      };
     }
 
     return { data };
@@ -341,6 +361,9 @@ export const smartImport = async (
 };
 
 export const deleteBook = async (bookId: string) => {
-  const { data, error } = await supabase.from('books').delete().eq('id', bookId);
+  const { data, error } = await supabase
+    .from('books')
+    .delete()
+    .eq('id', bookId);
   return { data, error };
 };

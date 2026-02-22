@@ -63,11 +63,23 @@ export default function LoanHistoryCard({ loan, theme }: LoanHistoryCardProps) {
           <View style={styles.avatarContainer}>
             <User size={18} color={theme.primary} />
           </View>
-          <Text style={styles.borrowerName as TextStyle}>{loan.borrowerName}</Text>
+          <Text style={styles.borrowerName as TextStyle}>
+            {loan.borrowerName}
+          </Text>
         </View>
-        <View style={[styles.statusBadge, { backgroundColor: statusConfig.bgColor }]}>
+        <View
+          style={[
+            styles.statusBadge,
+            { backgroundColor: statusConfig.bgColor },
+          ]}
+        >
           {statusConfig.icon}
-          <Text style={[styles.statusText as TextStyle, { color: statusConfig.color }]}>
+          <Text
+            style={[
+              styles.statusText as TextStyle,
+              { color: statusConfig.color },
+            ]}
+          >
             {statusConfig.label}
           </Text>
         </View>
@@ -77,23 +89,34 @@ export default function LoanHistoryCard({ loan, theme }: LoanHistoryCardProps) {
         <View style={styles.dateRow}>
           <Calendar size={14} color={theme.textTertiary} />
           <Text style={styles.dateLabel as TextStyle}>Prêté le</Text>
-          <Text style={styles.dateValue as TextStyle}>{formatDate(loan.loanDate)}</Text>
+          <Text style={styles.dateValue as TextStyle}>
+            {formatDate(loan.loanDate)}
+          </Text>
         </View>
 
         {loan.returnDate ? (
           <View style={styles.dateRow}>
             <CheckCircle size={14} color={theme.success} />
             <Text style={styles.dateLabel as TextStyle}>Retourné le</Text>
-            <Text style={styles.dateValue as TextStyle}>{formatDate(loan.returnDate)}</Text>
+            <Text style={styles.dateValue as TextStyle}>
+              {formatDate(loan.returnDate)}
+            </Text>
           </View>
         ) : (
           <View style={styles.dateRow}>
-            <Clock size={14} color={loan.status === 'overdue' ? theme.error : theme.textTertiary} />
+            <Clock
+              size={14}
+              color={
+                loan.status === 'overdue' ? theme.error : theme.textTertiary
+              }
+            />
             <Text style={styles.dateLabel as TextStyle}>Retour prévu</Text>
-            <Text style={[
-              styles.dateValue as TextStyle,
-              loan.status === 'overdue' && { color: theme.error }
-            ]}>
+            <Text
+              style={[
+                styles.dateValue as TextStyle,
+                loan.status === 'overdue' && { color: theme.error },
+              ]}
+            >
               {formatDate(loan.expectedReturnDate)}
             </Text>
           </View>

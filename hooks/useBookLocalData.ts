@@ -16,7 +16,9 @@ export interface BookProgressData {
  * Standalone async function to read a single book's local data from AsyncStorage.
  * Used for lazy-loading progress in book cards without instantiating the full hook.
  */
-export async function getBookLocalData(bookId: string): Promise<BookProgressData> {
+export async function getBookLocalData(
+  bookId: string,
+): Promise<BookProgressData> {
   const defaults: BookProgressData = {
     currentPage: 0,
     totalPages: 0,
@@ -73,7 +75,9 @@ interface UseBookLocalDataReturn extends BookLocalData {
   clearLocalData: () => Promise<void>;
 }
 
-export function useBookLocalData(bookId: string | undefined): UseBookLocalDataReturn {
+export function useBookLocalData(
+  bookId: string | undefined,
+): UseBookLocalDataReturn {
   const [rating, setRating] = useState(0);
   const [currentPage, setCurrentPage] = useState(0);
   const [totalPages, setTotalPages] = useState(0);
@@ -96,7 +100,15 @@ export function useBookLocalData(bookId: string | undefined): UseBookLocalDataRe
     if (bookId) {
       saveLocalData();
     }
-  }, [rating, currentPage, totalPages, quotes, notes, readingStatus, purchaseInfo]);
+  }, [
+    rating,
+    currentPage,
+    totalPages,
+    quotes,
+    notes,
+    readingStatus,
+    purchaseInfo,
+  ]);
 
   const loadLocalData = async () => {
     try {
@@ -112,13 +124,13 @@ export function useBookLocalData(bookId: string | undefined): UseBookLocalDataRe
           (parsed.quotes || []).map((q: any) => ({
             ...q,
             createdAt: new Date(q.createdAt),
-          }))
+          })),
         );
         setNotes(
           (parsed.notes || []).map((n: any) => ({
             ...n,
             createdAt: new Date(n.createdAt),
-          }))
+          })),
         );
       }
     } catch (error) {

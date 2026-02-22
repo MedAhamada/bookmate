@@ -45,7 +45,7 @@ export default function SearchableSelect({
       const filtered = items.filter(
         (item) =>
           item.label.toLowerCase().includes(query) ||
-          item.subtitle?.toLowerCase().includes(query)
+          item.subtitle?.toLowerCase().includes(query),
       );
       setFilteredItems(filtered);
     } else {
@@ -81,7 +81,7 @@ export default function SearchableSelect({
           styles.selectButton,
           {
             backgroundColor: theme.surface,
-            borderColor: error ? theme.error : theme.border
+            borderColor: error ? theme.error : theme.border,
           },
           disabled && styles.selectButtonDisabled,
         ]}
@@ -92,11 +92,20 @@ export default function SearchableSelect({
           {selectedItem ? (
             <View style={styles.selectedItemContainer}>
               <View style={styles.selectedItemText}>
-                <Text style={[styles.selectedLabel, { color: theme.text }]} numberOfLines={1}>
+                <Text
+                  style={[styles.selectedLabel, { color: theme.text }]}
+                  numberOfLines={1}
+                >
                   {selectedItem.label}
                 </Text>
                 {selectedItem.subtitle && (
-                  <Text style={[styles.selectedSubtitle, { color: theme.textSecondary }]} numberOfLines={1}>
+                  <Text
+                    style={[
+                      styles.selectedSubtitle,
+                      { color: theme.textSecondary },
+                    ]}
+                    numberOfLines={1}
+                  >
                     {selectedItem.subtitle}
                   </Text>
                 )}
@@ -117,9 +126,7 @@ export default function SearchableSelect({
             </Text>
           )}
         </View>
-        {!disabled && (
-          <ChevronDown size={20} color={theme.textTertiary} />
-        )}
+        {!disabled && <ChevronDown size={20} color={theme.textTertiary} />}
       </TouchableOpacity>
 
       <Modal
@@ -133,17 +140,24 @@ export default function SearchableSelect({
           activeOpacity={1}
           onPress={handleClose}
         >
-          <View style={[styles.modalContent, { backgroundColor: theme.surface }]}>
+          <View
+            style={[styles.modalContent, { backgroundColor: theme.surface }]}
+          >
             <View style={styles.modalHeader}>
               <Text style={[styles.modalTitle, { color: theme.text }]}>
                 {placeholder}
               </Text>
-              <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
+              <TouchableOpacity
+                onPress={handleClose}
+                style={styles.closeButton}
+              >
                 <X size={24} color={theme.text} />
               </TouchableOpacity>
             </View>
 
-            <View style={[styles.searchContainer, { borderColor: theme.border }]}>
+            <View
+              style={[styles.searchContainer, { borderColor: theme.border }]}
+            >
               <TextInput
                 style={[styles.searchInput, { color: theme.text }]}
                 placeholder={searchPlaceholder}
@@ -156,7 +170,9 @@ export default function SearchableSelect({
 
             {filteredItems.length === 0 ? (
               <View style={styles.noItemsContainer}>
-                <Text style={[styles.noItemsText, { color: theme.textSecondary }]}>
+                <Text
+                  style={[styles.noItemsText, { color: theme.textSecondary }]}
+                >
                   {noItemsText}
                 </Text>
               </View>
@@ -169,7 +185,9 @@ export default function SearchableSelect({
                     style={[
                       styles.item,
                       { borderBottomColor: theme.border },
-                      item.id === selectedId && { backgroundColor: theme.primary + '10' },
+                      item.id === selectedId && {
+                        backgroundColor: theme.primary + '10',
+                      },
                     ]}
                     onPress={() => handleSelect(item.id)}
                   >
@@ -185,7 +203,10 @@ export default function SearchableSelect({
                     </Text>
                     {item.subtitle && (
                       <Text
-                        style={[styles.itemSubtitle, { color: theme.textSecondary }]}
+                        style={[
+                          styles.itemSubtitle,
+                          { color: theme.textSecondary },
+                        ]}
                         numberOfLines={1}
                       >
                         {item.subtitle}
@@ -310,4 +331,3 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
 });
-

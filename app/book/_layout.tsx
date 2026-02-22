@@ -11,4 +11,3 @@ export default function BookLayout() {
     </Stack>
   );
 }
-

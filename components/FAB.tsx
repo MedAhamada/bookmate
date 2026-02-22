@@ -27,7 +27,10 @@ const FAB_SIZE = 56;
 
 export default function FAB({ actions }: Props) {
   const { colorScheme } = useAuth();
-  const theme = colorScheme === 'dark' ? require('@/constants/theme').darkTheme : require('@/constants/theme').lightTheme;
+  const theme =
+    colorScheme === 'dark'
+      ? require('@/constants/theme').darkTheme
+      : require('@/constants/theme').lightTheme;
   const insets = useSafeAreaInsets();
 
   const [open, setOpen] = useState(false);
@@ -110,10 +113,7 @@ export default function FAB({ actions }: Props) {
 
       {/* Main FAB Button */}
       <View
-        style={[
-          styles.fabContainer,
-          { bottom: 16 + insets.bottom },
-        ]}
+        style={[styles.fabContainer, { bottom: 16 + insets.bottom }]}
         pointerEvents="box-none"
       >
         <TouchableOpacity

@@ -98,14 +98,22 @@ export default function EditPurchaseInfoModal({
                 <View style={styles.header}>
                   <View style={styles.headerTitle}>
                     <ShoppingBag size={24} color={theme.primary} />
-                    <Text style={styles.title as TextStyle}>Informations d'achat</Text>
+                    <Text style={styles.title as TextStyle}>
+                      Informations d'achat
+                    </Text>
                   </View>
-                  <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+                  <TouchableOpacity
+                    onPress={onClose}
+                    style={styles.closeButton}
+                  >
                     <X size={24} color={theme.textSecondary} />
                   </TouchableOpacity>
                 </View>
 
-                <ScrollView style={styles.form} showsVerticalScrollIndicator={false}>
+                <ScrollView
+                  style={styles.form}
+                  showsVerticalScrollIndicator={false}
+                >
                   {/* Price */}
                   <View style={styles.inputGroup}>
                     <Text style={styles.label as TextStyle}>Prix</Text>
@@ -169,13 +177,17 @@ export default function EditPurchaseInfoModal({
                     style={[styles.button, styles.cancelButton]}
                     onPress={onClose}
                   >
-                    <Text style={styles.cancelButtonText as TextStyle}>Annuler</Text>
+                    <Text style={styles.cancelButtonText as TextStyle}>
+                      Annuler
+                    </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.button, styles.saveButton]}
                     onPress={handleSave}
                   >
-                    <Text style={styles.saveButtonText as TextStyle}>Enregistrer</Text>
+                    <Text style={styles.saveButtonText as TextStyle}>
+                      Enregistrer
+                    </Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -304,4 +316,3 @@ const createStyles = (theme: Theme, bottomInset: number) =>
       color: '#FFFFFF',
     },
   });
-

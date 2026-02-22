@@ -20,5 +20,5 @@ export const login = async (email: string, password: string) => {
 };
 
 export const logout = async () => {
-  return  await supabase.auth.signOut();
+  return await supabase.auth.signOut();
 };

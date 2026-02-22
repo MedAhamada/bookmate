@@ -43,7 +43,7 @@ function StarItem({
     if (readonly) return;
     scale.value = withSequence(
       withSpring(1.3, { damping: 10, stiffness: 400 }),
-      withSpring(1, { damping: 10, stiffness: 400 })
+      withSpring(1, { damping: 10, stiffness: 400 }),
     );
     onPress();
   };
@@ -83,7 +83,7 @@ export default function StarRating({
         onPress={() => onChange?.(i + 1)}
         readonly={readonly}
         theme={theme}
-      />
+      />,
     );
   }
 
@@ -100,4 +100,3 @@ const styles = StyleSheet.create({
     padding: 2,
   },
 });
-

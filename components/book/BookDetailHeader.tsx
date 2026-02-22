@@ -1,15 +1,33 @@
 import React, { useState } from 'react';
-import { Text, StyleSheet, TouchableOpacity, Dimensions, TextStyle, ActivityIndicator } from 'react-native';
+import {
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  Dimensions,
+  TextStyle,
+  ActivityIndicator,
+} from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated from 'react-native-reanimated';
 import { SafeAreaView, Edge } from 'react-native-safe-area-context';
-import { ArrowLeft, MoreVertical, Edit, Trash2, BookOpen, HandHelping, CheckCircle, Image } from 'lucide-react-native';
+import {
+  ArrowLeft,
+  MoreVertical,
+  Edit,
+  Trash2,
+  BookOpen,
+  HandHelping,
+  CheckCircle,
+  Image,
+} from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Theme } from '@/constants/theme';
 import { Book } from '@/types/database';
 import { ReadingStatus } from '@/hooks/useBookLocalData';
-import ActionMenuBottomSheet, { ActionMenuItem } from '@/components/ActionMenuBottomSheet';
+import ActionMenuBottomSheet, {
+  ActionMenuItem,
+} from '@/components/ActionMenuBottomSheet';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 export const HEADER_MAX_HEIGHT = 300;
@@ -76,15 +94,26 @@ export default function BookDetailHeader({
     {
       key: 'loan',
       label: 'Prêter le livre',
-      icon: <HandHelping size={22} color={isBookLoaned ? theme.textTertiary : theme.secondary} />,
-      onPress: () => router.push({ pathname: '/loan/add' as any, params: { bookId } }),
+      icon: (
+        <HandHelping
+          size={22}
+          color={isBookLoaned ? theme.textTertiary : theme.secondary}
+        />
+      ),
+      onPress: () =>
+        router.push({ pathname: '/loan/add' as any, params: { bookId } }),
       disabled: isBookLoaned,
       disabledLabel: 'Ce livre est actuellement prêté',
     },
     {
       key: 'markAsRead',
       label: 'Marquer comme lu',
-      icon: <CheckCircle size={22} color={isAlreadyRead ? theme.textTertiary : theme.success} />,
+      icon: (
+        <CheckCircle
+          size={22}
+          color={isAlreadyRead ? theme.textTertiary : theme.success}
+        />
+      ),
       onPress: onMarkAsRead,
       disabled: isAlreadyRead,
       disabledLabel: 'Déjà marqué comme lu',
@@ -116,7 +145,9 @@ export default function BookDetailHeader({
       <LinearGradient
         colors={[
           'transparent',
-          colorScheme === 'dark' ? 'rgba(17,24,39,0.8)' : 'rgba(255,255,255,0.8)',
+          colorScheme === 'dark'
+            ? 'rgba(17,24,39,0.8)'
+            : 'rgba(255,255,255,0.8)',
           theme.background,
         ]}
         style={styles.headerGradient}

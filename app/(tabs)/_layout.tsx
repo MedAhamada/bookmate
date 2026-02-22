@@ -32,7 +32,9 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Bibliothèque',
-          tabBarIcon: ({ size, color }) => <BookOpen size={size} color={color} />,
+          tabBarIcon: ({ size, color }) => (
+            <BookOpen size={size} color={color} />
+          ),
         }}
       />
       <Tabs.Screen
@@ -46,7 +48,9 @@ export default function TabLayout() {
         name="profile"
         options={{
           title: 'Profil',
-          tabBarIcon: ({ size, color }) => <UserCircle size={size} color={color} />,
+          tabBarIcon: ({ size, color }) => (
+            <UserCircle size={size} color={color} />
+          ),
         }}
       />
     </Tabs>

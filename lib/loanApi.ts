@@ -13,11 +13,13 @@ export const findLoans = async () => {
 export const findLoansWithDetails = async () => {
   const { data, error } = await supabase
     .from('loans')
-    .select(`
+    .select(
+      `
           *,
           book:books(*),
           borrower:borrowers(*)
-        `)
+        `,
+    )
     .order('loan_date', { ascending: false });
 
   return { data, error };
@@ -57,11 +59,12 @@ export const createLoan = async (loanData: Partial<Loan>) => {
  */
 export const createLoanWithBookUpdate = async (
   loanData: Partial<Loan>,
-  bookId: string
+  bookId: string,
 ) => {
   try {
     // Create the loan
-    const { data: loanData_response, error: loanError } = await createLoan(loanData);
+    const { data: loanData_response, error: loanError } =
+      await createLoan(loanData);
     if (loanError) throw loanError;
 
     // Recompute active loans for the book and set book status according to copies (Option A)
@@ -75,12 +78,18 @@ export const createLoanWithBookUpdate = async (
     // Get book to know copies (fallback to 1)
     const { data: bookData, error: bookFetchError } = await findBook(bookId);
     if (bookFetchError) throw bookFetchError;
-    const copies = (bookData && typeof (bookData as Book).copies === 'number') ? (bookData as Book).copies! : 1;
+    const copies =
+      bookData && typeof (bookData as Book).copies === 'number'
+        ? (bookData as Book).copies!
+        : 1;
 
     const activeCount = Array.isArray(activeLoans) ? activeLoans.length : 0;
-    const newStatus: Book['status'] = activeCount >= copies ? 'borrowed' : 'available';
+    const newStatus: Book['status'] =
+      activeCount >= copies ? 'borrowed' : 'available';
 
-    const { error: bookError } = await updateBook(bookId, { status: newStatus } as Partial<Book>);
+    const { error: bookError } = await updateBook(bookId, {
+      status: newStatus,
+    } as Partial<Book>);
     if (bookError) throw bookError;
 
     return { data: loanData_response, error: null };
@@ -95,7 +104,7 @@ export const createLoanWithBookUpdate = async (
  */
 export const returnLoanWithBookUpdate = async (
   loanId: string,
-  bookId: string
+  bookId: string,
 ) => {
   try {
     // Mark loan as returned
@@ -115,11 +124,17 @@ export const returnLoanWithBookUpdate = async (
 
     const { data: bookData, error: bookFetchError } = await findBook(bookId);
     if (bookFetchError) throw bookFetchError;
-    const copies = (bookData && typeof (bookData as Book).copies === 'number') ? (bookData as Book).copies! : 1;
+    const copies =
+      bookData && typeof (bookData as Book).copies === 'number'
+        ? (bookData as Book).copies!
+        : 1;
     const activeCount = Array.isArray(activeLoans) ? activeLoans.length : 0;
-    const newStatus: Book['status'] = activeCount >= copies ? 'borrowed' : 'available';
+    const newStatus: Book['status'] =
+      activeCount >= copies ? 'borrowed' : 'available';
 
-    const { error: bookError } = await updateBook(bookId, { status: newStatus } as Partial<Book>);
+    const { error: bookError } = await updateBook(bookId, {
+      status: newStatus,
+    } as Partial<Book>);
     if (bookError) throw bookError;
 
     return { data: updatedLoan, error: null };

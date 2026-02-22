@@ -9,17 +9,26 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Alert, StyleProp
+  Alert,
+  StyleProp,
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
 import { Book, Borrower } from '@/types/database';
-import { findAvailableBooks, findBorrowers, createLoanWithBookUpdate } from '@/lib/api';
+import {
+  findAvailableBooks,
+  findBorrowers,
+  createLoanWithBookUpdate,
+} from '@/lib/api';
 import { ArrowLeft, Plus } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { formatDateDisplay, getDefaultReturnDate, parseDateYMD } from '@/util/date';
+import {
+  formatDateDisplay,
+  getDefaultReturnDate,
+  parseDateYMD,
+} from '@/util/date';
 import SearchableSelect from '@/components/SearchableSelect';
 
 function formatDateYMD(date: Date): string {
@@ -41,13 +50,14 @@ export default function AddLoanScreen() {
   const [books, setBooks] = useState<Book[]>([]);
   const [borrowers, setBorrowers] = useState<Borrower[]>([]);
   const [selectedBookId, setSelectedBookId] = useState<string>(
-    typeof bookId === 'string' ? bookId : ''
+    typeof bookId === 'string' ? bookId : '',
   );
   const [selectedBorrowerId, setSelectedBorrowerId] = useState<string>('');
   const defaultReturnDate = getDefaultReturnDate();
-  const [expectedReturnDate, setExpectedReturnDate] = useState(defaultReturnDate);
+  const [expectedReturnDate, setExpectedReturnDate] =
+    useState(defaultReturnDate);
   const [selectedReturnDate, setSelectedReturnDate] = useState(() =>
-    parseDateYMD(defaultReturnDate)
+    parseDateYMD(defaultReturnDate),
   );
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [notes, setNotes] = useState('');
@@ -111,7 +121,7 @@ export default function AddLoanScreen() {
           notes: notes.trim() || undefined,
           status: 'active',
         },
-        selectedBookId
+        selectedBookId,
       );
 
       if (error) throw error;
@@ -164,7 +174,8 @@ export default function AddLoanScreen() {
               </Text>
               {books.length === 0 ? (
                 <Text style={styles.noDataText}>
-                  Aucun livre disponible. Ajoutez d'abord des livres à votre bibliothèque.
+                  Aucun livre disponible. Ajoutez d'abord des livres à votre
+                  bibliothèque.
                 </Text>
               ) : (
                 <SearchableSelect
@@ -188,7 +199,9 @@ export default function AddLoanScreen() {
                   noItemsText="Aucun livre trouvé"
                 />
               )}
-              {errors.book && <Text style={styles.errorText}>{errors.book}</Text>}
+              {errors.book && (
+                <Text style={styles.errorText}>{errors.book}</Text>
+              )}
             </View>
 
             <View style={styles.inputGroup}>
@@ -218,7 +231,10 @@ export default function AddLoanScreen() {
                   onSelect={(value) => {
                     setSelectedBorrowerId(value);
                     if (errors.borrower) {
-                      setErrors((prev: any) => ({ ...prev, borrower: undefined }));
+                      setErrors((prev: any) => ({
+                        ...prev,
+                        borrower: undefined,
+                      }));
                     }
                   }}
                   placeholder="Sélectionner un emprunteur..."
@@ -239,7 +255,11 @@ export default function AddLoanScreen() {
                 Date de retour prevue <Text style={styles.required}>*</Text>
               </Text>
               <TouchableOpacity
-                style={[styles.input, styles.dateButton, errors.date && styles.inputError]}
+                style={[
+                  styles.input,
+                  styles.dateButton,
+                  errors.date && styles.inputError,
+                ]}
                 onPress={() => setShowDatePicker(true)}
                 disabled={loading}
               >
@@ -268,14 +288,19 @@ export default function AddLoanScreen() {
                       setSelectedReturnDate(date);
                       setExpectedReturnDate(formatDateYMD(date));
                       if (errors.date) {
-                        setErrors((prev: any) => ({ ...prev, date: undefined }));
+                        setErrors((prev: any) => ({
+                          ...prev,
+                          date: undefined,
+                        }));
                       }
                     }
                   }}
                 />
               )}
               <Text style={styles.helperText}>Format: JJ/MM/AAAA</Text>
-              {errors.date && <Text style={styles.errorText}>{errors.date}</Text>}
+              {errors.date && (
+                <Text style={styles.errorText}>{errors.date}</Text>
+              )}
             </View>
 
             <View style={styles.inputGroup}>

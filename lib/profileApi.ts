@@ -41,7 +41,7 @@ export const updateProfile = async (
     first_name?: string | null;
     last_name?: string | null;
     avatar_url?: string | null;
-  }
+  },
 ): Promise<Profile | null> => {
   try {
     // First, update the profile
@@ -78,7 +78,9 @@ export const updateProfile = async (
  * Pick an image and upload it to Supabase Storage
  * Returns the public URL of the uploaded image
  */
-export const pickAndUploadAvatar = async (userId: string): Promise<string | null> => {
+export const pickAndUploadAvatar = async (
+  userId: string,
+): Promise<string | null> => {
   try {
     // Request permissions
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -184,9 +186,7 @@ export const deleteOldAvatar = async (avatarUrl: string): Promise<boolean> => {
 
     const filePath = `avatars/${urlParts[1]}`;
 
-    const { error } = await supabase.storage
-      .from('files')
-      .remove([filePath]);
+    const { error } = await supabase.storage.from('files').remove([filePath]);
 
     if (error) {
       console.error('Error deleting old avatar:', error);
@@ -199,4 +199,3 @@ export const deleteOldAvatar = async (avatarUrl: string): Promise<boolean> => {
     return false;
   }
 };
-

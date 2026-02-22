@@ -31,11 +31,22 @@ import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Edge } from 'react-native-safe-area-context';
 import EditProfileModal from '@/components/EditProfileModal';
-import { fetchUserStats, pickAndUploadAvatar, updateProfile } from '@/lib/profileApi';
+import {
+  fetchUserStats,
+  pickAndUploadAvatar,
+  updateProfile,
+} from '@/lib/profileApi';
 import { Profile } from '@/types/database';
 
 export default function ProfileScreen() {
-  const { user, signOut, colorScheme, toggleColorScheme, profile, refreshProfile } = useAuth();
+  const {
+    user,
+    signOut,
+    colorScheme,
+    toggleColorScheme,
+    profile,
+    refreshProfile,
+  } = useAuth();
   const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
   const styles: Record<string, StyleProp<any>> = createStyles(theme);
   const router = useRouter();
@@ -59,7 +70,7 @@ export default function ProfileScreen() {
   useFocusEffect(
     React.useCallback(() => {
       loadStats();
-    }, [user])
+    }, [user]),
   );
 
   const loadStats = async () => {
@@ -104,49 +115,57 @@ export default function ProfileScreen() {
         await refreshProfile();
       }
     } catch (e) {
-      Alert.alert('Erreur', "Impossible de changer la photo de profil.");
+      Alert.alert('Erreur', 'Impossible de changer la photo de profil.');
     } finally {
       setUploadingAvatar(false);
     }
   };
 
   const handleSignOut = () => {
-    Alert.alert(
-      'Déconnexion',
-      'Êtes-vous sûr de vouloir vous déconnecter ?',
-      [
-        { text: 'Annuler', style: 'cancel' },
-        {
-          text: 'Déconnexion',
-          style: 'destructive',
-          onPress: async () => {
-            await signOut();
-            router.replace('/(auth)/login');
-          },
+    Alert.alert('Déconnexion', 'Êtes-vous sûr de vouloir vous déconnecter ?', [
+      { text: 'Annuler', style: 'cancel' },
+      {
+        text: 'Déconnexion',
+        style: 'destructive',
+        onPress: async () => {
+          await signOut();
+          router.replace('/(auth)/login');
         },
-      ]
-    );
+      },
+    ]);
   };
 
   const handleCopyCode = async () => {
     if (!profile?.secret_code) return;
     try {
-      if (typeof navigator !== 'undefined' && (navigator as any).clipboard && (navigator as any).clipboard.writeText) {
+      if (
+        typeof navigator !== 'undefined' &&
+        (navigator as any).clipboard &&
+        (navigator as any).clipboard.writeText
+      ) {
         await (navigator as any).clipboard.writeText(profile.secret_code);
       } else {
         const mod = await import('expo-clipboard');
         await mod.setStringAsync(profile.secret_code);
       }
-      Alert.alert('Copié', "Le code confidentiel a été copié dans le presse-papiers.");
+      Alert.alert(
+        'Copié',
+        'Le code confidentiel a été copié dans le presse-papiers.',
+      );
     } catch (e) {
-      Alert.alert('Erreur', "Impossible de copier le code sur cette plateforme.");
+      Alert.alert(
+        'Erreur',
+        'Impossible de copier le code sur cette plateforme.',
+      );
     }
   };
 
   return (
     <SafeAreaView style={styles.container} edges={['top'] as Edge[]}>
       <ScrollView
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+        }
       >
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Profil</Text>
@@ -168,16 +187,25 @@ export default function ProfileScreen() {
           >
             <View style={styles.avatarContainer}>
               {profile?.avatar_url ? (
-                <Image source={{ uri: profile.avatar_url }} style={styles.avatar} />
+                <Image
+                  source={{ uri: profile.avatar_url }}
+                  style={styles.avatar}
+                />
               ) : (
                 <UserCircle size={80} color={theme.primary} />
               )}
             </View>
-            <View style={[styles.avatarEditBadge, { backgroundColor: theme.primary }]}>
-              {uploadingAvatar
-                ? <ActivityIndicator size={12} color="#fff" />
-                : <Camera size={14} color="#fff" />
-              }
+            <View
+              style={[
+                styles.avatarEditBadge,
+                { backgroundColor: theme.primary },
+              ]}
+            >
+              {uploadingAvatar ? (
+                <ActivityIndicator size={12} color="#fff" />
+              ) : (
+                <Camera size={14} color="#fff" />
+              )}
             </View>
           </TouchableOpacity>
           <Text style={styles.userName}>
@@ -193,11 +221,18 @@ export default function ProfileScreen() {
 
         {/* Karma Card */}
         <View style={styles.section}>
-          <View style={[styles.karmaCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
+          <View
+            style={[
+              styles.karmaCard,
+              { backgroundColor: theme.card, borderColor: theme.border },
+            ]}
+          >
             <View style={styles.karmaContent}>
               <Zap size={32} color={theme.warning} />
               <View style={styles.karmaText}>
-                <Text style={[styles.karmaLabel, { color: theme.textSecondary }]}>
+                <Text
+                  style={[styles.karmaLabel, { color: theme.textSecondary }]}
+                >
                   Score de générosité
                 </Text>
                 <Text style={[styles.karmaValue, { color: theme.text }]}>
@@ -212,34 +247,62 @@ export default function ProfileScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Statistiques</Text>
           <View style={styles.statsGrid}>
-            <View style={[styles.statCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
+            <View
+              style={[
+                styles.statCard,
+                { backgroundColor: theme.card, borderColor: theme.border },
+              ]}
+            >
               <BookOpen size={24} color={theme.primary} />
               <Text style={[styles.statValue, { color: theme.text }]}>
                 {loadingStats ? '-' : stats.booksCount}
               </Text>
-              <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Livres</Text>
+              <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
+                Livres
+              </Text>
             </View>
-            <View style={[styles.statCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
+            <View
+              style={[
+                styles.statCard,
+                { backgroundColor: theme.card, borderColor: theme.border },
+              ]}
+            >
               <Calendar size={24} color={theme.secondary} />
               <Text style={[styles.statValue, { color: theme.text }]}>
                 {loadingStats ? '-' : stats.activeLoansCount}
               </Text>
-              <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Prêts actifs</Text>
+              <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
+                Prêts actifs
+              </Text>
             </View>
-            <View style={[styles.statCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
+            <View
+              style={[
+                styles.statCard,
+                { backgroundColor: theme.card, borderColor: theme.border },
+              ]}
+            >
               <Users size={24} color={theme.warning} />
               <Text style={[styles.statValue, { color: theme.text }]}>
                 {loadingStats ? '-' : stats.borrowersCount}
               </Text>
-              <Text style={[styles.statLabel, { color: theme.textSecondary }]}>Emprunteurs</Text>
+              <Text style={[styles.statLabel, { color: theme.textSecondary }]}>
+                Emprunteurs
+              </Text>
             </View>
           </View>
         </View>
 
         {/* Settings Section */}
         <View style={styles.section}>
-          <Text style={styles.sectionTitle as StyleProp<TextStyle>}>Paramètres</Text>
-          <View style={[styles.settingsCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
+          <Text style={styles.sectionTitle as StyleProp<TextStyle>}>
+            Paramètres
+          </Text>
+          <View
+            style={[
+              styles.settingsCard,
+              { backgroundColor: theme.card, borderColor: theme.border },
+            ]}
+          >
             <TouchableOpacity
               style={styles.settingItem}
               onPress={toggleColorScheme}
@@ -254,7 +317,9 @@ export default function ProfileScreen() {
                   {colorScheme === 'dark' ? 'Mode sombre' : 'Mode clair'}
                 </Text>
               </View>
-              <Text style={[styles.settingValue, { color: theme.textSecondary }]}>
+              <Text
+                style={[styles.settingValue, { color: theme.textSecondary }]}
+              >
                 {colorScheme === 'dark' ? 'Activé' : 'Désactivé'}
               </Text>
             </TouchableOpacity>
@@ -264,17 +329,28 @@ export default function ProfileScreen() {
         {/* Secret Code Section */}
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Informations</Text>
-          <View style={[styles.settingsCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
+          <View
+            style={[
+              styles.settingsCard,
+              { backgroundColor: theme.card, borderColor: theme.border },
+            ]}
+          >
             <View style={styles.settingItem}>
               <View style={styles.settingLeft}>
-                <Text style={[styles.settingText, { color: theme.text }]}>Code confidentiel</Text>
+                <Text style={[styles.settingText, { color: theme.text }]}>
+                  Code confidentiel
+                </Text>
               </View>
               <View style={styles.rowAlignCenter}>
                 <Text
                   selectable={true}
                   style={[
                     styles.settingValue,
-                    { fontFamily: 'monospace', marginRight: 8, color: theme.textSecondary }
+                    {
+                      fontFamily: 'monospace',
+                      marginRight: 8,
+                      color: theme.textSecondary,
+                    },
                   ]}
                 >
                   {profile?.secret_code ?? '-'}
@@ -292,14 +368,25 @@ export default function ProfileScreen() {
 
         {/* Logout Section */}
         <View style={styles.section}>
-          <View style={[styles.settingsCard, { backgroundColor: theme.card, borderColor: theme.border }]}>
+          <View
+            style={[
+              styles.settingsCard,
+              { backgroundColor: theme.card, borderColor: theme.border },
+            ]}
+          >
             <TouchableOpacity
               style={[styles.settingItem, styles.logoutItem]}
               onPress={handleSignOut}
             >
               <View style={styles.settingLeft}>
                 <LogOut size={20} color={theme.error} />
-                <Text style={[styles.settingText, styles.logoutText, { color: theme.error }]}>
+                <Text
+                  style={[
+                    styles.settingText,
+                    styles.logoutText,
+                    { color: theme.error },
+                  ]}
+                >
                   Se déconnecter
                 </Text>
               </View>
@@ -308,8 +395,12 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.footer}>
-          <Text style={[styles.footerText, { color: theme.textTertiary }]}>Version 1.0.0</Text>
-          <Text style={[styles.footerText, { color: theme.textTertiary }]}>Bookmate</Text>
+          <Text style={[styles.footerText, { color: theme.textTertiary }]}>
+            Version 1.0.0
+          </Text>
+          <Text style={[styles.footerText, { color: theme.textTertiary }]}>
+            Bookmate
+          </Text>
         </View>
       </ScrollView>
 

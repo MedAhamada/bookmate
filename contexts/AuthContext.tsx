@@ -1,4 +1,10 @@
-import React, { createContext, useState, useEffect, useContext, ReactNode } from 'react';
+import React, {
+  createContext,
+  useState,
+  useEffect,
+  useContext,
+  ReactNode,
+} from 'react';
 import { supabase } from '@/lib/supabase';
 import { useColorScheme } from 'react-native';
 import { Session, User } from '@/types/auth';
@@ -28,7 +34,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const systemColorScheme = useColorScheme();
-  const [colorScheme, setColorScheme] = useState<ColorScheme>(systemColorScheme || 'light');
+  const [colorScheme, setColorScheme] = useState<ColorScheme>(
+    systemColorScheme || 'light',
+  );
   const [profile, setProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
@@ -38,7 +46,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
       (async () => {
         setSession(session);
         setUser(session?.user ?? null);
@@ -112,7 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const toggleColorScheme = () => {
-    setColorScheme(prev => prev === 'light' ? 'dark' : 'light');
+    setColorScheme((prev) => (prev === 'light' ? 'dark' : 'light'));
   };
 
   const value = {

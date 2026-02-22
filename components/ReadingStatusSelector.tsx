@@ -46,7 +46,7 @@ function StatusButton({
   const handlePress = () => {
     scale.value = withSequence(
       withSpring(0.9, { damping: 10, stiffness: 400 }),
-      withSpring(1, { damping: 10, stiffness: 400 })
+      withSpring(1, { damping: 10, stiffness: 400 }),
     );
     onPress();
   };
@@ -70,7 +70,9 @@ function StatusButton({
       activeOpacity={0.7}
     >
       <Icon size={20} color={iconColor} />
-      <Text style={[styles.statusLabel, { color: textColor }]}>{option.label}</Text>
+      <Text style={[styles.statusLabel, { color: textColor }]}>
+        {option.label}
+      </Text>
     </AnimatedTouchable>
   );
 }
@@ -154,4 +156,3 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
-

@@ -14,7 +14,12 @@ import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
 import { findBooks } from '@/lib/api';
 import { Book } from '@/types/database';
-import { Plus, Search, Filter, BookOpen as BookOpenIcon } from 'lucide-react-native';
+import {
+  Plus,
+  Search,
+  Filter,
+  BookOpen as BookOpenIcon,
+} from 'lucide-react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BookCardProgress from '@/components/BookCardProgress';
@@ -30,7 +35,9 @@ export default function LibraryScreen() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [filterStatus, setFilterStatus] = useState<'all' | 'available' | 'borrowed'>('all');
+  const [filterStatus, setFilterStatus] = useState<
+    'all' | 'available' | 'borrowed'
+  >('all');
   const [progressRefreshKey, setProgressRefreshKey] = useState(0);
 
   useEffect(() => {
@@ -45,7 +52,7 @@ export default function LibraryScreen() {
   useFocusEffect(
     useCallback(() => {
       setProgressRefreshKey((k) => k + 1);
-    }, [])
+    }, []),
   );
 
   const fetchBooks = async () => {
@@ -74,7 +81,7 @@ export default function LibraryScreen() {
         (book) =>
           book.title.toLowerCase().includes(query) ||
           book.authors.toLowerCase().includes(query) ||
-          book.genre?.toLowerCase().includes(query)
+          book.genre?.toLowerCase().includes(query),
       );
     }
 
@@ -118,13 +125,21 @@ export default function LibraryScreen() {
         <View
           style={[
             styles.statusBadge,
-            { backgroundColor: item.status === 'available' ? theme.success + '20' : theme.warning + '20' },
+            {
+              backgroundColor:
+                item.status === 'available'
+                  ? theme.success + '20'
+                  : theme.warning + '20',
+            },
           ]}
         >
           <Text
             style={[
               styles.statusText,
-              { color: item.status === 'available' ? theme.success : theme.warning },
+              {
+                color:
+                  item.status === 'available' ? theme.success : theme.warning,
+              },
             ]}
           >
             {item.status === 'available' ? 'Disponible' : 'Emprunté'}
@@ -184,7 +199,10 @@ export default function LibraryScreen() {
 
       <View style={styles.filterContainer}>
         <TouchableOpacity
-          style={[styles.filterButton, filterStatus === 'all' && styles.filterButtonActive]}
+          style={[
+            styles.filterButton,
+            filterStatus === 'all' && styles.filterButtonActive,
+          ]}
           onPress={() => setFilterStatus('all')}
         >
           <Text

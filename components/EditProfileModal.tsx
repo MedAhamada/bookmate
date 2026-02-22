@@ -46,10 +46,15 @@ export default function EditProfileModal({
     if (!profile) return;
     setLoading(true);
     try {
-      const updates: { first_name?: string | null; last_name?: string | null } = {};
-      if (firstName !== profile.first_name) updates.first_name = firstName || null;
+      const updates: { first_name?: string | null; last_name?: string | null } =
+        {};
+      if (firstName !== profile.first_name)
+        updates.first_name = firstName || null;
       if (lastName !== profile.last_name) updates.last_name = lastName || null;
-      if (Object.keys(updates).length === 0) { onClose(); return; }
+      if (Object.keys(updates).length === 0) {
+        onClose();
+        return;
+      }
       const updatedProfile = await updateProfile(profile.user_id, updates);
       if (updatedProfile) {
         onProfileUpdated(updatedProfile);
@@ -73,10 +78,15 @@ export default function EditProfileModal({
 
   return (
     <Modal visible={visible} animationType="slide" transparent={false}>
-      <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]} edges={['top', 'bottom']}>
+      <SafeAreaView
+        style={[styles.container, { backgroundColor: theme.background }]}
+        edges={['top', 'bottom']}
+      >
         {/* Header */}
         <View style={[styles.header, { borderBottomColor: theme.border }]}>
-          <Text style={[styles.title, { color: theme.text }]}>Informations du profil</Text>
+          <Text style={[styles.title, { color: theme.text }]}>
+            Informations du profil
+          </Text>
           <TouchableOpacity onPress={handleClose} disabled={loading}>
             <X size={24} color={theme.text} />
           </TouchableOpacity>
@@ -90,9 +100,18 @@ export default function EditProfileModal({
         >
           {/* First Name Section */}
           <View style={styles.section}>
-            <Text style={[styles.label, { color: theme.textSecondary }]}>Prénom</Text>
+            <Text style={[styles.label, { color: theme.textSecondary }]}>
+              Prénom
+            </Text>
             <TextInput
-              style={[styles.input, { backgroundColor: theme.surface, color: theme.text, borderColor: theme.border }]}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: theme.surface,
+                  color: theme.text,
+                  borderColor: theme.border,
+                },
+              ]}
               placeholder="Entrez votre prénom"
               placeholderTextColor={theme.textSecondary}
               value={firstName}
@@ -103,9 +122,18 @@ export default function EditProfileModal({
 
           {/* Last Name Section */}
           <View style={styles.section}>
-            <Text style={[styles.label, { color: theme.textSecondary }]}>Nom</Text>
+            <Text style={[styles.label, { color: theme.textSecondary }]}>
+              Nom
+            </Text>
             <TextInput
-              style={[styles.input, { backgroundColor: theme.surface, color: theme.text, borderColor: theme.border }]}
+              style={[
+                styles.input,
+                {
+                  backgroundColor: theme.surface,
+                  color: theme.text,
+                  borderColor: theme.border,
+                },
+              ]}
               placeholder="Entrez votre nom"
               placeholderTextColor={theme.textSecondary}
               value={lastName}
@@ -116,20 +144,53 @@ export default function EditProfileModal({
 
           {/* Email Section (Read-only) */}
           <View style={styles.section}>
-            <Text style={[styles.label, { color: theme.textSecondary }]}>Email</Text>
-            <View style={[styles.readOnlyInput, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-              <Text style={[styles.readOnlyText, { color: theme.textSecondary }]}>{userEmail}</Text>
+            <Text style={[styles.label, { color: theme.textSecondary }]}>
+              Email
+            </Text>
+            <View
+              style={[
+                styles.readOnlyInput,
+                { backgroundColor: theme.surface, borderColor: theme.border },
+              ]}
+            >
+              <Text
+                style={[styles.readOnlyText, { color: theme.textSecondary }]}
+              >
+                {userEmail}
+              </Text>
             </View>
           </View>
         </ScrollView>
 
         {/* Footer */}
-        <View style={[styles.footer, { borderTopColor: theme.border, backgroundColor: theme.background }]}>
-          <TouchableOpacity style={[styles.button, { backgroundColor: theme.surface }]} onPress={handleClose} disabled={loading}>
-            <Text style={[styles.cancelText, { color: theme.text }]}>Annuler</Text>
+        <View
+          style={[
+            styles.footer,
+            { borderTopColor: theme.border, backgroundColor: theme.background },
+          ]}
+        >
+          <TouchableOpacity
+            style={[styles.button, { backgroundColor: theme.surface }]}
+            onPress={handleClose}
+            disabled={loading}
+          >
+            <Text style={[styles.cancelText, { color: theme.text }]}>
+              Annuler
+            </Text>
           </TouchableOpacity>
-          <TouchableOpacity style={[styles.button, { backgroundColor: theme.primary, opacity: loading ? 0.6 : 1 }]} onPress={handleSave} disabled={loading}>
-            {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.saveText}>Enregistrer</Text>}
+          <TouchableOpacity
+            style={[
+              styles.button,
+              { backgroundColor: theme.primary, opacity: loading ? 0.6 : 1 },
+            ]}
+            onPress={handleSave}
+            disabled={loading}
+          >
+            {loading ? (
+              <ActivityIndicator color="#fff" />
+            ) : (
+              <Text style={styles.saveText}>Enregistrer</Text>
+            )}
           </TouchableOpacity>
         </View>
       </SafeAreaView>
@@ -150,9 +211,18 @@ const createStyles = (theme: Theme) =>
     } as ViewStyle,
     title: { fontSize: 20, fontWeight: '600' } as TextStyle,
     scrollContent: { flex: 1 } as ViewStyle,
-    scrollContentContainer: { paddingHorizontal: 20, paddingTop: 24 } as ViewStyle,
+    scrollContentContainer: {
+      paddingHorizontal: 20,
+      paddingTop: 24,
+    } as ViewStyle,
     section: { marginBottom: 20 } as ViewStyle,
-    label: { fontSize: 12, fontWeight: '600', marginBottom: 8, textTransform: 'uppercase', letterSpacing: 0.5 } as TextStyle,
+    label: {
+      fontSize: 12,
+      fontWeight: '600',
+      marginBottom: 8,
+      textTransform: 'uppercase',
+      letterSpacing: 0.5,
+    } as TextStyle,
     input: {
       borderWidth: 1,
       borderRadius: 10,
@@ -184,4 +254,3 @@ const createStyles = (theme: Theme) =>
     cancelText: { fontSize: 15, fontWeight: '600' } as TextStyle,
     saveText: { fontSize: 15, fontWeight: '600', color: '#fff' } as TextStyle,
   });
-

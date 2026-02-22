@@ -12,7 +12,12 @@ import * as ImagePicker from 'expo-image-picker';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
-import { ArrowLeft, Camera, Image as ImageIcon, Trash2 } from 'lucide-react-native';
+import {
+  ArrowLeft,
+  Camera,
+  Image as ImageIcon,
+  Trash2,
+} from 'lucide-react-native';
 import { smartImport, SmartImportResult } from '@/lib/bookApi';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 
@@ -24,8 +29,16 @@ export default function SmartImportScreen() {
   const params = useLocalSearchParams();
   const isbn = (params?.isbn as string) || '';
 
-  const [frontCover, setFrontCover] = useState<{ uri: string; name?: string; type?: string } | null>(null);
-  const [backCover, setBackCover] = useState<{ uri: string; name?: string; type?: string } | null>(null);
+  const [frontCover, setFrontCover] = useState<{
+    uri: string;
+    name?: string;
+    type?: string;
+  } | null>(null);
+  const [backCover, setBackCover] = useState<{
+    uri: string;
+    name?: string;
+    type?: string;
+  } | null>(null);
   const [loading, setLoading] = useState(false);
 
   const onPrimary = (theme as any).onPrimary || '#fff';
@@ -44,8 +57,15 @@ export default function SmartImportScreen() {
 
   const takePhoto = async (target: 'front' | 'back') => {
     try {
-      const result = await ImagePicker.launchCameraAsync({ quality: 0.8, allowsEditing: true });
-      if (!result.canceled && (result as any).assets && (result as any).assets.length > 0) {
+      const result = await ImagePicker.launchCameraAsync({
+        quality: 0.8,
+        allowsEditing: true,
+      });
+      if (
+        !result.canceled &&
+        (result as any).assets &&
+        (result as any).assets.length > 0
+      ) {
         const asset = (result as any).assets[0];
         await addImageForTarget(target, asset.uri);
       }
@@ -60,7 +80,11 @@ export default function SmartImportScreen() {
         quality: 0.8,
         allowsMultipleSelection: false,
       });
-      if (!result.canceled && (result as any).assets && (result as any).assets.length > 0) {
+      if (
+        !result.canceled &&
+        (result as any).assets &&
+        (result as any).assets.length > 0
+      ) {
         const asset = (result as any).assets[0];
         await addImageForTarget(target, asset.uri);
       }
@@ -90,12 +114,12 @@ export default function SmartImportScreen() {
 
   const handleSend = async () => {
     if (!isbn) {
-      Alert.alert('Erreur', "ISBN non fourni");
+      Alert.alert('Erreur', 'ISBN non fourni');
       return;
     }
 
     if (!frontCover && !backCover) {
-      Alert.alert('Erreur', "Ajoutez au moins une photo");
+      Alert.alert('Erreur', 'Ajoutez au moins une photo');
       return;
     }
 
@@ -111,23 +135,34 @@ export default function SmartImportScreen() {
       const res: SmartImportResult = data as any;
       if (res.found) {
         // Redirect to add page with metadata
-        router.replace({ pathname: '/book/add', params: {
-          isbn,
+        router.replace({
+          pathname: '/book/add',
+          params: {
+            isbn,
             title: res.result?.title || '',
             authors: res.result?.authors || '',
             description: res.result?.description || '',
             genre: res.result?.genre || '',
             language: res.result?.language || '',
-            cover: res.result?.front_cover_image
-        } });
+            cover: res.result?.front_cover_image,
+          },
+        });
       } else {
-        Alert.alert('Aucune donnée', 'L\'import n\'a pas permis de trouver des informations. Vous pouvez ajouter manuellement.', [
-          { text: 'Annuler', onPress: () => {} },
-          { text: 'Ajouter manuellement', onPress: () => router.replace({ pathname: '/book/add', params: { isbn } }) },
-        ]);
+        Alert.alert(
+          'Aucune donnée',
+          "L'import n'a pas permis de trouver des informations. Vous pouvez ajouter manuellement.",
+          [
+            { text: 'Annuler', onPress: () => {} },
+            {
+              text: 'Ajouter manuellement',
+              onPress: () =>
+                router.replace({ pathname: '/book/add', params: { isbn } }),
+            },
+          ],
+        );
       }
     } catch (err: any) {
-      Alert.alert('Erreur', err.message || 'Échec de l\'import');
+      Alert.alert('Erreur', err.message || "Échec de l'import");
     } finally {
       setLoading(false);
     }
@@ -136,7 +171,11 @@ export default function SmartImportScreen() {
   return (
     <SafeAreaView style={styles.container} edges={['top'] as Edge[]}>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={() => router.back()} disabled={loading}>
+        <TouchableOpacity
+          style={styles.backButton}
+          onPress={() => router.back()}
+          disabled={loading}
+        >
           <ArrowLeft size={24} color={theme.text} />
         </TouchableOpacity>
         <Text style={styles.headerTitle as any}>Import intelligent</Text>
@@ -148,12 +187,18 @@ export default function SmartImportScreen() {
         <Text style={styles.isbn as any}>{isbn}</Text>
 
         <View style={styles.actionsRow}>
-          <TouchableOpacity style={[styles.actionButton, { backgroundColor: theme.primary }]} onPress={() => takePhoto('front')}>
+          <TouchableOpacity
+            style={[styles.actionButton, { backgroundColor: theme.primary }]}
+            onPress={() => takePhoto('front')}
+          >
             <Camera size={18} color={onPrimary} />
             <Text style={styles.actionText as any}>Photo couv. avant</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={[styles.actionButton, { backgroundColor: theme.primary }]} onPress={() => pickFromGallery('front')}>
+          <TouchableOpacity
+            style={[styles.actionButton, { backgroundColor: theme.primary }]}
+            onPress={() => pickFromGallery('front')}
+          >
             <ImageIcon size={18} color={onPrimary} />
             <Text style={styles.actionText as any}>Galerie couv. avant</Text>
           </TouchableOpacity>
@@ -161,15 +206,39 @@ export default function SmartImportScreen() {
 
         <View style={{ flexDirection: 'row', marginBottom: 12 } as any}>
           {frontCover ? (
-            <View style={{ ...styles.previewItem, justifyContent: 'center', alignItems: 'center' } as any}>
-              <Image source={{ uri: frontCover.uri }} style={styles.previewImage} />
-              <TouchableOpacity style={styles.removeButton} onPress={clearFront}>
+            <View
+              style={
+                {
+                  ...styles.previewItem,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                } as any
+              }
+            >
+              <Image
+                source={{ uri: frontCover.uri }}
+                style={styles.previewImage}
+              />
+              <TouchableOpacity
+                style={styles.removeButton}
+                onPress={clearFront}
+              >
                 <Trash2 size={14} color={onPrimary} />
               </TouchableOpacity>
             </View>
           ) : (
-            <View style={{ ...styles.previewItem, justifyContent: 'center', alignItems: 'center' } as any}>
-              <Text style={{ color: theme.textSecondary } as any}>Aucune couv. avant</Text>
+            <View
+              style={
+                {
+                  ...styles.previewItem,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                } as any
+              }
+            >
+              <Text style={{ color: theme.textSecondary } as any}>
+                Aucune couv. avant
+              </Text>
             </View>
           )}
 
@@ -177,12 +246,18 @@ export default function SmartImportScreen() {
         </View>
 
         <View style={styles.actionsRow}>
-          <TouchableOpacity style={[styles.actionButton, { backgroundColor: theme.primary }]} onPress={() => takePhoto('back')}>
+          <TouchableOpacity
+            style={[styles.actionButton, { backgroundColor: theme.primary }]}
+            onPress={() => takePhoto('back')}
+          >
             <Camera size={18} color={onPrimary} />
             <Text style={styles.actionText as any}>Photo couv. arrière</Text>
           </TouchableOpacity>
 
-          <TouchableOpacity style={[styles.actionButton, { backgroundColor: theme.primary }]} onPress={() => pickFromGallery('back')}>
+          <TouchableOpacity
+            style={[styles.actionButton, { backgroundColor: theme.primary }]}
+            onPress={() => pickFromGallery('back')}
+          >
             <ImageIcon size={18} color={onPrimary} />
             <Text style={styles.actionText as any}>Galerie couv. arrière</Text>
           </TouchableOpacity>
@@ -190,23 +265,52 @@ export default function SmartImportScreen() {
 
         <View style={{ flexDirection: 'row', marginBottom: 12 } as any}>
           {backCover ? (
-            <View style={{ ...styles.previewItem, justifyContent: 'center', alignItems: 'center' } as any}>
-              <Image source={{ uri: backCover.uri }} style={styles.previewImage} />
+            <View
+              style={
+                {
+                  ...styles.previewItem,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                } as any
+              }
+            >
+              <Image
+                source={{ uri: backCover.uri }}
+                style={styles.previewImage}
+              />
               <TouchableOpacity style={styles.removeButton} onPress={clearBack}>
                 <Trash2 size={14} color={onPrimary} />
               </TouchableOpacity>
             </View>
           ) : (
-            <View style={{ ...styles.previewItem, justifyContent: 'center', alignItems: 'center' } as any}>
-              <Text style={{ color: theme.textSecondary } as any}>Aucune couv. arrière</Text>
+            <View
+              style={
+                {
+                  ...styles.previewItem,
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                } as any
+              }
+            >
+              <Text style={{ color: theme.textSecondary } as any}>
+                Aucune couv. arrière
+              </Text>
             </View>
           )}
 
           <View style={{ flex: 1 }} />
         </View>
 
-        <TouchableOpacity style={[styles.sendButton, { backgroundColor: theme.primary }]} onPress={handleSend} disabled={loading}>
-          {loading ? <ActivityIndicator color="#fff" /> : <Text style={styles.sendText as any}>Envoyer</Text>}
+        <TouchableOpacity
+          style={[styles.sendButton, { backgroundColor: theme.primary }]}
+          onPress={handleSend}
+          disabled={loading}
+        >
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.sendText as any}>Envoyer</Text>
+          )}
         </TouchableOpacity>
       </View>
     </SafeAreaView>

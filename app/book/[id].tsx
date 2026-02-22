@@ -12,11 +12,27 @@ import Animated from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
-import { findBook, deleteBook, updateBook, pickAndUploadBookCover } from '@/lib/api';
+import {
+  findBook,
+  deleteBook,
+  updateBook,
+  pickAndUploadBookCover,
+} from '@/lib/api';
 import { Book } from '@/types/database';
-import { BookOpen, FileText, History, Info, Camera, Image as ImageIcon, Trash2, Link } from 'lucide-react-native';
+import {
+  BookOpen,
+  FileText,
+  History,
+  Info,
+  Camera,
+  Image as ImageIcon,
+  Trash2,
+  Link,
+} from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
-import ActionMenuBottomSheet, { ActionMenuItem } from '@/components/ActionMenuBottomSheet';
+import ActionMenuBottomSheet, {
+  ActionMenuItem,
+} from '@/components/ActionMenuBottomSheet';
 import CoverUrlModal from '@/components/CoverUrlModal';
 
 // Components
@@ -24,10 +40,19 @@ import BookDetailTabs, { TabKey } from '@/components/BookDetailTabs';
 import AddContentModal from '@/components/AddContentModal';
 import EditPurchaseInfoModal from '@/components/EditPurchaseInfoModal';
 import EditDescriptionModal from '@/components/EditDescriptionModal';
-import EditBookInfoModal, { BookInfoData } from '@/components/EditBookInfoModal';
-import BookDetailHeader, { HEADER_MAX_HEIGHT } from '@/components/book/BookDetailHeader';
+import EditBookInfoModal, {
+  BookInfoData,
+} from '@/components/EditBookInfoModal';
+import BookDetailHeader, {
+  HEADER_MAX_HEIGHT,
+} from '@/components/book/BookDetailHeader';
 import BookInfoCard from '@/components/book/BookInfoCard';
-import { DetailsTab, ReadingTab, NotesTab, LoansTab } from '@/components/book/BookDetailTabContent';
+import {
+  DetailsTab,
+  ReadingTab,
+  NotesTab,
+  LoansTab,
+} from '@/components/book/BookDetailTabContent';
 
 // Hooks
 import { useBookLocalData } from '@/hooks/useBookLocalData';
@@ -122,15 +147,18 @@ export default function BookDetailScreen() {
             }
           },
         },
-      ]
+      ],
     );
   };
-
 
   const handleDeleteNote = (noteId: string) => {
     Alert.alert('Supprimer', 'Supprimer cette note ?', [
       { text: 'Annuler', style: 'cancel' },
-      { text: 'Supprimer', style: 'destructive', onPress: () => deleteNote(noteId) },
+      {
+        text: 'Supprimer',
+        style: 'destructive',
+        onPress: () => deleteNote(noteId),
+      },
     ]);
   };
 
@@ -157,20 +185,27 @@ export default function BookDetailScreen() {
             if (!book) return;
             setCoverLoading(true);
             try {
-              const { error } = await updateBook(id as string, { cover_image_url: null });
+              const { error } = await updateBook(id as string, {
+                cover_image_url: null,
+              });
               if (error) throw error;
               setBook({ ...book, cover_image_url: undefined });
-              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+              Haptics.notificationAsync(
+                Haptics.NotificationFeedbackType.Success,
+              );
             } catch (error: any) {
               console.error('Error deleting cover:', error);
-              Alert.alert('Erreur', error.message || 'Impossible de supprimer la couverture');
+              Alert.alert(
+                'Erreur',
+                error.message || 'Impossible de supprimer la couverture',
+              );
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
             } finally {
               setCoverLoading(false);
             }
           },
         },
-      ]
+      ],
     );
   };
 
@@ -178,13 +213,18 @@ export default function BookDetailScreen() {
     if (!book) return;
     setCoverLoading(true);
     try {
-      const { error } = await updateBook(id as string, { cover_image_url: url });
+      const { error } = await updateBook(id as string, {
+        cover_image_url: url,
+      });
       if (error) throw error;
       setBook({ ...book, cover_image_url: url });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (error: any) {
       console.error('Error updating cover from URL:', error);
-      Alert.alert('Erreur', error.message || 'Impossible de mettre à jour la couverture');
+      Alert.alert(
+        'Erreur',
+        error.message || 'Impossible de mettre à jour la couverture',
+      );
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setCoverLoading(false);
@@ -226,7 +266,11 @@ export default function BookDetailScreen() {
 
     setCoverLoading(true);
     try {
-      const newCoverUrl = await pickAndUploadBookCover(user.id, id as string, source);
+      const newCoverUrl = await pickAndUploadBookCover(
+        user.id,
+        id as string,
+        source,
+      );
       if (newCoverUrl) {
         const { error } = await updateBook(id as string, {
           cover_image_url: newCoverUrl,
@@ -243,7 +287,10 @@ export default function BookDetailScreen() {
       }
     } catch (error: any) {
       console.error('Error updating cover:', error);
-      Alert.alert('Erreur', error.message || 'Impossible de mettre à jour la couverture');
+      Alert.alert(
+        'Erreur',
+        error.message || 'Impossible de mettre à jour la couverture',
+      );
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setCoverLoading(false);
@@ -253,13 +300,18 @@ export default function BookDetailScreen() {
   const handleSaveDescription = async (description: string) => {
     if (!book) return;
     try {
-      const { error } = await updateBook(id as string, { description: description || undefined });
+      const { error } = await updateBook(id as string, {
+        description: description || undefined,
+      });
       if (error) throw error;
       setBook({ ...book, description: description || undefined });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (error: any) {
       console.error('Error updating description:', error);
-      Alert.alert('Erreur', error.message || 'Impossible de mettre à jour la description');
+      Alert.alert(
+        'Erreur',
+        error.message || 'Impossible de mettre à jour la description',
+      );
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     }
   };
@@ -284,16 +336,55 @@ export default function BookDetailScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (error: any) {
       console.error('Error updating book info:', error);
-      Alert.alert('Erreur', error.message || 'Impossible de mettre à jour les informations');
+      Alert.alert(
+        'Erreur',
+        error.message || 'Impossible de mettre à jour les informations',
+      );
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     }
   };
 
   const tabs = [
-    { key: 'details' as TabKey, label: 'Détails', icon: <Info size={16} color={activeTab === 'details' ? theme.primary : theme.textTertiary} /> },
-    { key: 'reading' as TabKey, label: 'Lecture', icon: <BookOpen size={16} color={activeTab === 'reading' ? theme.primary : theme.textTertiary} /> },
-    { key: 'notes' as TabKey, label: 'Notes', icon: <FileText size={16} color={activeTab === 'notes' ? theme.primary : theme.textTertiary} /> },
-    { key: 'loans' as TabKey, label: 'Prêts', icon: <History size={16} color={activeTab === 'loans' ? theme.primary : theme.textTertiary} /> },
+    {
+      key: 'details' as TabKey,
+      label: 'Détails',
+      icon: (
+        <Info
+          size={16}
+          color={activeTab === 'details' ? theme.primary : theme.textTertiary}
+        />
+      ),
+    },
+    {
+      key: 'reading' as TabKey,
+      label: 'Lecture',
+      icon: (
+        <BookOpen
+          size={16}
+          color={activeTab === 'reading' ? theme.primary : theme.textTertiary}
+        />
+      ),
+    },
+    {
+      key: 'notes' as TabKey,
+      label: 'Notes',
+      icon: (
+        <FileText
+          size={16}
+          color={activeTab === 'notes' ? theme.primary : theme.textTertiary}
+        />
+      ),
+    },
+    {
+      key: 'loans' as TabKey,
+      label: 'Prêts',
+      icon: (
+        <History
+          size={16}
+          color={activeTab === 'loans' ? theme.primary : theme.textTertiary}
+        />
+      ),
+    },
   ];
 
   if (loading) {
@@ -391,7 +482,12 @@ export default function BookDetailScreen() {
         <View style={{ height: HEADER_MAX_HEIGHT + 40 }} />
 
         {/* Book Info Card */}
-        <BookInfoCard book={book} theme={theme} onChangeCover={handleChangeCover} coverLoading={coverLoading} />
+        <BookInfoCard
+          book={book}
+          theme={theme}
+          onChangeCover={handleChangeCover}
+          coverLoading={coverLoading}
+        />
 
         {/* Tabs Navigation */}
         <BookDetailTabs
@@ -462,7 +558,6 @@ export default function BookDetailScreen() {
         onSave={handleCoverFromUrl}
         theme={theme}
       />
-
     </View>
   );
 }

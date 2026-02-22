@@ -24,7 +24,15 @@ const STATUS_CONFIG: Record<
   read: { label: 'Lu', colorKey: 'success' },
 };
 
-function StatusIcon({ status, size, color }: { status: ReadingStatus; size: number; color: string }) {
+function StatusIcon({
+  status,
+  size,
+  color,
+}: {
+  status: ReadingStatus;
+  size: number;
+  color: string;
+}) {
   switch (status) {
     case 'to_read':
       return <BookMarked size={size} color={color} />;
@@ -59,7 +67,9 @@ export default function BookCardProgress({
   const color = theme[config.colorKey] as string;
 
   const percentage =
-    totalPages > 0 ? Math.min(Math.round((currentPage / totalPages) * 100), 100) : 0;
+    totalPages > 0
+      ? Math.min(Math.round((currentPage / totalPages) * 100), 100)
+      : 0;
   const showBar = totalPages > 0;
 
   const getProgressColor = () => {
@@ -77,7 +87,9 @@ export default function BookCardProgress({
       {/* Reading status label */}
       <View style={[styles.statusRow, { backgroundColor: color + '15' }]}>
         <StatusIcon status={readingStatus} size={12} color={color} />
-        <Text style={{ ...styles.statusLabel, color } as TextStyle}>{config.label}</Text>
+        <Text style={{ ...styles.statusLabel, color } as TextStyle}>
+          {config.label}
+        </Text>
       </View>
 
       {/* Mini progress bar (only if totalPages is set) */}
@@ -144,4 +156,3 @@ const createStyles = (theme: Theme) =>
       textAlign: 'right',
     },
   });
-

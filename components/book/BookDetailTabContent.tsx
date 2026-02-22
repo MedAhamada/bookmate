@@ -1,6 +1,13 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Plus, FileText, History, ShoppingBag, Pencil, Info } from 'lucide-react-native';
+import {
+  Plus,
+  FileText,
+  History,
+  ShoppingBag,
+  Pencil,
+  Info,
+} from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
 import { Book } from '@/types/database';
 import StarRating from '@/components/StarRating';
@@ -36,20 +43,29 @@ const MOCK_LOAN_HISTORY: LoanHistoryItem[] = [
 // Helper functions
 export const languageLabel = (code?: string) => {
   switch (code) {
-    case 'fr': return 'Français';
-    case 'en': return 'English';
-    case 'ar': return 'العربية';
-    default: return 'Français';
+    case 'fr':
+      return 'Français';
+    case 'en':
+      return 'English';
+    case 'ar':
+      return 'العربية';
+    default:
+      return 'Français';
   }
 };
 
 export const conditionLabel = (code?: string) => {
   switch (code) {
-    case 'new': return 'Neuf';
-    case 'very_good': return 'Très bon';
-    case 'good': return 'Bon';
-    case 'poor': return 'Mauvais';
-    default: return 'Bon';
+    case 'new':
+      return 'Neuf';
+    case 'very_good':
+      return 'Très bon';
+    case 'good':
+      return 'Bon';
+    case 'poor':
+      return 'Mauvais';
+    default:
+      return 'Bon';
   }
 };
 
@@ -72,11 +88,14 @@ export function DetailsTab({
 }: DetailsTabProps) {
   const styles = createStyles(theme);
 
-  const hasPurchaseInfo = purchaseInfo.price || purchaseInfo.seller || purchaseInfo.purchaseDate || purchaseInfo.location;
+  const hasPurchaseInfo =
+    purchaseInfo.price ||
+    purchaseInfo.seller ||
+    purchaseInfo.purchaseDate ||
+    purchaseInfo.location;
 
   return (
     <View style={styles.tabContent}>
-
       {/* Description Section */}
       <View style={[styles.detailsSection, { marginBottom: 16 }]}>
         <View style={styles.sectionHeader}>
@@ -84,14 +103,20 @@ export function DetailsTab({
             <FileText size={18} color={theme.textSecondary} />
             <Text style={styles.sectionTitle}>Description</Text>
           </View>
-          <TouchableOpacity onPress={onEditDescription} style={styles.editButton}>
+          <TouchableOpacity
+            onPress={onEditDescription}
+            style={styles.editButton}
+          >
             <Pencil size={16} color={theme.primary} />
           </TouchableOpacity>
         </View>
         {book.description ? (
           <Text style={styles.description}>{book.description}</Text>
         ) : (
-          <TouchableOpacity style={styles.emptyPurchaseInfo} onPress={onEditDescription}>
+          <TouchableOpacity
+            style={styles.emptyPurchaseInfo}
+            onPress={onEditDescription}
+          >
             <Text style={styles.emptyPurchaseText}>
               Ajouter une description
             </Text>
@@ -114,14 +139,18 @@ export function DetailsTab({
         {book.isbn && (
           <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>ISBN</Text>
-            <Text selectable={true} style={styles.detailValue}>{book.isbn}</Text>
+            <Text selectable={true} style={styles.detailValue}>
+              {book.isbn}
+            </Text>
           </View>
         )}
 
         {book.genre && (
           <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>Genre</Text>
-            <Text selectable={true} style={styles.detailValue}>{book.genre}</Text>
+            <Text selectable={true} style={styles.detailValue}>
+              {book.genre}
+            </Text>
           </View>
         )}
 
@@ -132,7 +161,9 @@ export function DetailsTab({
 
         <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>État</Text>
-          <Text style={styles.detailValue}>{conditionLabel(book.condition)}</Text>
+          <Text style={styles.detailValue}>
+            {conditionLabel(book.condition)}
+          </Text>
         </View>
 
         <View style={styles.detailRow}>
@@ -155,7 +186,10 @@ export function DetailsTab({
             <ShoppingBag size={18} color={theme.textSecondary} />
             <Text style={styles.sectionTitle}>Informations d'achat</Text>
           </View>
-          <TouchableOpacity onPress={onEditPurchaseInfo} style={styles.editButton}>
+          <TouchableOpacity
+            onPress={onEditPurchaseInfo}
+            style={styles.editButton}
+          >
             <Pencil size={16} color={theme.primary} />
           </TouchableOpacity>
         </View>
@@ -181,7 +215,9 @@ export function DetailsTab({
             {purchaseInfo.purchaseDate && (
               <View style={styles.detailRow}>
                 <Text style={styles.detailLabel}>Date d'achat</Text>
-                <Text style={styles.detailValue}>{purchaseInfo.purchaseDate}</Text>
+                <Text style={styles.detailValue}>
+                  {purchaseInfo.purchaseDate}
+                </Text>
               </View>
             )}
 
@@ -193,7 +229,10 @@ export function DetailsTab({
             )}
           </>
         ) : (
-          <TouchableOpacity style={styles.emptyPurchaseInfo} onPress={onEditPurchaseInfo}>
+          <TouchableOpacity
+            style={styles.emptyPurchaseInfo}
+            onPress={onEditPurchaseInfo}
+          >
             <Text style={styles.emptyPurchaseText}>
               Ajouter les informations d'achat
             </Text>
@@ -274,7 +313,12 @@ interface NotesTabProps {
   onDeleteNote: (id: string) => void;
 }
 
-export function NotesTab({ theme, notes, onAddNote, onDeleteNote }: NotesTabProps) {
+export function NotesTab({
+  theme,
+  notes,
+  onAddNote,
+  onDeleteNote,
+}: NotesTabProps) {
   const styles = createStyles(theme);
 
   return (
@@ -436,7 +480,7 @@ const createStyles = (theme: Theme) =>
       fontSize: 14,
       fontWeight: '600',
       color: theme.textSecondary,
-      marginRight: 1
+      marginRight: 1,
     },
     detailValue: {
       fontSize: 14,
@@ -469,4 +513,3 @@ const createStyles = (theme: Theme) =>
       marginTop: 4,
     },
   });
-

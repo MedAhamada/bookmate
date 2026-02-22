@@ -18,27 +18,37 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import BookForm from '@/components/BookForm';
 
-
 export default function AddBookScreen() {
   const { user, colorScheme } = useAuth();
   const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
   const styles: any = createStyles(theme);
   const router = useRouter();
-    const {authors, cover, isbn, title, description, genre, language: lng, publisher, publishedDate, pageCount} = useLocalSearchParams();
-    const initialData: BookFormData = {
-      title: title as string || '',
-      authors: authors as string || '',
-      isbn: isbn as string || '',
-      genre: genre as string || '',
-      cover_image_url: cover as string || '',
-      description: description as string || '',
-      language: lng as BookLanguage || 'fr',
-      condition: 'good',
-      copies: 1,
-      publisher: publisher as string || '',
-      publishedDate: publishedDate as string || '',
-      pageCount: pageCount ? parseInt(pageCount as string, 10) : undefined,
-    };
+  const {
+    authors,
+    cover,
+    isbn,
+    title,
+    description,
+    genre,
+    language: lng,
+    publisher,
+    publishedDate,
+    pageCount,
+  } = useLocalSearchParams();
+  const initialData: BookFormData = {
+    title: (title as string) || '',
+    authors: (authors as string) || '',
+    isbn: (isbn as string) || '',
+    genre: (genre as string) || '',
+    cover_image_url: (cover as string) || '',
+    description: (description as string) || '',
+    language: (lng as BookLanguage) || 'fr',
+    condition: 'good',
+    copies: 1,
+    publisher: (publisher as string) || '',
+    publishedDate: (publishedDate as string) || '',
+    pageCount: pageCount ? parseInt(pageCount as string, 10) : undefined,
+  };
 
   const [loading, setLoading] = useState(false);
 
@@ -73,7 +83,6 @@ export default function AddBookScreen() {
     }
   };
 
-
   return (
     <SafeAreaView style={styles.container} edges={['top'] as Edge[]}>
       <KeyboardAvoidingView
@@ -103,11 +112,18 @@ export default function AddBookScreen() {
               onPress={() => router.push('/book/scan')}
             >
               <Scan size={20} color={theme.primary} />
-              <Text style={styles.scanButtonText}>Scanner un code-barres ISBN</Text>
+              <Text style={styles.scanButtonText}>
+                Scanner un code-barres ISBN
+              </Text>
             </TouchableOpacity>
           </View>
 
-          <BookForm theme={theme} formData={initialData} onSubmit={handleSubmit} loading={loading} />
+          <BookForm
+            theme={theme}
+            formData={initialData}
+            onSubmit={handleSubmit}
+            loading={loading}
+          />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

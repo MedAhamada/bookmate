@@ -1,5 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextStyle } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  TextStyle,
+} from 'react-native';
 import { FileText, Trash2 } from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
 import RichTextRenderer from './RichTextRenderer';
@@ -26,7 +32,9 @@ export default function NoteCard({ note, onDelete, theme }: NoteCardProps) {
         <View style={styles.iconContainer}>
           <FileText size={18} color={theme.secondary} />
         </View>
-        {note.title && <Text style={styles.title as TextStyle}>{note.title}</Text>}
+        {note.title && (
+          <Text style={styles.title as TextStyle}>{note.title}</Text>
+        )}
         <Text style={styles.date as TextStyle}>
           {note.createdAt.toLocaleDateString('fr-FR', {
             day: 'numeric',
@@ -45,11 +53,7 @@ export default function NoteCard({ note, onDelete, theme }: NoteCardProps) {
       </View>
 
       <View style={styles.content}>
-        <RichTextRenderer
-          html={note.content}
-          theme={theme}
-          numberOfLines={4}
-        />
+        <RichTextRenderer html={note.content} theme={theme} numberOfLines={4} />
       </View>
     </View>
   );

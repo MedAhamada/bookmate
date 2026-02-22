@@ -68,7 +68,9 @@ export default function ReadingStatsChart({
         <View style={styles.statsRow}>
           <View style={styles.statItem}>
             <Text style={styles.statValue as TextStyle}>{totalPages}</Text>
-            <Text style={styles.statLabel as TextStyle}>pages cette semaine</Text>
+            <Text style={styles.statLabel as TextStyle}>
+              pages cette semaine
+            </Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statItem}>
@@ -97,11 +99,7 @@ export default function ReadingStatsChart({
           </G>
 
           {/* Area fill */}
-          <Path
-            d={createAreaPath()}
-            fill={theme.primary}
-            opacity={0.15}
-          />
+          <Path d={createAreaPath()} fill={theme.primary} opacity={0.15} />
 
           {/* Line */}
           <Path

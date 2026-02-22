@@ -1,5 +1,13 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, TextStyle, Dimensions, LayoutChangeEvent } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  TextStyle,
+  Dimensions,
+  LayoutChangeEvent,
+} from 'react-native';
 import Animated, {
   useAnimatedStyle,
   withTiming,
@@ -72,11 +80,7 @@ export default function BookDetailTabs({
           );
         })}
         <Animated.View
-          style={[
-            styles.indicator,
-            { width: tabWidth },
-            indicatorStyle,
-          ]}
+          style={[styles.indicator, { width: tabWidth }, indicatorStyle]}
         />
       </View>
     </View>

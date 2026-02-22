@@ -5,7 +5,10 @@ import {
   interpolate,
   Extrapolation,
 } from 'react-native-reanimated';
-import { HEADER_MAX_HEIGHT, HEADER_MIN_HEIGHT } from '@/components/book/BookDetailHeader';
+import {
+  HEADER_MAX_HEIGHT,
+  HEADER_MIN_HEIGHT,
+} from '@/components/book/BookDetailHeader';
 
 export function useBookDetailAnimations() {
   const scrollY = useSharedValue(0);
@@ -21,7 +24,7 @@ export function useBookDetailAnimations() {
       scrollY.value,
       [0, HEADER_MAX_HEIGHT - HEADER_MIN_HEIGHT],
       [HEADER_MAX_HEIGHT, HEADER_MIN_HEIGHT],
-      Extrapolation.CLAMP
+      Extrapolation.CLAMP,
     ),
   }));
 
@@ -32,7 +35,7 @@ export function useBookDetailAnimations() {
         scrollY.value,
         [0, HEADER_MAX_HEIGHT - HEADER_MIN_HEIGHT - 50],
         [1, 0],
-        Extrapolation.CLAMP
+        Extrapolation.CLAMP,
       ),
       transform: [
         {
@@ -40,7 +43,7 @@ export function useBookDetailAnimations() {
             scrollY.value,
             [-100, 0],
             [1.2, 1],
-            Extrapolation.CLAMP
+            Extrapolation.CLAMP,
           ),
         },
       ],
@@ -50,9 +53,12 @@ export function useBookDetailAnimations() {
   const titleAnimatedStyle = useAnimatedStyle(() => ({
     opacity: interpolate(
       scrollY.value,
-      [HEADER_MAX_HEIGHT - HEADER_MIN_HEIGHT - 50, HEADER_MAX_HEIGHT - HEADER_MIN_HEIGHT],
+      [
+        HEADER_MAX_HEIGHT - HEADER_MIN_HEIGHT - 50,
+        HEADER_MAX_HEIGHT - HEADER_MIN_HEIGHT,
+      ],
       [0, 1],
-      Extrapolation.CLAMP
+      Extrapolation.CLAMP,
     ),
   }));
 
@@ -64,4 +70,3 @@ export function useBookDetailAnimations() {
     titleAnimatedStyle,
   };
 }
-

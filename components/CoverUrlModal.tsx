@@ -75,9 +75,14 @@ export default function CoverUrlModal({
                 <View style={styles.header}>
                   <View style={styles.headerTitle}>
                     <Link size={24} color={theme.primary} />
-                    <Text style={styles.title as TextStyle}>Couverture depuis un lien</Text>
+                    <Text style={styles.title as TextStyle}>
+                      Couverture depuis un lien
+                    </Text>
                   </View>
-                  <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+                  <TouchableOpacity
+                    onPress={onClose}
+                    style={styles.closeButton}
+                  >
                     <X size={24} color={theme.textSecondary} />
                   </TouchableOpacity>
                 </View>
@@ -98,7 +103,9 @@ export default function CoverUrlModal({
                     autoFocus
                   />
                   {url.length > 0 && !canSave && (
-                    <Text style={styles.errorText as TextStyle}>Veuillez entrer une URL valide</Text>
+                    <Text style={styles.errorText as TextStyle}>
+                      Veuillez entrer une URL valide
+                    </Text>
                   )}
                 </View>
 
@@ -108,14 +115,26 @@ export default function CoverUrlModal({
                     style={[styles.button, styles.cancelButton]}
                     onPress={onClose}
                   >
-                    <Text style={styles.cancelButtonText as TextStyle}>Annuler</Text>
+                    <Text style={styles.cancelButtonText as TextStyle}>
+                      Annuler
+                    </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={[styles.button, styles.saveButton, !canSave && styles.saveButtonDisabled]}
+                    style={[
+                      styles.button,
+                      styles.saveButton,
+                      !canSave && styles.saveButtonDisabled,
+                    ]}
                     onPress={handleSave}
                     disabled={!canSave}
                   >
-                    <Text style={[styles.saveButtonText as TextStyle, !canSave && (styles.saveButtonTextDisabled as TextStyle)]}>
+                    <Text
+                      style={[
+                        styles.saveButtonText as TextStyle,
+                        !canSave &&
+                          (styles.saveButtonTextDisabled as TextStyle),
+                      ]}
+                    >
                       Appliquer
                     </Text>
                   </TouchableOpacity>
@@ -223,4 +242,3 @@ const createStyles = (theme: Theme, bottomInset: number) =>
       opacity: 0.7,
     },
   });
-

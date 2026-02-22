@@ -92,11 +92,16 @@ export default function ActionMenuBottomSheet({
                     onPress={() => handleActionPress(action)}
                     activeOpacity={action.disabled ? 1 : 0.7}
                   >
-                    <View style={[
-                      styles.actionIconContainer,
-                      { backgroundColor: (action.color || theme.primary) + '15' },
-                      action.disabled && styles.actionIconDisabled,
-                    ]}>
+                    <View
+                      style={[
+                        styles.actionIconContainer,
+                        {
+                          backgroundColor:
+                            (action.color || theme.primary) + '15',
+                        },
+                        action.disabled && styles.actionIconDisabled,
+                      ]}
+                    >
                       {action.icon}
                     </View>
                     <View style={styles.actionTextContainer}>
@@ -104,7 +109,9 @@ export default function ActionMenuBottomSheet({
                         {action.label}
                       </Text>
                       {action.disabled && action.disabledLabel && (
-                        <Text style={styles.disabledLabel as TextStyle}>{action.disabledLabel}</Text>
+                        <Text style={styles.disabledLabel as TextStyle}>
+                          {action.disabledLabel}
+                        </Text>
                       )}
                     </View>
                   </TouchableOpacity>
@@ -211,4 +218,3 @@ const createStyles = (theme: Theme) =>
       color: theme.textSecondary,
     },
   });
-

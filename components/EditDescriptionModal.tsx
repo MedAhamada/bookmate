@@ -67,7 +67,10 @@ export default function EditDescriptionModal({
                     <FileText size={24} color={theme.primary} />
                     <Text style={styles.title as TextStyle}>Description</Text>
                   </View>
-                  <TouchableOpacity onPress={onClose} style={styles.closeButton}>
+                  <TouchableOpacity
+                    onPress={onClose}
+                    style={styles.closeButton}
+                  >
                     <X size={24} color={theme.textSecondary} />
                   </TouchableOpacity>
                 </View>
@@ -91,13 +94,17 @@ export default function EditDescriptionModal({
                     style={[styles.button, styles.cancelButton]}
                     onPress={onClose}
                   >
-                    <Text style={styles.cancelButtonText as TextStyle}>Annuler</Text>
+                    <Text style={styles.cancelButtonText as TextStyle}>
+                      Annuler
+                    </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.button, styles.saveButton]}
                     onPress={handleSave}
                   >
-                    <Text style={styles.saveButtonText as TextStyle}>Enregistrer</Text>
+                    <Text style={styles.saveButtonText as TextStyle}>
+                      Enregistrer
+                    </Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -192,4 +199,3 @@ const createStyles = (theme: Theme, bottomInset: number) =>
       color: '#FFFFFF',
     },
   });
-

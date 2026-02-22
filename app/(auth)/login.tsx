@@ -104,7 +104,11 @@ export default function LoginScreen() {
               <TouchableOpacity
                 onPress={() => setShowPassword((s) => !s)}
                 disabled={loading}
-                accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                accessibilityLabel={
+                  showPassword
+                    ? 'Masquer le mot de passe'
+                    : 'Afficher le mot de passe'
+                }
                 style={styles.eyeButton}
               >
                 {showPassword ? (

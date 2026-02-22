@@ -6,7 +6,8 @@ import {
   FlatList,
   TouchableOpacity,
   RefreshControl,
-  ActivityIndicator, StyleProp
+  ActivityIndicator,
+  StyleProp,
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
@@ -108,8 +109,8 @@ export default function LoansScreen() {
                     item.status === 'returned'
                       ? theme.success + '20'
                       : overdue
-                      ? theme.error + '20'
-                      : theme.warning + '20',
+                        ? theme.error + '20'
+                        : theme.warning + '20',
                 },
               ]}
             >
@@ -121,12 +122,16 @@ export default function LoansScreen() {
                       item.status === 'returned'
                         ? theme.success
                         : overdue
-                        ? theme.error
-                        : theme.warning,
+                          ? theme.error
+                          : theme.warning,
                   },
                 ]}
               >
-                {item.status === 'returned' ? 'Retourné' : overdue ? 'En retard' : 'En cours'}
+                {item.status === 'returned'
+                  ? 'Retourné'
+                  : overdue
+                    ? 'En retard'
+                    : 'En cours'}
               </Text>
             </View>
           </View>
@@ -169,10 +174,10 @@ export default function LoansScreen() {
       <Text style={styles.emptyTitle}>Aucun prêt</Text>
       <Text style={styles.emptySubtitle}>
         {filter === 'active'
-          ? 'Vous n\'avez aucun prêt en cours'
+          ? "Vous n'avez aucun prêt en cours"
           : filter === 'returned'
-          ? 'Aucun livre n\'a été retourné'
-          : 'Commencez par prêter des livres'}
+            ? "Aucun livre n'a été retourné"
+            : 'Commencez par prêter des livres'}
       </Text>
     </View>
   );
@@ -201,7 +206,10 @@ export default function LoansScreen() {
 
       <View style={styles.filterContainer}>
         <TouchableOpacity
-          style={[styles.filterButton, filter === 'active' && styles.filterButtonActive]}
+          style={[
+            styles.filterButton,
+            filter === 'active' && styles.filterButtonActive,
+          ]}
           onPress={() => setFilter('active')}
         >
           <Text
@@ -214,7 +222,10 @@ export default function LoansScreen() {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.filterButton, filter === 'returned' && styles.filterButtonActive]}
+          style={[
+            styles.filterButton,
+            filter === 'returned' && styles.filterButtonActive,
+          ]}
           onPress={() => setFilter('returned')}
         >
           <Text
@@ -227,7 +238,10 @@ export default function LoansScreen() {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.filterButton, filter === 'all' && styles.filterButtonActive]}
+          style={[
+            styles.filterButton,
+            filter === 'all' && styles.filterButtonActive,
+          ]}
           onPress={() => setFilter('all')}
         >
           <Text
