@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -15,8 +15,9 @@ import { lightTheme, darkTheme } from '@/constants/theme';
 import { findBooks } from '@/lib/api';
 import { Book } from '@/types/database';
 import { Plus, Search, Filter, BookOpen as BookOpenIcon } from 'lucide-react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import BookCardProgress from '@/components/BookCardProgress';
 
 export default function LibraryScreen() {
   const { colorScheme } = useAuth();
@@ -30,6 +31,7 @@ export default function LibraryScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterStatus, setFilterStatus] = useState<'all' | 'available' | 'borrowed'>('all');
+  const [progressRefreshKey, setProgressRefreshKey] = useState(0);
 
   useEffect(() => {
     fetchBooks();
@@ -38,6 +40,13 @@ export default function LibraryScreen() {
   useEffect(() => {
     applyFilters();
   }, [searchQuery, filterStatus, books]);
+
+  // Refresh reading progress data every time the screen gains focus
+  useFocusEffect(
+    useCallback(() => {
+      setProgressRefreshKey((k) => k + 1);
+    }, [])
+  );
 
   const fetchBooks = async () => {
     try {
@@ -74,6 +83,7 @@ export default function LibraryScreen() {
 
   const onRefresh = () => {
     setRefreshing(true);
+    setProgressRefreshKey((k) => k + 1);
     fetchBooks();
   };
 
@@ -120,6 +130,11 @@ export default function LibraryScreen() {
             {item.status === 'available' ? 'Disponible' : 'Emprunté'}
           </Text>
         </View>
+        <BookCardProgress
+          bookId={item.id}
+          theme={theme}
+          refreshKey={progressRefreshKey}
+        />
       </View>
     </TouchableOpacity>
   );

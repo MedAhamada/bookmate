@@ -5,6 +5,41 @@ import { NoteData } from '@/components/NoteCard';
 
 export type ReadingStatus = 'to_read' | 'reading' | 'read';
 
+export interface BookProgressData {
+  currentPage: number;
+  totalPages: number;
+  readingStatus: ReadingStatus;
+  rating: number;
+}
+
+/**
+ * Standalone async function to read a single book's local data from AsyncStorage.
+ * Used for lazy-loading progress in book cards without instantiating the full hook.
+ */
+export async function getBookLocalData(bookId: string): Promise<BookProgressData> {
+  const defaults: BookProgressData = {
+    currentPage: 0,
+    totalPages: 0,
+    readingStatus: 'to_read',
+    rating: 0,
+  };
+  try {
+    const data = await AsyncStorage.getItem(`book_data_${bookId}`);
+    if (data) {
+      const parsed = JSON.parse(data);
+      return {
+        currentPage: parsed.currentPage || 0,
+        totalPages: parsed.totalPages || 0,
+        readingStatus: parsed.readingStatus || 'to_read',
+        rating: parsed.rating || 0,
+      };
+    }
+    return defaults;
+  } catch {
+    return defaults;
+  }
+}
+
 export interface PurchaseInfo {
   price?: number;
   currency?: string;

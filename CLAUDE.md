@@ -77,7 +77,6 @@ bookmate/
 │   ├── AddContentModal.tsx                # Modal pour ajouter du contenu
 │   ├── BookDetailTabs.tsx                 # Onglets sur la page détail livre
 │   ├── BookForm.tsx                       # Formulaire partagé pour ajouter/modifier livre
-│   ├── ChangeCoverImageModal.tsx          # Modal pour changer la couverture
 │   ├── EditPurchaseInfoModal.tsx          # Modal pour éditer infos d'achat
 │   ├── FAB.tsx                            # Floating Action Button
 │   ├── LoanHistoryCard.tsx                # Carte historique de prêt
@@ -103,7 +102,7 @@ bookmate/
 │   ├── bookApi.ts                         # API de gestion des livres
 │   ├── borrowerApi.ts                     # API de gestion des emprunteurs
 │   ├── loanApi.ts                         # API de gestion des prêts
-│   ├── fakeUploadApi.ts                   # API factice pour uploads
+│   ├── profileApi.ts                      # API de gestion du profil
 │   └── supabase.ts                        # Configuration et client Supabase
 ├── hooks/                                 # Hooks personnalisés
 │   ├── useBookDetailAnimations.ts         # Animations pour détail livre

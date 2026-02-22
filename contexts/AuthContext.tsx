@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { useColorScheme } from 'react-native';
 import { Session, User } from '@/types/auth';
 import { register, login, logout } from '@/lib/authApi';
+import { Profile } from '@/types/database';
 
 type ColorScheme = 'light' | 'dark';
 
@@ -15,8 +16,9 @@ interface AuthContextType {
   signOut: () => Promise<void>;
   colorScheme: ColorScheme;
   toggleColorScheme: () => void;
-  // secret code (readonly)
-  secretCode: string | null;
+  // profile information (display_name, avatar_url, karma_score, secret_code)
+  profile: Profile | null;
+  refreshProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -27,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const systemColorScheme = useColorScheme();
   const [colorScheme, setColorScheme] = useState<ColorScheme>(systemColorScheme || 'light');
-  const [secretCode, setSecretCode] = useState<string | null>(null);
+  const [profile, setProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -46,35 +48,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  // Load profile.secret_code when user changes
+  // Load profile when user changes
   useEffect(() => {
     let mounted = true;
-    const loadSecret = async () => {
+    const loadProfile = async () => {
       if (!user) {
-        if (mounted) setSecretCode(null);
+        if (mounted) setProfile(null);
         return;
       }
       try {
         const { data, error } = await supabase
           .from('profiles')
-          .select('secret_code')
+          .select('*')
           .eq('user_id', user.id)
           .single();
         if (error) {
-          // If the profile row doesn't exist yet, secretCode stays null
-          if (mounted) setSecretCode(null);
+          if (mounted) setProfile(null);
         } else {
-          if (mounted) setSecretCode((data as any)?.secret_code ?? null);
+          if (mounted) setProfile((data as any) ?? null);
         }
       } catch (e) {
-        if (mounted) setSecretCode(null);
+        if (mounted) setProfile(null);
       }
     };
-    loadSecret();
+    loadProfile();
     return () => {
       mounted = false;
     };
   }, [user]);
+
+  const refreshProfile = async () => {
+    if (!user) return;
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+      if (!error && data) {
+        setProfile((data as any) ?? null);
+      }
+    } catch (e) {
+      console.error('Error refreshing profile:', e);
+    }
+  };
 
   const signIn = async (email: string, password: string) => {
     const { error } = await login(email, password);
@@ -107,7 +124,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signOut,
     colorScheme,
     toggleColorScheme,
-    secretCode,
+    profile,
+    refreshProfile,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

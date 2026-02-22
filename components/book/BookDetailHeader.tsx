@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Text, StyleSheet, TouchableOpacity, Dimensions, TextStyle } from 'react-native';
+import { Text, StyleSheet, TouchableOpacity, Dimensions, TextStyle, ActivityIndicator } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated from 'react-native-reanimated';
 import { SafeAreaView, Edge } from 'react-native-safe-area-context';
@@ -27,6 +27,7 @@ interface BookDetailHeaderProps {
   onDelete: () => void;
   onMarkAsRead: () => void;
   onChangeCover?: () => void;
+  coverLoading?: boolean;
 }
 
 export default function BookDetailHeader({
@@ -41,6 +42,7 @@ export default function BookDetailHeader({
   onDelete,
   onMarkAsRead,
   onChangeCover,
+  coverLoading,
 }: BookDetailHeaderProps) {
   const styles = createStyles(theme);
   const router = useRouter();
@@ -55,12 +57,16 @@ export default function BookDetailHeader({
   const isAlreadyRead = readingStatus === 'read';
 
   const menuActions: ActionMenuItem[] = [
+    /*
     {
       key: 'changeCover',
-      label: 'Changer la couverture',
-      icon: <Image size={22} color={theme.primary} />,
+      label: coverLoading ? 'Chargement...' : 'Changer la couverture',
+      icon: coverLoading
+        ? <ActivityIndicator size={22} color={theme.primary} />
+        : <Image size={22} color={theme.primary} />,
       onPress: onChangeCover || (() => {}),
-    },
+      disabled: coverLoading,
+    },*/
     {
       key: 'edit',
       label: 'Modifier',

@@ -1,12 +1,11 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Plus, Quote, FileText, History, ShoppingBag, Pencil } from 'lucide-react-native';
+import { Plus, FileText, History, ShoppingBag, Pencil, Info } from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
 import { Book } from '@/types/database';
 import StarRating from '@/components/StarRating';
 import ReadingProgressBar from '@/components/ReadingProgressBar';
 import ReadingStatsChart from '@/components/ReadingStatsChart';
-import QuoteCard, { QuoteData } from '@/components/QuoteCard';
 import NoteCard, { NoteData } from '@/components/NoteCard';
 import LoanHistoryCard, { LoanHistoryItem } from '@/components/LoanHistoryCard';
 import { ReadingStatus, PurchaseInfo } from '@/hooks/useBookLocalData';
@@ -57,31 +56,19 @@ export const conditionLabel = (code?: string) => {
 interface DetailsTabProps {
   book: Book;
   theme: Theme;
-  rating: number;
-  setRating: (rating: number) => void;
-  currentPage: number;
-  setCurrentPage: (page: number) => void;
-  totalPages: number;
-  setTotalPages: (pages: number) => void;
-  readingStatus: ReadingStatus;
-  setReadingStatus: (status: ReadingStatus) => void;
   purchaseInfo: PurchaseInfo;
   onEditPurchaseInfo: () => void;
+  onEditDescription: () => void;
+  onEditBookInfo: () => void;
 }
 
 export function DetailsTab({
   book,
   theme,
-  rating,
-  setRating,
-  currentPage,
-  setCurrentPage,
-  totalPages,
-  setTotalPages,
-  readingStatus,
-  setReadingStatus,
   purchaseInfo,
   onEditPurchaseInfo,
+  onEditDescription,
+  onEditBookInfo,
 }: DetailsTabProps) {
   const styles = createStyles(theme);
 
@@ -89,38 +76,40 @@ export function DetailsTab({
 
   return (
     <View style={styles.tabContent}>
-      {/* Reading Status Section */}
-      <ReadingStatusSelector
-        status={readingStatus}
-        onChange={setReadingStatus}
-        theme={theme}
-      />
 
-      {/* Rating Section */}
-      <View style={styles.ratingSection}>
-        <Text style={styles.sectionTitle}>Ma note</Text>
-        <StarRating rating={rating} onChange={setRating} theme={theme} />
-      </View>
-
-      {/* Reading Progress */}
-      <View style={styles.progressSection}>
-        <ReadingProgressBar
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onCurrentPageChange={setCurrentPage}
-          onTotalPagesChange={setTotalPages}
-          theme={theme}
-        />
-      </View>
-
-      {/* Reading Stats Chart */}
-      <View style={styles.statsSection}>
-        <ReadingStatsChart data={MOCK_READING_DATA} theme={theme} />
+      {/* Description Section */}
+      <View style={[styles.detailsSection, { marginBottom: 16 }]}>
+        <View style={styles.sectionHeader}>
+          <View style={styles.sectionTitleRow}>
+            <FileText size={18} color={theme.textSecondary} />
+            <Text style={styles.sectionTitle}>Description</Text>
+          </View>
+          <TouchableOpacity onPress={onEditDescription} style={styles.editButton}>
+            <Pencil size={16} color={theme.primary} />
+          </TouchableOpacity>
+        </View>
+        {book.description ? (
+          <Text style={styles.description}>{book.description}</Text>
+        ) : (
+          <TouchableOpacity style={styles.emptyPurchaseInfo} onPress={onEditDescription}>
+            <Text style={styles.emptyPurchaseText}>
+              Ajouter une description
+            </Text>
+          </TouchableOpacity>
+        )}
       </View>
 
       {/* Book Details */}
       <View style={styles.detailsSection}>
-        <Text style={styles.sectionTitle}>Informations</Text>
+        <View style={styles.sectionHeader}>
+          <View style={styles.sectionTitleRow}>
+            <Info size={18} color={theme.textSecondary} />
+            <Text style={styles.sectionTitle}>Informations</Text>
+          </View>
+          <TouchableOpacity onPress={onEditBookInfo} style={styles.editButton}>
+            <Pencil size={16} color={theme.primary} />
+          </TouchableOpacity>
+        </View>
 
         {book.isbn && (
           <View style={styles.detailRow}>
@@ -157,13 +146,6 @@ export function DetailsTab({
             {new Date(book.added_date).toLocaleDateString('fr-FR')}
           </Text>
         </View>
-
-        {book.description && (
-          <View style={styles.descriptionContainer}>
-            <Text style={styles.detailLabel}>Description</Text>
-            <Text style={styles.description}>{book.description}</Text>
-          </View>
-        )}
       </View>
 
       {/* Purchase Info Section */}
@@ -222,49 +204,68 @@ export function DetailsTab({
   );
 }
 
-interface QuotesTabProps {
+// ─── Reading Tab ─────────────────────────────────────────────
+
+interface ReadingTabProps {
   theme: Theme;
-  quotes: QuoteData[];
-  onAddQuote: () => void;
-  onDeleteQuote: (id: string) => void;
+  rating: number;
+  setRating: (rating: number) => void;
+  currentPage: number;
+  setCurrentPage: (page: number) => void;
+  totalPages: number;
+  setTotalPages: (pages: number) => void;
+  readingStatus: ReadingStatus;
+  setReadingStatus: (status: ReadingStatus) => void;
 }
 
-export function QuotesTab({ theme, quotes, onAddQuote, onDeleteQuote }: QuotesTabProps) {
+export function ReadingTab({
+  theme,
+  rating,
+  setRating,
+  currentPage,
+  setCurrentPage,
+  totalPages,
+  setTotalPages,
+  readingStatus,
+  setReadingStatus,
+}: ReadingTabProps) {
   const styles = createStyles(theme);
 
   return (
     <View style={styles.tabContent}>
-      <View style={styles.tabHeader}>
-        <Text style={styles.tabHeaderTitle}>
-          {quotes.length} citation{quotes.length !== 1 ? 's' : ''}
-        </Text>
-        <TouchableOpacity style={styles.addButton} onPress={onAddQuote}>
-          <Plus size={18} color="#FFFFFF" />
-          <Text style={styles.addButtonText}>Ajouter</Text>
-        </TouchableOpacity>
+      {/* Reading Status Section */}
+      <ReadingStatusSelector
+        status={readingStatus}
+        onChange={setReadingStatus}
+        theme={theme}
+      />
+
+      {/* Rating Section */}
+      <View style={styles.ratingSection}>
+        <Text style={styles.sectionTitle}>Ma note</Text>
+        <StarRating rating={rating} onChange={setRating} theme={theme} />
       </View>
 
-      {quotes.length === 0 ? (
-        <View style={styles.emptyState}>
-          <Quote size={48} color={theme.textTertiary} />
-          <Text style={styles.emptyStateText}>Aucune citation</Text>
-          <Text style={styles.emptyStateSubtext}>
-            Ajoutez vos passages préférés de ce livre
-          </Text>
-        </View>
-      ) : (
-        quotes.map((quote) => (
-          <QuoteCard
-            key={quote.id}
-            quote={quote}
-            onDelete={onDeleteQuote}
-            theme={theme}
-          />
-        ))
-      )}
+      {/* Reading Progress */}
+      <View style={styles.progressSection}>
+        <ReadingProgressBar
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onCurrentPageChange={setCurrentPage}
+          onTotalPagesChange={setTotalPages}
+          theme={theme}
+        />
+      </View>
+
+      {/* Reading Stats Chart */}
+      <View style={styles.statsSection}>
+        <ReadingStatsChart data={MOCK_READING_DATA} theme={theme} />
+      </View>
     </View>
   );
 }
+
+// ─── Notes Tab ───────────────────────────────────────────────
 
 interface NotesTabProps {
   theme: Theme;

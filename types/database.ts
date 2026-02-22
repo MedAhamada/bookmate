@@ -83,9 +83,13 @@ export interface LoanFormData {
   notes?: string;
 }
 
-// Profile type for user secret code
+// Profile type for user secret code and profile information
 export interface Profile {
   user_id: string;
   secret_code: string;
+  first_name?: string;
+  last_name?: string;
+  avatar_url?: string;
+  karma_score: number;
   created_at: string;
 }

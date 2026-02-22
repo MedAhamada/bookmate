@@ -9,7 +9,7 @@ import { Theme } from '@/constants/theme';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
-export type TabKey = 'details' | 'quotes' | 'notes' | 'loans';
+export type TabKey = 'details' | 'reading' | 'notes' | 'loans';
 
 interface Tab {
   key: TabKey;

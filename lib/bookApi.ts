@@ -5,6 +5,9 @@
  */
 import { supabase } from '@/lib/supabase';
 import { Book, BookLanguage } from '@/types/database';
+import * as ImagePicker from 'expo-image-picker';
+import { File } from 'expo-file-system';
+import { decode } from 'base64-arraybuffer';
 
 /**
  * Normalized book info returned by ISBN lookup
@@ -177,6 +180,81 @@ export const updateBook = async (bookId: string, bookData: Partial<Book>) => {
     .eq('id', bookId)
     .maybeSingle();
   return { data, error };
+};
+
+/**
+ * Pick an image from camera or gallery and upload it to Supabase Storage.
+ * Returns the signed URL of the uploaded cover image.
+ */
+export const pickAndUploadBookCover = async (
+  userId: string,
+  bookId: string,
+  source: 'camera' | 'gallery'
+): Promise<string | null> => {
+  try {
+    // Request appropriate permissions
+    if (source === 'camera') {
+      const { status } = await ImagePicker.requestCameraPermissionsAsync();
+      if (status !== 'granted') {
+        console.error('Camera permissions denied');
+        return null;
+      }
+    } else {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== 'granted') {
+        console.error('Media library permissions denied');
+        return null;
+      }
+    }
+
+    // Launch camera or gallery
+    const pickerOptions: ImagePicker.ImagePickerOptions = {
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      aspect: [2, 3],
+      quality: 0.8,
+    };
+
+    const result = source === 'camera'
+      ? await ImagePicker.launchCameraAsync(pickerOptions)
+      : await ImagePicker.launchImageLibraryAsync(pickerOptions);
+
+    if (result.canceled) {
+      return null;
+    }
+
+    const imageUri = result.assets[0].uri;
+    const imageFile = new File(imageUri);
+    const ext = imageFile.uri.split('.').pop() || 'jpg';
+    const fileName = `cover-${bookId}-${Date.now()}.${ext}`;
+    const filePath = `covers/${userId}/${bookId}/${fileName}`;
+
+    const b64 = await imageFile.base64();
+
+    // Upload to Supabase Storage
+    const { error } = await supabase.storage
+      .from('files')
+      .upload(filePath, decode(b64), {
+        cacheControl: '3600',
+        upsert: false,
+        contentType: imageFile.type || 'image/jpeg',
+      });
+
+    if (error) {
+      console.error('Error uploading book cover:', error);
+      return null;
+    }
+
+    // Get signed URL
+    const { data: urlData } = await supabase.storage
+      .from('files')
+      .createSignedUrl(filePath, 60 * 60 * 24 * 365); // URL valid for 1 year
+
+    return urlData ? urlData.signedUrl : null;
+  } catch (e) {
+    console.error('Error picking and uploading book cover:', e);
+    return null;
+  }
 };
 
 export const findAvailableBooks = async () => {

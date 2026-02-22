@@ -1,29 +1,52 @@
 import React from 'react';
-import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Image, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
+import { Camera } from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
 import { Book } from '@/types/database';
 
 interface BookInfoCardProps {
   book: Book;
   theme: Theme;
+  onChangeCover?: () => void;
+  coverLoading?: boolean;
 }
 
-export default function BookInfoCard({ book, theme }: BookInfoCardProps) {
+export default function BookInfoCard({ book, theme, onChangeCover, coverLoading }: BookInfoCardProps) {
   const styles = createStyles(theme);
   const router = useRouter();
 
   return (
     <View style={styles.bookInfoCard}>
-      {book.cover_image_url && (
-        <View style={styles.coverShadowContainer}>
-          <Image
-            source={{ uri: book.cover_image_url }}
-            style={styles.coverThumbnail}
-            resizeMode="cover"
-          />
+      <TouchableOpacity
+        style={styles.coverWrapper}
+        onPress={onChangeCover}
+        disabled={coverLoading || !onChangeCover}
+        activeOpacity={0.8}
+      >
+        {book.cover_image_url ? (
+          <View style={styles.coverShadowContainer}>
+            <Image
+              source={{ uri: book.cover_image_url }}
+              style={styles.coverThumbnail}
+              resizeMode="cover"
+            />
+          </View>
+        ) : (
+          <View style={[styles.coverShadowContainer, styles.coverPlaceholder]}>
+            <Camera size={32} color={theme.textTertiary} />
+            <Text style={{ color: theme.textTertiary, fontSize: 12, marginTop: 6 }}>
+              Ajouter
+            </Text>
+          </View>
+        )}
+        <View style={[styles.coverEditBadge, { backgroundColor: theme.primary }]}>
+          {coverLoading
+            ? <ActivityIndicator size={12} color="#fff" />
+            : <Camera size={14} color="#fff" />
+          }
         </View>
-      )}
+      </TouchableOpacity>
 
       <Text style={styles.bookTitle}>{book.title}</Text>
       <Text style={styles.bookAuthors}>{book.authors}</Text>
@@ -46,20 +69,6 @@ export default function BookInfoCard({ book, theme }: BookInfoCardProps) {
           {book.status === 'available' ? 'Disponible' : 'Emprunté'}
         </Text>
       </View>
-      {/*
-      {book.status === 'available' && (
-        <TouchableOpacity
-          style={styles.loanButton}
-          onPress={() =>
-            router.push({
-              pathname: '/loan/add' as any,
-              params: { bookId: book.id as string },
-            })
-          }
-        >
-          <Text style={styles.loanButtonText}>Prêter ce livre</Text>
-        </TouchableOpacity>
-      )}*/}
     </View>
   );
 }
@@ -79,9 +88,12 @@ const createStyles = (theme: Theme) =>
       elevation: 5,
       marginBottom: 20,
     },
-    coverShadowContainer: {
+    coverWrapper: {
+      position: 'relative' as const,
       marginTop: -60,
       marginBottom: 16,
+    },
+    coverShadowContainer: {
       shadowColor: theme.shadow,
       shadowOffset: { width: 0, height: 8 },
       shadowOpacity: 0.3,
@@ -93,17 +105,40 @@ const createStyles = (theme: Theme) =>
       height: 180,
       borderRadius: 12,
     },
+    coverPlaceholder: {
+      width: 120,
+      height: 180,
+      borderRadius: 12,
+      backgroundColor: theme.surface,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+      borderWidth: 2,
+      borderColor: theme.border,
+      borderStyle: 'dashed' as const,
+    },
+    coverEditBadge: {
+      position: 'absolute' as const,
+      bottom: -4,
+      right: -4,
+      width: 28,
+      height: 28,
+      borderRadius: 14,
+      justifyContent: 'center' as const,
+      alignItems: 'center' as const,
+      borderWidth: 2,
+      borderColor: theme.card,
+    },
     bookTitle: {
       fontSize: 22,
-      fontWeight: 'bold',
+      fontWeight: 'bold' as const,
       color: theme.text,
-      textAlign: 'center',
+      textAlign: 'center' as const,
       marginBottom: 6,
     },
     bookAuthors: {
       fontSize: 16,
       color: theme.textSecondary,
-      textAlign: 'center',
+      textAlign: 'center' as const,
       marginBottom: 12,
     },
     statusBadge: {
@@ -114,20 +149,6 @@ const createStyles = (theme: Theme) =>
     },
     statusText: {
       fontSize: 13,
-      fontWeight: '600',
-    },
-    loanButton: {
-      width: '100%',
-      height: 48,
-      backgroundColor: theme.primary,
-      borderRadius: 12,
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-    loanButtonText: {
-      color: '#FFFFFF',
-      fontSize: 16,
-      fontWeight: '600',
+      fontWeight: '600' as const,
     },
   });
-

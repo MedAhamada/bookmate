@@ -12,19 +12,20 @@ import Animated from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
-import { findBook, deleteBook, updateBook } from '@/lib/api';
+import { findBook, deleteBook, updateBook, pickAndUploadBookCover } from '@/lib/api';
 import { Book } from '@/types/database';
-import { Quote, FileText, History, Info } from 'lucide-react-native';
+import { BookOpen, FileText, History, Info } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 
 // Components
 import BookDetailTabs, { TabKey } from '@/components/BookDetailTabs';
 import AddContentModal from '@/components/AddContentModal';
 import EditPurchaseInfoModal from '@/components/EditPurchaseInfoModal';
-import ChangeCoverImageModal from '@/components/ChangeCoverImageModal';
+import EditDescriptionModal from '@/components/EditDescriptionModal';
+import EditBookInfoModal, { BookInfoData } from '@/components/EditBookInfoModal';
 import BookDetailHeader, { HEADER_MAX_HEIGHT } from '@/components/book/BookDetailHeader';
 import BookInfoCard from '@/components/book/BookInfoCard';
-import { DetailsTab, QuotesTab, NotesTab, LoansTab } from '@/components/book/BookDetailTabContent';
+import { DetailsTab, ReadingTab, NotesTab, LoansTab } from '@/components/book/BookDetailTabContent';
 
 // Hooks
 import { useBookLocalData } from '@/hooks/useBookLocalData';
@@ -34,7 +35,7 @@ const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 
 export default function BookDetailScreen() {
   const { id } = useLocalSearchParams();
-  const { colorScheme } = useAuth();
+  const { user, colorScheme } = useAuth();
   const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
   const styles = createStyles(theme);
   const router = useRouter();
@@ -45,10 +46,10 @@ export default function BookDetailScreen() {
 
   // UI states
   const [activeTab, setActiveTab] = useState<TabKey>('details');
-  const [modalVisible, setModalVisible] = useState(false);
-  const [modalType, setModalType] = useState<'quote' | 'note'>('quote');
+  const [noteModalVisible, setNoteModalVisible] = useState(false);
   const [purchaseModalVisible, setPurchaseModalVisible] = useState(false);
-  const [coverModalVisible, setCoverModalVisible] = useState(false);
+  const [descriptionModalVisible, setDescriptionModalVisible] = useState(false);
+  const [bookInfoModalVisible, setBookInfoModalVisible] = useState(false);
   const [coverLoading, setCoverLoading] = useState(false);
 
   // Custom hooks
@@ -56,14 +57,11 @@ export default function BookDetailScreen() {
     rating,
     currentPage,
     totalPages,
-    quotes,
     notes,
     setRating,
     setCurrentPage,
     setTotalPages,
-    addQuote,
     addNote,
-    deleteQuote,
     deleteNote,
     clearLocalData,
     readingStatus,
@@ -124,12 +122,6 @@ export default function BookDetailScreen() {
     );
   };
 
-  const handleDeleteQuote = (quoteId: string) => {
-    Alert.alert('Supprimer', 'Supprimer cette citation ?', [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Supprimer', style: 'destructive', onPress: () => deleteQuote(quoteId) },
-    ]);
-  };
 
   const handleDeleteNote = (noteId: string) => {
     Alert.alert('Supprimer', 'Supprimer cette note ?', [
@@ -143,25 +135,46 @@ export default function BookDetailScreen() {
     setReadingStatus('read');
   };
 
-  const handleChangeCover = async (newCoverUrl: string) => {
-    if (!book) return;
+  const handleChangeCover = () => {
+    if (!book || !user) return;
+
+    Alert.alert(
+      'Changer la couverture',
+      'Choisissez la source de l\'image',
+      [
+        {
+          text: 'Caméra',
+          onPress: () => uploadCover('camera'),
+        },
+        {
+          text: 'Galerie',
+          onPress: () => uploadCover('gallery'),
+        },
+        { text: 'Annuler', style: 'cancel' },
+      ]
+    );
+  };
+
+  const uploadCover = async (source: 'camera' | 'gallery') => {
+    if (!book || !user) return;
 
     setCoverLoading(true);
     try {
-      const { error } = await updateBook(id as string, {
-        cover_image_url: newCoverUrl,
-      });
+      const newCoverUrl = await pickAndUploadBookCover(user.id, id as string, source);
+      if (newCoverUrl) {
+        const { error } = await updateBook(id as string, {
+          cover_image_url: newCoverUrl,
+        });
 
-      if (error) throw error;
+        if (error) throw error;
 
-      // Update local state
-      setBook({
-        ...book,
-        cover_image_url: newCoverUrl,
-      });
+        setBook({
+          ...book,
+          cover_image_url: newCoverUrl,
+        });
 
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      Alert.alert('Succès', 'La couverture a été mise à jour');
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
     } catch (error: any) {
       console.error('Error updating cover:', error);
       Alert.alert('Erreur', error.message || 'Impossible de mettre à jour la couverture');
@@ -171,14 +184,48 @@ export default function BookDetailScreen() {
     }
   };
 
-  const openModal = (type: 'quote' | 'note') => {
-    setModalType(type);
-    setModalVisible(true);
+  const handleSaveDescription = async (description: string) => {
+    if (!book) return;
+    try {
+      const { error } = await updateBook(id as string, { description: description || undefined });
+      if (error) throw error;
+      setBook({ ...book, description: description || undefined });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch (error: any) {
+      console.error('Error updating description:', error);
+      Alert.alert('Erreur', error.message || 'Impossible de mettre à jour la description');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    }
+  };
+
+  const handleSaveBookInfo = async (info: BookInfoData) => {
+    if (!book) return;
+    try {
+      const { error } = await updateBook(id as string, {
+        genre: info.genre,
+        language: info.language,
+        condition: info.condition,
+        copies: info.copies,
+      });
+      if (error) throw error;
+      setBook({
+        ...book,
+        genre: info.genre,
+        language: info.language,
+        condition: info.condition,
+        copies: info.copies,
+      });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch (error: any) {
+      console.error('Error updating book info:', error);
+      Alert.alert('Erreur', error.message || 'Impossible de mettre à jour les informations');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    }
   };
 
   const tabs = [
     { key: 'details' as TabKey, label: 'Détails', icon: <Info size={16} color={activeTab === 'details' ? theme.primary : theme.textTertiary} /> },
-    { key: 'quotes' as TabKey, label: 'Citations', icon: <Quote size={16} color={activeTab === 'quotes' ? theme.primary : theme.textTertiary} /> },
+    { key: 'reading' as TabKey, label: 'Lecture', icon: <BookOpen size={16} color={activeTab === 'reading' ? theme.primary : theme.textTertiary} /> },
     { key: 'notes' as TabKey, label: 'Notes', icon: <FileText size={16} color={activeTab === 'notes' ? theme.primary : theme.textTertiary} /> },
     { key: 'loans' as TabKey, label: 'Prêts', icon: <History size={16} color={activeTab === 'loans' ? theme.primary : theme.textTertiary} /> },
   ];
@@ -206,6 +253,16 @@ export default function BookDetailScreen() {
           <DetailsTab
             book={book}
             theme={theme}
+            purchaseInfo={purchaseInfo}
+            onEditPurchaseInfo={() => setPurchaseModalVisible(true)}
+            onEditDescription={() => setDescriptionModalVisible(true)}
+            onEditBookInfo={() => setBookInfoModalVisible(true)}
+          />
+        );
+      case 'reading':
+        return (
+          <ReadingTab
+            theme={theme}
             rating={rating}
             setRating={setRating}
             currentPage={currentPage}
@@ -214,17 +271,6 @@ export default function BookDetailScreen() {
             setTotalPages={setTotalPages}
             readingStatus={readingStatus}
             setReadingStatus={setReadingStatus}
-            purchaseInfo={purchaseInfo}
-            onEditPurchaseInfo={() => setPurchaseModalVisible(true)}
-          />
-        );
-      case 'quotes':
-        return (
-          <QuotesTab
-            theme={theme}
-            quotes={quotes}
-            onAddQuote={() => openModal('quote')}
-            onDeleteQuote={handleDeleteQuote}
           />
         );
       case 'notes':
@@ -232,7 +278,7 @@ export default function BookDetailScreen() {
           <NotesTab
             theme={theme}
             notes={notes}
-            onAddNote={() => openModal('note')}
+            onAddNote={() => setNoteModalVisible(true)}
             onDeleteNote={handleDeleteNote}
           />
         );
@@ -263,7 +309,8 @@ export default function BookDetailScreen() {
         readingStatus={readingStatus}
         onDelete={handleDelete}
         onMarkAsRead={handleMarkAsRead}
-        onChangeCover={() => setCoverModalVisible(true)}
+        onChangeCover={handleChangeCover}
+        coverLoading={coverLoading}
       />
 
       {/* Scrollable Content */}
@@ -278,7 +325,7 @@ export default function BookDetailScreen() {
         <View style={{ height: HEADER_MAX_HEIGHT + 40 }} />
 
         {/* Book Info Card */}
-        <BookInfoCard book={book} theme={theme} />
+        <BookInfoCard book={book} theme={theme} onChangeCover={handleChangeCover} coverLoading={coverLoading} />
 
         {/* Tabs Navigation */}
         <BookDetailTabs
@@ -292,12 +339,12 @@ export default function BookDetailScreen() {
         {renderTabContent()}
       </AnimatedScrollView>
 
-      {/* Add Content Modal */}
+      {/* Add Note Modal */}
       <AddContentModal
-        visible={modalVisible}
-        type={modalType}
-        onClose={() => setModalVisible(false)}
-        onSubmit={modalType === 'quote' ? addQuote : addNote}
+        visible={noteModalVisible}
+        type={'note'}
+        onClose={() => setNoteModalVisible(false)}
+        onSubmit={addNote}
         theme={theme}
       />
 
@@ -310,14 +357,29 @@ export default function BookDetailScreen() {
         theme={theme}
       />
 
-      {/* Change Cover Image Modal */}
-      <ChangeCoverImageModal
-        visible={coverModalVisible}
-        currentCoverUrl={book.cover_image_url}
-        onClose={() => setCoverModalVisible(false)}
-        onSave={handleChangeCover}
+      {/* Edit Description Modal */}
+      <EditDescriptionModal
+        visible={descriptionModalVisible}
+        description={book?.description || ''}
+        onClose={() => setDescriptionModalVisible(false)}
+        onSave={handleSaveDescription}
         theme={theme}
       />
+
+      {/* Edit Book Info Modal */}
+      <EditBookInfoModal
+        visible={bookInfoModalVisible}
+        bookInfo={{
+          genre: book?.genre || '',
+          language: book?.language ?? 'fr',
+          condition: book?.condition ?? 'good',
+          copies: book?.copies ?? 1,
+        }}
+        onClose={() => setBookInfoModalVisible(false)}
+        onSave={handleSaveBookInfo}
+        theme={theme}
+      />
+
     </View>
   );
 }
