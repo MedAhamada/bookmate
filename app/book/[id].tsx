@@ -14,8 +14,10 @@ import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
 import { findBook, deleteBook, updateBook, pickAndUploadBookCover } from '@/lib/api';
 import { Book } from '@/types/database';
-import { BookOpen, FileText, History, Info } from 'lucide-react-native';
+import { BookOpen, FileText, History, Info, Camera, Image as ImageIcon, Trash2, Link } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
+import ActionMenuBottomSheet, { ActionMenuItem } from '@/components/ActionMenuBottomSheet';
+import CoverUrlModal from '@/components/CoverUrlModal';
 
 // Components
 import BookDetailTabs, { TabKey } from '@/components/BookDetailTabs';
@@ -51,6 +53,8 @@ export default function BookDetailScreen() {
   const [descriptionModalVisible, setDescriptionModalVisible] = useState(false);
   const [bookInfoModalVisible, setBookInfoModalVisible] = useState(false);
   const [coverLoading, setCoverLoading] = useState(false);
+  const [coverMenuVisible, setCoverMenuVisible] = useState(false);
+  const [coverUrlModalVisible, setCoverUrlModalVisible] = useState(false);
 
   // Custom hooks
   const {
@@ -137,23 +141,85 @@ export default function BookDetailScreen() {
 
   const handleChangeCover = () => {
     if (!book || !user) return;
+    setCoverMenuVisible(true);
+  };
 
+  const handleDeleteCover = () => {
     Alert.alert(
-      'Changer la couverture',
-      'Choisissez la source de l\'image',
+      'Supprimer la couverture',
+      'Êtes-vous sûr de vouloir supprimer la couverture de ce livre ?',
       [
-        {
-          text: 'Caméra',
-          onPress: () => uploadCover('camera'),
-        },
-        {
-          text: 'Galerie',
-          onPress: () => uploadCover('gallery'),
-        },
         { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Supprimer',
+          style: 'destructive',
+          onPress: async () => {
+            if (!book) return;
+            setCoverLoading(true);
+            try {
+              const { error } = await updateBook(id as string, { cover_image_url: null });
+              if (error) throw error;
+              setBook({ ...book, cover_image_url: undefined });
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+            } catch (error: any) {
+              console.error('Error deleting cover:', error);
+              Alert.alert('Erreur', error.message || 'Impossible de supprimer la couverture');
+              Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+            } finally {
+              setCoverLoading(false);
+            }
+          },
+        },
       ]
     );
   };
+
+  const handleCoverFromUrl = async (url: string) => {
+    if (!book) return;
+    setCoverLoading(true);
+    try {
+      const { error } = await updateBook(id as string, { cover_image_url: url });
+      if (error) throw error;
+      setBook({ ...book, cover_image_url: url });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    } catch (error: any) {
+      console.error('Error updating cover from URL:', error);
+      Alert.alert('Erreur', error.message || 'Impossible de mettre à jour la couverture');
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+    } finally {
+      setCoverLoading(false);
+    }
+  };
+
+  const coverMenuActions: ActionMenuItem[] = [
+    {
+      key: 'camera',
+      label: 'Caméra',
+      icon: <Camera size={22} color={theme.primary} />,
+      onPress: () => uploadCover('camera'),
+    },
+    {
+      key: 'gallery',
+      label: 'Galerie',
+      icon: <ImageIcon size={22} color={theme.primary} />,
+      onPress: () => uploadCover('gallery'),
+    },
+    {
+      key: 'url',
+      label: 'Lien internet',
+      icon: <Link size={22} color={theme.primary} />,
+      onPress: () => setCoverUrlModalVisible(true),
+    },
+    {
+      key: 'deleteCover',
+      label: 'Supprimer',
+      icon: <Trash2 size={22} color={theme.error} />,
+      onPress: handleDeleteCover,
+      color: theme.error,
+      disabled: !book?.cover_image_url,
+      disabledLabel: 'Aucune couverture à supprimer',
+    },
+  ];
 
   const uploadCover = async (source: 'camera' | 'gallery') => {
     if (!book || !user) return;
@@ -377,6 +443,23 @@ export default function BookDetailScreen() {
         }}
         onClose={() => setBookInfoModalVisible(false)}
         onSave={handleSaveBookInfo}
+        theme={theme}
+      />
+
+      {/* Cover Change Bottom Sheet */}
+      <ActionMenuBottomSheet
+        visible={coverMenuVisible}
+        onClose={() => setCoverMenuVisible(false)}
+        actions={coverMenuActions}
+        theme={theme}
+        title="Changer la couverture"
+      />
+
+      {/* Cover URL Modal */}
+      <CoverUrlModal
+        visible={coverUrlModalVisible}
+        onClose={() => setCoverUrlModalVisible(false)}
+        onSave={handleCoverFromUrl}
         theme={theme}
       />
 

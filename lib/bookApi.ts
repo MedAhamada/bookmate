@@ -173,7 +173,9 @@ export const createBook = async (bookData: Partial<Book>) => {
   return { data, error };
 };
 
-export const updateBook = async (bookId: string, bookData: Partial<Book>) => {
+type NullablePartial<T> = { [K in keyof T]?: T[K] | null };
+
+export const updateBook = async (bookId: string, bookData: NullablePartial<Book>) => {
   const { data, error } = await supabase
     .from('books')
     .update({ ...bookData })
