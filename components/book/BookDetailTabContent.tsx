@@ -114,14 +114,14 @@ export function DetailsTab({
         {book.isbn && (
           <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>ISBN</Text>
-            <Text style={styles.detailValue}>{book.isbn}</Text>
+            <Text selectable={true} style={styles.detailValue}>{book.isbn}</Text>
           </View>
         )}
 
         {book.genre && (
           <View style={styles.detailRow}>
             <Text style={styles.detailLabel}>Genre</Text>
-            <Text style={styles.detailValue}>{book.genre}</Text>
+            <Text selectable={true} style={styles.detailValue}>{book.genre}</Text>
           </View>
         )}
 
@@ -436,6 +436,7 @@ const createStyles = (theme: Theme) =>
       fontSize: 14,
       fontWeight: '600',
       color: theme.textSecondary,
+      marginRight: 1
     },
     detailValue: {
       fontSize: 14,

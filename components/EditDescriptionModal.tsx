@@ -9,7 +9,9 @@ import {
   TouchableWithoutFeedback,
   KeyboardAvoidingView,
   Platform,
+  TextStyle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, FileText } from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
 
@@ -30,7 +32,8 @@ export default function EditDescriptionModal({
 }: EditDescriptionModalProps) {
   const [text, setText] = useState('');
 
-  const styles = createStyles(theme);
+  const insets = useSafeAreaInsets();
+  const styles = createStyles(theme, insets.bottom);
 
   useEffect(() => {
     if (visible) {
@@ -54,7 +57,7 @@ export default function EditDescriptionModal({
         <View style={styles.overlay}>
           <TouchableWithoutFeedback>
             <KeyboardAvoidingView
-              behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
               style={styles.modalContainer}
             >
               <View style={styles.modalContent}>
@@ -62,7 +65,7 @@ export default function EditDescriptionModal({
                 <View style={styles.header}>
                   <View style={styles.headerTitle}>
                     <FileText size={24} color={theme.primary} />
-                    <Text style={styles.title}>Description</Text>
+                    <Text style={styles.title as TextStyle}>Description</Text>
                   </View>
                   <TouchableOpacity onPress={onClose} style={styles.closeButton}>
                     <X size={24} color={theme.textSecondary} />
@@ -88,13 +91,13 @@ export default function EditDescriptionModal({
                     style={[styles.button, styles.cancelButton]}
                     onPress={onClose}
                   >
-                    <Text style={styles.cancelButtonText}>Annuler</Text>
+                    <Text style={styles.cancelButtonText as TextStyle}>Annuler</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.button, styles.saveButton]}
                     onPress={handleSave}
                   >
-                    <Text style={styles.saveButtonText}>Enregistrer</Text>
+                    <Text style={styles.saveButtonText as TextStyle}>Enregistrer</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -106,7 +109,7 @@ export default function EditDescriptionModal({
   );
 }
 
-const createStyles = (theme: Theme) =>
+const createStyles = (theme: Theme, bottomInset: number) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
@@ -121,7 +124,7 @@ const createStyles = (theme: Theme) =>
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
       paddingTop: 20,
-      paddingBottom: Platform.OS === 'ios' ? 40 : 24,
+      paddingBottom: Math.max(bottomInset, 24),
     },
     header: {
       flexDirection: 'row',

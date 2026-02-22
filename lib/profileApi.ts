@@ -124,7 +124,6 @@ export const pickAndUploadAvatar = async (userId: string): Promise<string | null
     const { data: urlData } = await supabase.storage
       .from('files')
       .createSignedUrl(filePath, 60 * 60); // URL valid for 1 hour
-console.log('urlData', urlData);
     return urlData ? urlData.signedUrl : null;
   } catch (e) {
     console.error('Error picking and uploading avatar:', e);

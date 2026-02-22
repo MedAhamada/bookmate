@@ -25,6 +25,7 @@ const ExpoSecureStoreAdapter = {
       localStorage.setItem(key, value);
       return;
     }*/
+    console.log(key, value);
     SecureStore.setItemAsync(key, value);
   },
   removeItem: (key: string) => {

@@ -11,6 +11,7 @@ import {
   Platform,
   TextStyle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, Link } from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
 
@@ -28,8 +29,9 @@ export default function CoverUrlModal({
   theme,
 }: CoverUrlModalProps) {
   const [url, setUrl] = useState('');
+  const insets = useSafeAreaInsets();
 
-  const styles = createStyles(theme);
+  const styles = createStyles(theme, insets.bottom);
 
   useEffect(() => {
     if (visible) {
@@ -65,7 +67,7 @@ export default function CoverUrlModal({
         <View style={styles.overlay}>
           <TouchableWithoutFeedback>
             <KeyboardAvoidingView
-              behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
               style={styles.modalContainer}
             >
               <View style={styles.modalContent}>
@@ -127,7 +129,7 @@ export default function CoverUrlModal({
   );
 }
 
-const createStyles = (theme: Theme) =>
+const createStyles = (theme: Theme, bottomInset: number) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
@@ -142,7 +144,7 @@ const createStyles = (theme: Theme) =>
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
       paddingTop: 20,
-      paddingBottom: Platform.OS === 'ios' ? 40 : 24,
+      paddingBottom: Math.max(bottomInset, 24),
     },
     header: {
       flexDirection: 'row',

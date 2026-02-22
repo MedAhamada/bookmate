@@ -15,6 +15,7 @@ import {
   ScrollView,
   ViewStyle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, Quote, FileText, BookOpen, Hash, Type, AlignLeft } from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
 import RichTextEditor from './RichTextEditor';
@@ -38,7 +39,8 @@ export default function AddContentModal({
   onSubmit,
   theme,
 }: AddContentModalProps) {
-  const styles = createStyles(theme);
+  const insets = useSafeAreaInsets();
+  const styles = createStyles(theme, insets.bottom);
   const [text, setText] = useState('');
   const [page, setPage] = useState('');
   const [title, setTitle] = useState('');
@@ -122,7 +124,7 @@ export default function AddContentModal({
                 keyboardShouldPersistTaps="handled"
                 contentInsetAdjustmentBehavior="automatic"
                 contentContainerStyle={{
-                  paddingBottom: Platform.OS === 'android' ? 60 : 20,
+                  paddingBottom: Math.max(insets.bottom, 20),
                 }}
               >
                 <View style={styles.form}>
@@ -234,7 +236,7 @@ export default function AddContentModal({
   );
 }
 
-const createStyles = (theme: Theme) =>
+const createStyles = (theme: Theme, bottomInset: number) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
@@ -410,7 +412,7 @@ const createStyles = (theme: Theme) =>
       gap: 12,
       borderTopWidth: 1,
       borderTopColor: theme.border,
-      paddingBottom: Platform.OS === 'ios' ? 34 : 60,
+      paddingBottom: Math.max(bottomInset, 24) + 16,
     },
     cancelButton: {
       flex: 1,

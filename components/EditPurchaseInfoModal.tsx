@@ -10,7 +10,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  TextStyle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, ShoppingBag } from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
 import { PurchaseInfo } from '@/hooks/useBookLocalData';
@@ -35,7 +37,8 @@ export default function EditPurchaseInfoModal({
   const [purchaseDate, setPurchaseDate] = useState('');
   const [location, setLocation] = useState('');
 
-  const styles = createStyles(theme);
+  const insets = useSafeAreaInsets();
+  const styles = createStyles(theme, insets.bottom);
 
   useEffect(() => {
     if (visible) {
@@ -87,7 +90,7 @@ export default function EditPurchaseInfoModal({
         <View style={styles.overlay}>
           <TouchableWithoutFeedback>
             <KeyboardAvoidingView
-              behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
               style={styles.modalContainer}
             >
               <View style={styles.modalContent}>
@@ -95,7 +98,7 @@ export default function EditPurchaseInfoModal({
                 <View style={styles.header}>
                   <View style={styles.headerTitle}>
                     <ShoppingBag size={24} color={theme.primary} />
-                    <Text style={styles.title}>Informations d'achat</Text>
+                    <Text style={styles.title as TextStyle}>Informations d'achat</Text>
                   </View>
                   <TouchableOpacity onPress={onClose} style={styles.closeButton}>
                     <X size={24} color={theme.textSecondary} />
@@ -105,7 +108,7 @@ export default function EditPurchaseInfoModal({
                 <ScrollView style={styles.form} showsVerticalScrollIndicator={false}>
                   {/* Price */}
                   <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Prix</Text>
+                    <Text style={styles.label as TextStyle}>Prix</Text>
                     <View style={styles.priceInputContainer}>
                       <TextInput
                         style={styles.priceInput}
@@ -116,14 +119,14 @@ export default function EditPurchaseInfoModal({
                         keyboardType="decimal-pad"
                       />
                       <View style={styles.currencyBadge}>
-                        <Text style={styles.currencyText}>€</Text>
+                        <Text style={styles.currencyText as TextStyle}>€</Text>
                       </View>
                     </View>
                   </View>
 
                   {/* Seller */}
                   <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Vendeur</Text>
+                    <Text style={styles.label as TextStyle}>Vendeur</Text>
                     <TextInput
                       style={styles.input}
                       value={seller}
@@ -135,7 +138,7 @@ export default function EditPurchaseInfoModal({
 
                   {/* Purchase Date */}
                   <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Date d'achat</Text>
+                    <Text style={styles.label as TextStyle}>Date d'achat</Text>
                     <TextInput
                       style={styles.input}
                       value={purchaseDate}
@@ -149,7 +152,7 @@ export default function EditPurchaseInfoModal({
 
                   {/* Location */}
                   <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Lieu d'achat</Text>
+                    <Text style={styles.label as TextStyle}>Lieu d'achat</Text>
                     <TextInput
                       style={styles.input}
                       value={location}
@@ -166,13 +169,13 @@ export default function EditPurchaseInfoModal({
                     style={[styles.button, styles.cancelButton]}
                     onPress={onClose}
                   >
-                    <Text style={styles.cancelButtonText}>Annuler</Text>
+                    <Text style={styles.cancelButtonText as TextStyle}>Annuler</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.button, styles.saveButton]}
                     onPress={handleSave}
                   >
-                    <Text style={styles.saveButtonText}>Enregistrer</Text>
+                    <Text style={styles.saveButtonText as TextStyle}>Enregistrer</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -184,7 +187,7 @@ export default function EditPurchaseInfoModal({
   );
 }
 
-const createStyles = (theme: Theme) =>
+const createStyles = (theme: Theme, bottomInset: number) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
@@ -199,7 +202,7 @@ const createStyles = (theme: Theme) =>
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
       paddingTop: 20,
-      paddingBottom: Platform.OS === 'ios' ? 40 : 24,
+      paddingBottom: Math.max(bottomInset, 24),
     },
     header: {
       flexDirection: 'row',

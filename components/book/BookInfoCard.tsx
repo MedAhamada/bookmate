@@ -48,8 +48,8 @@ export default function BookInfoCard({ book, theme, onChangeCover, coverLoading 
         </View>
       </TouchableOpacity>
 
-      <Text style={styles.bookTitle}>{book.title}</Text>
-      <Text style={styles.bookAuthors}>{book.authors}</Text>
+      <Text selectable={true} style={styles.bookTitle}>{book.title}</Text>
+      <Text selectable={true} style={styles.bookAuthors}>{book.authors}</Text>
 
       <View
         style={[

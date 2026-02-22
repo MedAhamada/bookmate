@@ -10,7 +10,9 @@ import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
+  TextStyle,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { X, Info } from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
 import { BookLanguage, BookCondition } from '@/types/database';
@@ -55,7 +57,8 @@ export default function EditBookInfoModal({
   const [condition, setCondition] = useState<BookCondition>('good');
   const [copies, setCopies] = useState('1');
 
-  const styles = createStyles(theme);
+  const insets = useSafeAreaInsets();
+  const styles = createStyles(theme, insets.bottom);
 
   useEffect(() => {
     if (visible) {
@@ -88,7 +91,7 @@ export default function EditBookInfoModal({
         <View style={styles.overlay}>
           <TouchableWithoutFeedback>
             <KeyboardAvoidingView
-              behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
               style={styles.modalContainer}
             >
               <View style={styles.modalContent}>
@@ -96,7 +99,7 @@ export default function EditBookInfoModal({
                 <View style={styles.header}>
                   <View style={styles.headerTitle}>
                     <Info size={24} color={theme.primary} />
-                    <Text style={styles.title}>Informations</Text>
+                    <Text style={styles.title as TextStyle}>Informations</Text>
                   </View>
                   <TouchableOpacity onPress={onClose} style={styles.closeButton}>
                     <X size={24} color={theme.textSecondary} />
@@ -106,7 +109,7 @@ export default function EditBookInfoModal({
                 <ScrollView style={styles.form} showsVerticalScrollIndicator={false}>
                   {/* Genre */}
                   <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Genre</Text>
+                    <Text style={styles.label as TextStyle}>Genre</Text>
                     <TextInput
                       style={styles.input}
                       value={genre}
@@ -118,7 +121,7 @@ export default function EditBookInfoModal({
 
                   {/* Language */}
                   <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Langue</Text>
+                    <Text style={styles.label as TextStyle}>Langue</Text>
                     <View style={styles.chipsContainer}>
                       {LANGUAGE_OPTIONS.map((option) => {
                         const isSelected = language === option.key;
@@ -136,10 +139,10 @@ export default function EditBookInfoModal({
                             activeOpacity={0.7}
                           >
                             <Text
-                              style={[
+                              style={StyleSheet.flatten([
                                 styles.chipText,
                                 { color: isSelected ? theme.primary : theme.textSecondary },
-                              ]}
+                              ]) as TextStyle}
                             >
                               {option.label}
                             </Text>
@@ -151,7 +154,7 @@ export default function EditBookInfoModal({
 
                   {/* Condition */}
                   <View style={styles.inputGroup}>
-                    <Text style={styles.label}>État</Text>
+                    <Text style={styles.label as TextStyle}>État</Text>
                     <View style={styles.chipsContainer}>
                       {CONDITION_OPTIONS.map((option) => {
                         const isSelected = condition === option.key;
@@ -169,10 +172,10 @@ export default function EditBookInfoModal({
                             activeOpacity={0.7}
                           >
                             <Text
-                              style={[
+                              style={StyleSheet.flatten([
                                 styles.chipText,
                                 { color: isSelected ? theme.primary : theme.textSecondary },
-                              ]}
+                              ]) as TextStyle}
                             >
                               {option.label}
                             </Text>
@@ -184,7 +187,7 @@ export default function EditBookInfoModal({
 
                   {/* Copies */}
                   <View style={styles.inputGroup}>
-                    <Text style={styles.label}>Exemplaires</Text>
+                    <Text style={styles.label as TextStyle}>Exemplaires</Text>
                     <TextInput
                       style={[styles.input, { width: 100 }]}
                       value={copies}
@@ -203,13 +206,13 @@ export default function EditBookInfoModal({
                     style={[styles.button, styles.cancelButton]}
                     onPress={onClose}
                   >
-                    <Text style={styles.cancelButtonText}>Annuler</Text>
+                    <Text style={styles.cancelButtonText as TextStyle}>Annuler</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.button, styles.saveButton]}
                     onPress={handleSave}
                   >
-                    <Text style={styles.saveButtonText}>Enregistrer</Text>
+                    <Text style={styles.saveButtonText as TextStyle}>Enregistrer</Text>
                   </TouchableOpacity>
                 </View>
               </View>
@@ -221,7 +224,7 @@ export default function EditBookInfoModal({
   );
 }
 
-const createStyles = (theme: Theme) =>
+const createStyles = (theme: Theme, bottomInset: number) =>
   StyleSheet.create({
     overlay: {
       flex: 1,
@@ -236,7 +239,7 @@ const createStyles = (theme: Theme) =>
       borderTopLeftRadius: 24,
       borderTopRightRadius: 24,
       paddingTop: 20,
-      paddingBottom: Platform.OS === 'ios' ? 40 : 24,
+      paddingBottom: Math.max(bottomInset, 24),
     },
     header: {
       flexDirection: 'row',
