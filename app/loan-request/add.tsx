@@ -14,6 +14,7 @@ import {
   FlatList,
   StyleProp,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
 import {
@@ -174,23 +175,35 @@ export default function AddLoanRequestScreen() {
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-            disabled={sending}
-          >
-            <ArrowLeft size={24} color={theme.text} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Demander un prêt</Text>
-          <View style={{ width: 40 }} />
-        </View>
-
         <ScrollView
-          style={styles.content}
-          contentContainerStyle={styles.contentContainer}
+          style={styles.scroll}
+          contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
+          {/* ── Hero ── */}
+          <View style={styles.hero}>
+            <LinearGradient
+              colors={[theme.warning, '#D97706', theme.warning + 'AA']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+            <TouchableOpacity
+              style={styles.backButton}
+              onPress={() => router.back()}
+              disabled={sending}
+            >
+              <ArrowLeft size={22} color="#FFFFFF" />
+            </TouchableOpacity>
+            <View style={styles.heroIconWrapper}>
+              <Send size={40} color="rgba(255,255,255,0.9)" />
+            </View>
+            <Text style={styles.heroTitle}>Demander un prêt</Text>
+            <Text style={styles.heroSubtitle}>Trouvez un utilisateur via son code secret</Text>
+          </View>
+
+          <View style={styles.formContent}>
           {/* Step 1: Search by secret code */}
           <View style={styles.section}>
             <Text style={styles.sectionTitle}>1. Trouver un utilisateur</Text>
@@ -304,6 +317,7 @@ export default function AddLoanRequestScreen() {
               </TouchableOpacity>
             </View>
           )}
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
@@ -316,32 +330,54 @@ const createStyles = (theme: typeof lightTheme) =>
       flex: 1,
       backgroundColor: theme.background,
     },
-    header: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      paddingHorizontal: 20,
-      paddingVertical: 16,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.border,
-    },
-    backButton: {
-      width: 40,
-      height: 40,
-      justifyContent: 'center',
-      alignItems: 'flex-start',
-    },
-    headerTitle: {
-      fontSize: 18,
-      fontWeight: '600',
-      color: theme.text,
-    },
-    content: {
+    scroll: {
       flex: 1,
     },
-    contentContainer: {
-      padding: 20,
+    scrollContent: {
       paddingBottom: 40,
+    },
+    // ── Hero ──
+    hero: {
+      height: 220,
+      alignItems: 'center',
+      justifyContent: 'flex-end',
+      paddingBottom: 28,
+      overflow: 'hidden',
+    },
+    backButton: {
+      position: 'absolute',
+      top: 16,
+      left: 16,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: 'rgba(0,0,0,0.25)',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    heroIconWrapper: {
+      width: 80,
+      height: 80,
+      borderRadius: 40,
+      backgroundColor: 'rgba(255,255,255,0.15)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginBottom: 14,
+    },
+    heroTitle: {
+      fontSize: 22,
+      fontWeight: '700',
+      color: '#FFFFFF',
+      letterSpacing: 0.3,
+    },
+    heroSubtitle: {
+      fontSize: 13,
+      color: 'rgba(255,255,255,0.8)',
+      marginTop: 4,
+    },
+    formContent: {
+      paddingHorizontal: 20,
+      paddingTop: 24,
     },
     section: {
       marginBottom: 24,

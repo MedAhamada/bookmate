@@ -42,11 +42,9 @@ export default function LoansScreen() {
 
   const styles: StyleProp<any> = createStyles(theme);
 
-  function handleAddPress() {
-    if (mainTab === 'lent') router.push('/loan/add');
-    else if (mainTab === 'borrowed') router.push('/borrowing/add');
-    else router.push('/loan-request/add');
-  }
+  function handleAddLoan() { router.push('/loan/add'); }
+  function handleAddBorrowing() { router.push('/borrowing/add'); }
+  function handleAddRequest() { router.push('/loan-request/add'); }
 
   const isLoading =
     (mainTab === 'lent' && loadingLoans) ||
@@ -149,7 +147,9 @@ export default function LoansScreen() {
           mainTab={mainTab}
           setMainTab={setMainTab}
           pendingCount={pendingCount}
-          onAddPress={handleAddPress}
+          onAddLoan={handleAddLoan}
+          onAddBorrowing={handleAddBorrowing}
+          onAddRequest={handleAddRequest}
           theme={theme}
         />
         <View style={styles.centerContent}>
@@ -165,7 +165,9 @@ export default function LoansScreen() {
         mainTab={mainTab}
         setMainTab={setMainTab}
         pendingCount={pendingCount}
-        onAddPress={handleAddPress}
+        onAddLoan={handleAddLoan}
+        onAddBorrowing={handleAddBorrowing}
+        onAddRequest={handleAddRequest}
         theme={theme}
       />
       <LoansFilterBar

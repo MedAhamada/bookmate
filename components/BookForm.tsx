@@ -18,7 +18,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { Theme } from '@/constants/theme';
 import { BookFormData, BookLanguage, BookCondition } from '@/types/database';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm, Controller, SubmitHandler } from 'react-hook-form';
 import {
   BookOpen,
   Tag,
@@ -44,6 +44,7 @@ interface BookFormProps {
   loading: boolean;
   onSubmit: (data: BookFormData) => void;
   onCoverChange?: (url: string) => void;
+  submitLabel?: string;
 }
 
 // ── Section card wrapper ────────────────────────────────────────────────
@@ -142,6 +143,7 @@ export default function BookForm({
   loading,
   onSubmit,
   onCoverChange,
+  submitLabel = 'Ajouter le livre',
 }: BookFormProps) {
   const styles = createStyles(theme);
   const [advancedOpen, setAdvancedOpen] = useState(false);
@@ -153,9 +155,9 @@ export default function BookForm({
     setValue,
     watch,
     formState: { errors },
-  } = useForm({ defaultValues: formData } as any);
+  } = useForm<BookFormData>({ defaultValues: formData });
 
-  const watchedCover = (watch as any)('cover_image_url') as string | undefined;
+  const watchedCover = watch('cover_image_url');
 
   // typed control for Controller
   const ctrl = control as any;
@@ -166,11 +168,11 @@ export default function BookForm({
   };
 
   const handleCoverSave = (url: string) => {
-    (setValue as any)('cover_image_url', url);
+    setValue('cover_image_url', url);
     onCoverChange?.(url);
   };
 
-  const handleFormSubmit = (data: BookFormData) => {
+  const handleFormSubmit: SubmitHandler<BookFormData> = (data) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     onSubmit(data);
   };
@@ -204,7 +206,7 @@ export default function BookForm({
                   editable={!loading}
                 />
                 {errors.title && (
-                  <Text style={styles.errorText as TextStyle}>{errors.title.message}</Text>
+                  <Text style={styles.errorText as TextStyle}>{errors.title.message as string}</Text>
                 )}
               </>
             )}
@@ -232,7 +234,7 @@ export default function BookForm({
                   editable={!loading}
                 />
                 {errors.authors && (
-                  <Text style={styles.errorText as TextStyle}>{errors.authors.message}</Text>
+                  <Text style={styles.errorText as TextStyle}>{errors.authors.message as string}</Text>
                 )}
               </>
             )}
@@ -403,7 +405,7 @@ export default function BookForm({
             {watchedCover ? (
               <TouchableOpacity
                 style={[styles.coverButton, { borderColor: theme.error }] as ViewStyle[]}
-                onPress={() => { (setValue as any)('cover_image_url', ''); onCoverChange?.(''); }}
+                onPress={() => { setValue('cover_image_url', ''); onCoverChange?.(''); }}
                 activeOpacity={0.8}
               >
                 <Text style={[styles.coverButtonText, { color: theme.error }] as TextStyle[]}>
@@ -594,7 +596,7 @@ export default function BookForm({
           ) : (
             <>
               <Plus size={20} color="#FFFFFF" />
-              <Text style={styles.submitText as TextStyle}>Ajouter le livre</Text>
+              <Text style={styles.submitText as TextStyle}>{submitLabel}</Text>
             </>
           )}
         </LinearGradient>

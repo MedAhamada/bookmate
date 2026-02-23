@@ -44,6 +44,12 @@
         {
           "cameraPermission": "The app accesses your camera to let you take photos and share them with your friends."
         }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "L'application accède à vos contacts pour faciliter l'ajout d'emprunteurs."
+        }
       ]
     ],
     "experiments": {

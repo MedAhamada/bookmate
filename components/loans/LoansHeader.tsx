@@ -1,19 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Platform, StyleProp } from 'react-native';
-import { ArrowUpRight, ArrowDownLeft, Bell, Plus } from 'lucide-react-native';
+import { ArrowUpRight, ArrowDownLeft, Bell, Plus, BookMarked, BookUp, Send } from 'lucide-react-native';
 import { lightTheme } from '@/constants/theme';
 import { MainTab } from '@/types/loans';
+import ActionMenuBottomSheet from '@/components/ActionMenuBottomSheet';
 
 type Props = {
   mainTab: MainTab;
   setMainTab: (tab: MainTab) => void;
   pendingCount: number;
-  onAddPress: () => void;
+  onAddLoan: () => void;
+  onAddBorrowing: () => void;
+  onAddRequest: () => void;
   theme: typeof lightTheme;
 };
 
-export function LoansHeader({ mainTab, setMainTab, pendingCount, onAddPress, theme }: Props) {
+export function LoansHeader({ mainTab, setMainTab, pendingCount, onAddLoan, onAddBorrowing, onAddRequest, theme }: Props) {
   const styles: StyleProp<any> = createStyles(theme);
+  const [sheetVisible, setSheetVisible] = useState(false);
 
   const tabs: { key: MainTab; label: string; icon: (active: boolean) => React.ReactNode; count?: number }[] = [
     {
@@ -34,41 +38,75 @@ export function LoansHeader({ mainTab, setMainTab, pendingCount, onAddPress, the
     },
   ];
 
+  const sheetActions = [
+    {
+      key: 'loan',
+      label: 'Ajouter un prêt',
+      icon: <BookUp size={22} color={theme.primary} />,
+      color: theme.primary,
+      onPress: onAddLoan,
+    },
+    {
+      key: 'borrowing',
+      label: 'Enregistrer un emprunt',
+      icon: <BookMarked size={22} color={theme.secondary} />,
+      color: theme.secondary,
+      onPress: onAddBorrowing,
+    },
+    {
+      key: 'request',
+      label: 'Faire une demande',
+      icon: <Send size={22} color={theme.warning} />,
+      color: theme.warning,
+      onPress: onAddRequest,
+    },
+  ];
+
   return (
-    <View>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Mes Prêts</Text>
-        <TouchableOpacity style={styles.addButton} onPress={onAddPress}>
-          <Plus size={24} color="#FFFFFF" />
-        </TouchableOpacity>
+    <>
+      <View>
+        <View style={styles.header}>
+          <Text style={styles.headerTitle}>Mes Prêts</Text>
+          <TouchableOpacity style={styles.addButton} onPress={() => setSheetVisible(true)}>
+            <Plus size={24} color="#FFFFFF" />
+          </TouchableOpacity>
+        </View>
+        <View style={styles.mainTabContainer}>
+          {tabs.map((tab) => {
+            const isActive = mainTab === tab.key;
+            return (
+              <TouchableOpacity
+                key={tab.key}
+                style={styles.mainTab}
+                onPress={() => setMainTab(tab.key)}
+                activeOpacity={0.7}
+              >
+                <View style={styles.mainTabInner}>
+                  {tab.icon(isActive)}
+                  <Text style={[styles.mainTabText, isActive ? styles.mainTabTextActive : null]}>
+                    {tab.label}
+                  </Text>
+                  {(tab.count ?? 0) > 0 && (
+                    <View style={styles.badge}>
+                      <Text style={styles.badgeText}>{tab.count}</Text>
+                    </View>
+                  )}
+                </View>
+                <View style={[styles.mainTabUnderline, isActive ? styles.mainTabUnderlineActive : null]} />
+              </TouchableOpacity>
+            );
+          })}
+        </View>
       </View>
-      <View style={styles.mainTabContainer}>
-        {tabs.map((tab) => {
-          const isActive = mainTab === tab.key;
-          return (
-            <TouchableOpacity
-              key={tab.key}
-              style={styles.mainTab}
-              onPress={() => setMainTab(tab.key)}
-              activeOpacity={0.7}
-            >
-              <View style={styles.mainTabInner}>
-                {tab.icon(isActive)}
-                <Text style={[styles.mainTabText, isActive ? styles.mainTabTextActive : null]}>
-                  {tab.label}
-                </Text>
-                {(tab.count ?? 0) > 0 && (
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeText}>{tab.count}</Text>
-                  </View>
-                )}
-              </View>
-              <View style={[styles.mainTabUnderline, isActive ? styles.mainTabUnderlineActive : null]} />
-            </TouchableOpacity>
-          );
-        })}
-      </View>
-    </View>
+
+      <ActionMenuBottomSheet
+        visible={sheetVisible}
+        onClose={() => setSheetVisible(false)}
+        actions={sheetActions}
+        theme={theme}
+        title="Nouvelle entrée"
+      />
+    </>
   );
 }
 

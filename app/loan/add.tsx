@@ -12,6 +12,7 @@ import {
   Alert,
   StyleProp,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
 import { Book, Borrower } from '@/types/database';
@@ -20,7 +21,7 @@ import {
   findBorrowers,
   createLoanWithBookUpdate,
 } from '@/lib/api';
-import { ArrowLeft, Plus } from 'lucide-react-native';
+import { ArrowLeft, BookUp, Plus } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -150,23 +151,34 @@ export default function AddLoanScreen() {
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-            disabled={loading}
-          >
-            <ArrowLeft size={24} color={theme.text} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Nouveau prêt</Text>
-          <View style={{ width: 40 }} />
-        </View>
-
         <ScrollView
-          style={styles.content}
-          contentContainerStyle={styles.contentContainer}
+          style={styles.scroll}
+          contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
+          {/* ── Hero ── */}
+          <View style={styles.hero}>
+            <LinearGradient
+              colors={[theme.primary, theme.primaryLight, theme.primary + 'AA']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+            <TouchableOpacity
+              style={styles.backButton}
+              onPress={() => router.back()}
+              disabled={loading}
+            >
+              <ArrowLeft size={22} color="#FFFFFF" />
+            </TouchableOpacity>
+            <View style={styles.heroIconWrapper}>
+              <BookUp size={40} color="rgba(255,255,255,0.9)" />
+            </View>
+            <Text style={styles.heroTitle}>Nouveau prêt</Text>
+            <Text style={styles.heroSubtitle}>Sélectionnez un livre et un emprunteur</Text>
+          </View>
+
           <View style={styles.form}>
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
@@ -350,34 +362,56 @@ const createStyles = (theme: typeof lightTheme) =>
       justifyContent: 'center',
       alignItems: 'center',
     },
-    header: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      paddingHorizontal: 20,
-      paddingVertical: 16,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.border,
-    },
-    backButton: {
-      width: 40,
-      height: 40,
-      justifyContent: 'center',
-      alignItems: 'flex-start',
-    },
-    headerTitle: {
-      fontSize: 18,
-      fontWeight: '600',
-      color: theme.text,
-    },
-    content: {
+    scroll: {
       flex: 1,
     },
-    contentContainer: {
-      padding: 20,
+    scrollContent: {
+      paddingBottom: 40,
     },
+    // ── Hero ──
+    hero: {
+      height: 220,
+      alignItems: 'center',
+      justifyContent: 'flex-end',
+      paddingBottom: 28,
+      overflow: 'hidden',
+    },
+    backButton: {
+      position: 'absolute',
+      top: 16,
+      left: 16,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: 'rgba(0,0,0,0.25)',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    heroIconWrapper: {
+      width: 80,
+      height: 80,
+      borderRadius: 40,
+      backgroundColor: 'rgba(255,255,255,0.15)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginBottom: 14,
+    },
+    heroTitle: {
+      fontSize: 22,
+      fontWeight: '700',
+      color: '#FFFFFF',
+      letterSpacing: 0.3,
+    },
+    heroSubtitle: {
+      fontSize: 13,
+      color: 'rgba(255,255,255,0.8)',
+      marginTop: 4,
+    },
+    // ── Form ──
     form: {
       gap: 20,
+      paddingHorizontal: 20,
+      paddingTop: 24,
     },
     inputGroup: {
       gap: 8,

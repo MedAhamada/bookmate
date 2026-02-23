@@ -5,55 +5,74 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
-  TextInput,
   RefreshControl,
   ActivityIndicator,
   Image,
+  StyleProp,
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
 import { findBooks } from '@/lib/api';
 import { Book } from '@/types/database';
-import {
-  Plus,
-  Search,
-  Filter,
-  BookOpen as BookOpenIcon,
-} from 'lucide-react-native';
+import { BookOpen as BookOpenIcon } from 'lucide-react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import BookCardProgress from '@/components/BookCardProgress';
+import { LibraryHeader } from '@/components/library/LibraryHeader';
+import { LibraryFilterBar } from '@/components/library/LibraryFilterBar';
+import { useLibraryFilters } from '@/hooks/useLibraryFilters';
 
 export default function LibraryScreen() {
   const { colorScheme } = useAuth();
   const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
-  const styles = createStyles(theme);
+  const styles: StyleProp<any> = createStyles(theme);
   const router = useRouter();
 
   const [books, setBooks] = useState<Book[]>([]);
   const [filteredBooks, setFilteredBooks] = useState<Book[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [filterStatus, setFilterStatus] = useState<
-    'all' | 'available' | 'borrowed'
-  >('all');
+  const [filtersExpanded, setFiltersExpanded] = useState(false);
   const [progressRefreshKey, setProgressRefreshKey] = useState(0);
 
+  const {
+    filters,
+    setSearchQuery,
+    setFilterStatus,
+    setFilterGenre,
+    setFilterAuthor,
+    setFilterReadingStatus,
+    resetAllFilters,
+    activeFilterCount,
+    applyAllFilters,
+    getUniqueGenres,
+    getUniqueAuthors,
+    invalidateCache,
+  } = useLibraryFilters();
+
+  // ── Chargement initial
   useEffect(() => {
     fetchBooks();
   }, []);
 
+  // ── Réappliquer les filtres à chaque changement
   useEffect(() => {
-    applyFilters();
-  }, [searchQuery, filterStatus, books]);
+    runFilters();
+  }, [filters, books]);
 
-  // Refresh reading progress data every time the screen gains focus
+  // ── Rafraîchir la progression à chaque focus
   useFocusEffect(
     useCallback(() => {
+      invalidateCache();
       setProgressRefreshKey((k) => k + 1);
+      runFilters();
     }, []),
   );
+
+  const runFilters = useCallback(async () => {
+    const result = await applyAllFilters(books);
+    setFilteredBooks(result);
+  }, [applyAllFilters, books]);
 
   const fetchBooks = async () => {
     try {
@@ -68,36 +87,25 @@ export default function LibraryScreen() {
     }
   };
 
-  const applyFilters = () => {
-    let filtered = books;
-
-    if (filterStatus !== 'all') {
-      filtered = filtered.filter((book) => book.status === filterStatus);
-    }
-
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      filtered = filtered.filter(
-        (book) =>
-          book.title.toLowerCase().includes(query) ||
-          book.authors.toLowerCase().includes(query) ||
-          book.genre?.toLowerCase().includes(query),
-      );
-    }
-
-    setFilteredBooks(filtered);
-  };
-
   const onRefresh = () => {
     setRefreshing(true);
+    invalidateCache();
     setProgressRefreshKey((k) => k + 1);
     fetchBooks();
   };
 
+  // ── Listes dynamiques
+  const uniqueGenres = getUniqueGenres(books);
+  const uniqueAuthors = getUniqueAuthors(books);
+  const availableCount = books.filter((b) => b.status === 'available').length;
+  const borrowedCount = books.filter((b) => b.status === 'borrowed').length;
+
+  // ── Rendu d'un livre
   const renderBook = ({ item }: { item: Book }) => (
     <TouchableOpacity
       style={styles.bookCard}
       onPress={() => router.push(`/book/${item.id}`)}
+      activeOpacity={0.75}
     >
       <View style={styles.bookCover}>
         {item.cover_image_url ? (
@@ -157,9 +165,15 @@ export default function LibraryScreen() {
   const renderEmptyState = () => (
     <View style={styles.emptyState}>
       <BookOpenIcon size={64} color={theme.textTertiary} />
-      <Text style={styles.emptyTitle}>Aucun livre</Text>
+      <Text style={styles.emptyTitle}>
+        {activeFilterCount > 0 || filters.searchQuery
+          ? 'Aucun résultat'
+          : 'Aucun livre'}
+      </Text>
       <Text style={styles.emptySubtitle}>
-        Commencez par ajouter des livres à votre bibliothèque
+        {activeFilterCount > 0 || filters.searchQuery
+          ? 'Essayez de modifier vos filtres ou votre recherche'
+          : 'Commencez par ajouter des livres à votre bibliothèque'}
       </Text>
     </View>
   );
@@ -174,80 +188,37 @@ export default function LibraryScreen() {
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Ma Bibliothèque</Text>
-        <TouchableOpacity
-          style={styles.addButton}
-          onPress={() => router.push('/book/add')}
-        >
-          <Plus size={24} color="#FFFFFF" />
-        </TouchableOpacity>
-      </View>
+      {/* ── En-tête ─────────────────────────────────────────────────── */}
+      <LibraryHeader
+        onAddPress={() => router.push('/book/add')}
+        theme={theme}
+      />
 
-      <View style={styles.searchContainer}>
-        <View style={styles.searchInputContainer}>
-          <Search size={20} color={theme.textTertiary} />
-          <TextInput
-            style={styles.searchInput}
-            placeholder="Rechercher par titre, auteur..."
-            placeholderTextColor={theme.textTertiary}
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
-        </View>
-      </View>
+      {/* ── Barre de recherche + filtres expandable ──────────────────── */}
+      <LibraryFilterBar
+        searchQuery={filters.searchQuery}
+        onSearchChange={setSearchQuery}
+        filterStatus={filters.filterStatus}
+        onFilterStatusChange={setFilterStatus}
+        filterGenre={filters.filterGenre}
+        onFilterGenreChange={setFilterGenre}
+        filterAuthor={filters.filterAuthor}
+        onFilterAuthorChange={setFilterAuthor}
+        filterReadingStatus={filters.filterReadingStatus}
+        onFilterReadingStatusChange={setFilterReadingStatus}
+        uniqueGenres={uniqueGenres}
+        uniqueAuthors={uniqueAuthors}
+        availableCount={availableCount}
+        borrowedCount={borrowedCount}
+        totalCount={books.length}
+        expanded={filtersExpanded}
+        onExpandToggle={() => setFiltersExpanded((v) => !v)}
+        activeFilterCount={activeFilterCount}
+        onReset={resetAllFilters}
+        theme={theme}
+      />
 
-      <View style={styles.filterContainer}>
-        <TouchableOpacity
-          style={[
-            styles.filterButton,
-            filterStatus === 'all' && styles.filterButtonActive,
-          ]}
-          onPress={() => setFilterStatus('all')}
-        >
-          <Text
-            style={[
-              styles.filterButtonText,
-              filterStatus === 'all' && styles.filterButtonTextActive,
-            ]}
-          >
-            Tous ({books.length})
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.filterButton,
-            filterStatus === 'available' && styles.filterButtonActive,
-          ]}
-          onPress={() => setFilterStatus('available')}
-        >
-          <Text
-            style={[
-              styles.filterButtonText,
-              filterStatus === 'available' && styles.filterButtonTextActive,
-            ]}
-          >
-            Disponibles ({books.filter((b) => b.status === 'available').length})
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.filterButton,
-            filterStatus === 'borrowed' && styles.filterButtonActive,
-          ]}
-          onPress={() => setFilterStatus('borrowed')}
-        >
-          <Text
-            style={[
-              styles.filterButtonText,
-              filterStatus === 'borrowed' && styles.filterButtonTextActive,
-            ]}
-          >
-            Empruntés ({books.filter((b) => b.status === 'borrowed').length})
-          </Text>
-        </TouchableOpacity>
-      </View>
-
+      {/* ── Liste des livres ─────────────────────────────────────────── */}
       <FlatList
         data={filteredBooks}
         renderItem={renderBook}
@@ -276,74 +247,11 @@ const createStyles = (theme: typeof lightTheme) =>
       justifyContent: 'center',
       alignItems: 'center',
     },
-    header: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      paddingHorizontal: 20,
-      paddingVertical: 16,
-    },
-    headerTitle: {
-      fontSize: 28,
-      fontWeight: 'bold',
-      color: theme.text,
-    },
-    addButton: {
-      width: 48,
-      height: 48,
-      borderRadius: 24,
-      backgroundColor: theme.primary,
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-    searchContainer: {
-      paddingHorizontal: 20,
-      marginBottom: 16,
-    },
-    searchInputContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      backgroundColor: theme.surface,
-      borderRadius: 12,
-      paddingHorizontal: 16,
-      height: 48,
-      gap: 12,
-    },
-    searchInput: {
-      flex: 1,
-      fontSize: 16,
-      color: theme.text,
-    },
-    filterContainer: {
-      flexDirection: 'row',
-      paddingHorizontal: 20,
-      marginBottom: 16,
-      gap: 8,
-    },
-    filterButton: {
-      paddingHorizontal: 16,
-      paddingVertical: 8,
-      borderRadius: 20,
-      backgroundColor: theme.surface,
-      borderWidth: 1,
-      borderColor: theme.border,
-    },
-    filterButtonActive: {
-      backgroundColor: theme.primary,
-      borderColor: theme.primary,
-    },
-    filterButtonText: {
-      fontSize: 14,
-      color: theme.textSecondary,
-      fontWeight: '500',
-    },
-    filterButtonTextActive: {
-      color: '#FFFFFF',
-    },
     listContent: {
       paddingHorizontal: 20,
       paddingBottom: 20,
     },
+    // ── Carte livre
     bookCard: {
       flexDirection: 'row',
       backgroundColor: theme.card,
@@ -368,16 +276,13 @@ const createStyles = (theme: typeof lightTheme) =>
       height: 120,
       borderRadius: 8,
     },
-    bookCoverText: {
-      fontSize: 40,
-    },
     bookInfo: {
       flex: 1,
       justifyContent: 'space-between',
     },
     bookTitle: {
       fontSize: 16,
-      fontWeight: '600',
+      fontWeight: '600' as const,
       color: theme.text,
       marginBottom: 4,
     },
@@ -399,8 +304,9 @@ const createStyles = (theme: typeof lightTheme) =>
     },
     statusText: {
       fontSize: 12,
-      fontWeight: '600',
+      fontWeight: '600' as const,
     },
+    // ── État vide
     emptyState: {
       alignItems: 'center',
       justifyContent: 'center',
@@ -408,7 +314,7 @@ const createStyles = (theme: typeof lightTheme) =>
     },
     emptyTitle: {
       fontSize: 20,
-      fontWeight: '600',
+      fontWeight: '600' as const,
       color: theme.text,
       marginTop: 16,
       marginBottom: 8,
@@ -417,5 +323,6 @@ const createStyles = (theme: typeof lightTheme) =>
       fontSize: 14,
       color: theme.textSecondary,
       textAlign: 'center',
+      paddingHorizontal: 32,
     },
   });

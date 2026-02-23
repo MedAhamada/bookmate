@@ -177,7 +177,7 @@ export default function AddBookScreen() {
             formData={initialData}
             onSubmit={handleSubmit}
             loading={loading}
-            onCoverChange={setCoverUrl}
+            onCoverChange={(url: string) => setCoverUrl(url)}
           />
         </ScrollView>
       </KeyboardAvoidingView>

@@ -10,11 +10,12 @@ import {
   ActivityIndicator,
   Alert,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
 import { findBook, updateBook } from '@/lib/api';
-import { BookFormData, Book } from '@/types/database';
-import { ArrowLeft } from 'lucide-react-native';
+import { BookFormData } from '@/types/database';
+import { ArrowLeft, PenLine } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import BookForm from '@/components/BookForm';
@@ -120,22 +121,33 @@ export default function EditBookScreen() {
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <View style={styles.header}>
+        {/* ── Hero header ── */}
+        <View style={styles.hero}>
+          <LinearGradient
+            colors={[theme.primary, theme.primaryLight, theme.primary + 'AA']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
           <TouchableOpacity
             style={styles.backButton}
             onPress={() => router.back()}
             disabled={loading}
           >
-            <ArrowLeft size={24} color={theme.text} />
+            <ArrowLeft size={22} color="#FFFFFF" />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>Modifier le livre</Text>
-          <View style={{ width: 40 }} />
+          <View style={styles.heroIconWrapper}>
+            <PenLine size={32} color="rgba(255,255,255,0.9)" />
+          </View>
+          <Text style={styles.heroTitle}>Modifier le livre</Text>
+          <Text style={styles.heroSubtitle}>Mettez à jour les informations</Text>
         </View>
 
         <ScrollView
           style={styles.content}
           contentContainerStyle={styles.contentContainer}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
           {formData && (
             <BookForm
@@ -143,6 +155,7 @@ export default function EditBookScreen() {
               formData={formData}
               loading={loading}
               onSubmit={handleSubmit}
+              submitLabel="Enregistrer les modifications"
             />
           )}
         </ScrollView>
@@ -161,104 +174,49 @@ const createStyles = (theme: typeof lightTheme) =>
       justifyContent: 'center',
       alignItems: 'center',
     },
-    header: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
+    // ── Hero ──
+    hero: {
+      height: 160,
       alignItems: 'center',
-      paddingHorizontal: 20,
-      paddingVertical: 16,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.border,
+      justifyContent: 'flex-end',
+      paddingBottom: 24,
+      overflow: 'hidden',
     },
     backButton: {
+      position: 'absolute',
+      top: 16,
+      left: 16,
       width: 40,
       height: 40,
+      borderRadius: 20,
+      backgroundColor: 'rgba(0,0,0,0.25)',
       justifyContent: 'center',
-      alignItems: 'flex-start',
+      alignItems: 'center',
     },
-    headerTitle: {
-      fontSize: 18,
-      fontWeight: '600',
-      color: theme.text,
+    heroIconWrapper: {
+      width: 64,
+      height: 64,
+      borderRadius: 20,
+      backgroundColor: 'rgba(255,255,255,0.18)',
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginBottom: 10,
+    },
+    heroTitle: {
+      fontSize: 20,
+      fontWeight: '700',
+      color: '#FFFFFF',
+      letterSpacing: 0.3,
+    },
+    heroSubtitle: {
+      fontSize: 13,
+      color: 'rgba(255,255,255,0.8)',
+      marginTop: 3,
     },
     content: {
       flex: 1,
     },
     contentContainer: {
-      padding: 20,
-    },
-    form: {
-      gap: 20,
-    },
-    inputGroup: {
-      gap: 8,
-    },
-    label: {
-      fontSize: 14,
-      fontWeight: '600',
-      color: theme.text,
-    },
-    required: {
-      color: theme.error,
-    },
-    input: {
-      height: 48,
-      backgroundColor: theme.surface,
-      borderWidth: 1,
-      borderColor: theme.border,
-      borderRadius: 12,
-      paddingHorizontal: 16,
-      fontSize: 16,
-      color: theme.text,
-    },
-    inputError: {
-      borderColor: theme.error,
-    },
-    textArea: {
-      height: 100,
-      paddingTop: 12,
-      paddingBottom: 12,
-    },
-    errorText: {
-      fontSize: 12,
-      color: theme.error,
-    },
-    submitButton: {
-      height: 48,
-      backgroundColor: theme.primary,
-      borderRadius: 12,
-      justifyContent: 'center',
-      alignItems: 'center',
-      marginTop: 8,
-    },
-    submitButtonDisabled: {
-      opacity: 0.6,
-    },
-    submitButtonText: {
-      color: '#FFFFFF',
-      fontSize: 16,
-      fontWeight: '600',
-    },
-    selectRow: {
-      flexDirection: 'row',
-      gap: 8,
-      flexWrap: 'wrap',
-    },
-    selectOption: {
-      paddingVertical: 10,
-      paddingHorizontal: 12,
-      borderRadius: 12,
-      backgroundColor: theme.surface,
-      borderWidth: 1,
-      borderColor: theme.border,
-    },
-    selectOptionActive: {
-      borderColor: theme.primary,
-      backgroundColor: theme.primary + '20',
-    },
-    selectText: {
-      color: theme.text,
-      fontSize: 14,
-      fontWeight: '600',
+      paddingBottom: 40,
     },
   });
