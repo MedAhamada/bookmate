@@ -83,6 +83,57 @@ export interface LoanFormData {
   notes?: string;
 }
 
+// ==========================================
+// Loan Requests (inter-user)
+// ==========================================
+
+export type LoanRequestStatus = 'pending' | 'accepted' | 'rejected';
+
+export interface LoanRequest {
+  id: string;
+  requester_id: string;
+  owner_id: string;
+  book_id: string;
+  status: LoanRequestStatus;
+  message?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LoanRequestWithDetails extends LoanRequest {
+  book: Book;
+  requester_profile: Profile;
+}
+
+// ==========================================
+// Borrowings (books borrowed from others)
+// ==========================================
+
+export type BorrowingStatus = 'active' | 'returned';
+
+export interface Borrowing {
+  id: string;
+  user_id: string;
+  book_title: string;
+  book_author?: string;
+  lender_name: string;
+  borrow_date: string;
+  expected_return_date: string;
+  actual_return_date?: string;
+  status: BorrowingStatus;
+  notes?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BorrowingFormData {
+  book_title: string;
+  book_author?: string;
+  lender_name: string;
+  expected_return_date: string;
+  notes?: string;
+}
+
 // Profile type for user secret code and profile information
 export interface Profile {
   user_id: string;

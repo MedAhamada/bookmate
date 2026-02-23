@@ -7,7 +7,6 @@ import { supabase } from '@/lib/supabase';
 import { Book, BookLanguage } from '@/types/database';
 import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
-import { decode } from 'base64-arraybuffer';
 
 /**
  * Normalized book info returned by ISBN lookup
@@ -247,12 +246,12 @@ export const pickAndUploadBookCover = async (
     const fileName = `cover-${bookId}-${Date.now()}.${ext}`;
     const filePath = `covers/${userId}/${bookId}/${fileName}`;
 
-    const b64 = await imageFile.base64();
+    const fileArrayBuffer = await imageFile.arrayBuffer();
 
     // Upload to Supabase Storage
     const { error } = await supabase.storage
       .from('files')
-      .upload(filePath, decode(b64), {
+      .upload(filePath, fileArrayBuffer, {
         cacheControl: '3600',
         upsert: false,
         contentType: imageFile.type || 'image/jpeg',

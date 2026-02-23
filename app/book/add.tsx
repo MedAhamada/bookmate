@@ -8,15 +8,22 @@ import {
   KeyboardAvoidingView,
   Platform,
   Alert,
+  Image,
+  UIManager,
 } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
 import { createBook } from '@/lib/api';
 import { BookFormData, BookLanguage } from '@/types/database';
-import { ArrowLeft, Scan } from 'lucide-react-native';
+import { ArrowLeft, Scan, Sparkles, BookOpen } from 'lucide-react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import BookForm from '@/components/BookForm';
+
+if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
 
 export default function AddBookScreen() {
   const { user, colorScheme } = useAuth();
@@ -35,6 +42,7 @@ export default function AddBookScreen() {
     publishedDate,
     pageCount,
   } = useLocalSearchParams();
+
   const initialData: BookFormData = {
     title: (title as string) || '',
     authors: (authors as string) || '',
@@ -51,10 +59,10 @@ export default function AddBookScreen() {
   };
 
   const [loading, setLoading] = useState(false);
+  const [coverUrl, setCoverUrl] = useState<string>((cover as string) || '');
 
   const handleSubmit = async (data: BookFormData) => {
     setLoading(true);
-
     try {
       const { error } = await createBook({
         user_id: user!.id,
@@ -65,7 +73,6 @@ export default function AddBookScreen() {
         cover_image_url: data.cover_image_url?.trim() || null,
         description: data.description?.trim() || null,
         status: 'available',
-        // new fields
         language: data.language || 'fr',
         condition: data.condition || 'good',
         copies: typeof data.copies === 'number' ? data.copies : 1,
@@ -89,40 +96,88 @@ export default function AddBookScreen() {
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
-        <View style={styles.header}>
-          <TouchableOpacity
-            style={styles.backButton}
-            onPress={() => router.back()}
-            disabled={loading}
-          >
-            <ArrowLeft size={24} color={theme.text} />
-          </TouchableOpacity>
-          <Text style={styles.headerTitle}>Ajouter un livre</Text>
-          <View style={{ width: 40 }} />
-        </View>
-
         <ScrollView
-          style={styles.content}
-          contentContainerStyle={styles.contentContainer}
+          style={styles.scroll}
+          contentContainerStyle={styles.scrollContent}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
+          {/* ── Hero header ── */}
+          <View style={styles.hero}>
+            <LinearGradient
+              colors={[theme.primary, theme.primaryLight, theme.primary + 'AA']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+            {/* Back button */}
+            <TouchableOpacity
+              style={styles.backButton}
+              onPress={() => router.back()}
+              disabled={loading}
+            >
+              <ArrowLeft size={22} color="#FFFFFF" />
+            </TouchableOpacity>
+
+            {/* Cover preview */}
+            <View style={styles.coverWrapper}>
+              {coverUrl ? (
+                <Image
+                  source={{ uri: coverUrl }}
+                  style={styles.coverImage}
+                  resizeMode="cover"
+                />
+              ) : (
+                <View style={styles.coverPlaceholder}>
+                  <BookOpen size={40} color="rgba(255,255,255,0.6)" />
+                </View>
+              )}
+            </View>
+
+            <Text style={styles.heroTitle}>Ajouter un livre</Text>
+            <Text style={styles.heroSubtitle}>
+              Renseignez les informations ou scannez l'ISBN
+            </Text>
+          </View>
+
+          {/* ── Scan cards ── */}
           <View style={styles.scanSection}>
             <TouchableOpacity
-              style={styles.scanButton}
+              style={styles.scanCard}
               onPress={() => router.push('/book/scan')}
+              activeOpacity={0.85}
             >
-              <Scan size={20} color={theme.primary} />
-              <Text style={styles.scanButtonText}>
-                Scanner un code-barres ISBN
-              </Text>
+              <View style={[styles.scanIconBg, { backgroundColor: theme.primary + '18' }]}>
+                <Scan size={26} color={theme.primary} />
+              </View>
+              <View style={styles.scanCardText}>
+                <Text style={styles.scanCardTitle}>Scanner ISBN</Text>
+                <Text style={styles.scanCardSubtitle}>Remplissage automatique</Text>
+              </View>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.scanCard}
+              onPress={() => router.push('/book/smart-import')}
+              activeOpacity={0.85}
+            >
+              <View style={[styles.scanIconBg, { backgroundColor: theme.secondary + '18' }]}>
+                <Sparkles size={26} color={theme.secondary} />
+              </View>
+              <View style={styles.scanCardText}>
+                <Text style={styles.scanCardTitle}>Import intelligent</Text>
+                <Text style={styles.scanCardSubtitle}>Photo de couverture</Text>
+              </View>
             </TouchableOpacity>
           </View>
 
+          {/* ── Form ── */}
           <BookForm
             theme={theme}
             formData={initialData}
             onSubmit={handleSubmit}
             loading={loading}
+            onCoverChange={setCoverUrl}
           />
         </ScrollView>
       </KeyboardAvoidingView>
@@ -136,49 +191,109 @@ const createStyles = (theme: typeof lightTheme) =>
       flex: 1,
       backgroundColor: theme.background,
     },
-    header: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      paddingHorizontal: 20,
-      paddingVertical: 16,
-      borderBottomWidth: 1,
-      borderBottomColor: theme.border,
-    },
-    backButton: {
-      width: 40,
-      height: 40,
-      justifyContent: 'center',
-      alignItems: 'flex-start',
-    },
-    headerTitle: {
-      fontSize: 18,
-      fontWeight: '600',
-      color: theme.text,
-    },
-    content: {
+    scroll: {
       flex: 1,
     },
-    contentContainer: {
-      padding: 20,
+    scrollContent: {
+      paddingBottom: 40,
     },
-    scanSection: {
-      marginBottom: 24,
-    },
-    scanButton: {
-      flexDirection: 'row',
+    // ── Hero ──
+    hero: {
+      height: 220,
       alignItems: 'center',
-      justifyContent: 'center',
-      gap: 8,
-      backgroundColor: theme.surface,
-      borderWidth: 2,
-      borderColor: theme.primary,
-      borderRadius: 12,
-      paddingVertical: 16,
+      justifyContent: 'flex-end',
+      paddingBottom: 24,
+      overflow: 'hidden',
     },
-    scanButtonText: {
-      fontSize: 16,
-      fontWeight: '600',
-      color: theme.primary,
+    backButton: {
+      position: 'absolute',
+      top: 16,
+      left: 16,
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: 'rgba(0,0,0,0.25)',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    coverWrapper: {
+      width: 90,
+      height: 130,
+      borderRadius: 10,
+      overflow: 'hidden',
+      marginBottom: 14,
+      shadowColor: '#000',
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.35,
+      shadowRadius: 10,
+      elevation: 10,
+    },
+    coverImage: {
+      width: '100%',
+      height: '100%',
+    },
+    coverPlaceholder: {
+      flex: 1,
+      backgroundColor: 'rgba(255,255,255,0.15)',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    heroTitle: {
+      fontSize: 22,
+      fontWeight: '700',
+      color: '#FFFFFF',
+      letterSpacing: 0.3,
+    },
+    heroSubtitle: {
+      fontSize: 13,
+      color: 'rgba(255,255,255,0.8)',
+      marginTop: 4,
+    },
+    // ── Scan cards ──
+    scanSection: {
+      flexDirection: 'row',
+      gap: 12,
+      paddingHorizontal: 20,
+      paddingTop: 20,
+      paddingBottom: 4,
+    },
+    scanCard: {
+      flex: 1,
+      flexDirection: 'column',
+      alignItems: 'center',
+      gap: 10,
+      backgroundColor: theme.card,
+      borderWidth: 1,
+      borderColor: theme.border,
+      borderRadius: 16,
+      paddingVertical: 18,
+      paddingHorizontal: 10,
+      shadowColor: theme.shadow,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.06,
+      shadowRadius: 6,
+      elevation: 2,
+    },
+    scanIconBg: {
+      width: 52,
+      height: 52,
+      borderRadius: 14,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    scanCardText: {
+      alignItems: 'center',
+      gap: 3,
+    },
+    scanCardTitle: {
+      fontSize: 14,
+      fontWeight: '700',
+      color: theme.text,
+      textAlign: 'center',
+    },
+    scanCardSubtitle: {
+      fontSize: 11,
+      color: theme.textTertiary,
+      textAlign: 'center',
     },
   });

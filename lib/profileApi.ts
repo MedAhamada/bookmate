@@ -7,7 +7,6 @@ import { supabase } from '@/lib/supabase';
 import { Profile } from '@/types/database';
 import * as ImagePicker from 'expo-image-picker';
 import { File, Paths } from 'expo-file-system';
-import { decode } from 'base64-arraybuffer';
 
 /**
  * Fetch user profile including display_name, avatar_url, and karma_score
@@ -106,12 +105,12 @@ export const pickAndUploadAvatar = async (
     const fileName = `avatar-${userId}-${Date.now()}.${imageFile.uri.split('.').pop()}`;
     const filePath = `avatars/${userId}/${fileName}`;
 
-    const b64 = await imageFile.base64();
+    const fileArrayBuffer = await imageFile.arrayBuffer();
 
     // Upload blob directly to Supabase Storage
     const { data, error } = await supabase.storage
       .from('files')
-      .upload(filePath, decode(b64), {
+      .upload(filePath, fileArrayBuffer, {
         cacheControl: '3600',
         upsert: false,
         contentType: imageFile.type || 'image/jpeg',

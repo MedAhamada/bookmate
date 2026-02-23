@@ -69,6 +69,12 @@ bookmate/
 │   ├── borrower/                          # Routes de gestion des emprunteurs
 │   │   ├── _layout.tsx                    # Layout pour les routes d'emprunteurs
 │   │   └── add.tsx                        # Ajout d'un emprunteur
+│   ├── borrowing/                         # Routes de gestion des emprunts personnels
+│   │   ├── _layout.tsx                    # Layout pour les routes d'emprunts
+│   │   └── add.tsx                        # Ajout d'un emprunt
+│   ├── loan-request/                      # Routes de demandes de prêt inter-utilisateurs
+│   │   ├── _layout.tsx                    # Layout pour les routes de demandes
+│   │   └── add.tsx                        # Envoyer une demande de prêt (recherche par secret_code)
 │   └── loan/                              # Routes de gestion des prêts
 │       ├── _layout.tsx                    # Layout pour les routes de prêts
 │       └── add.tsx                        # Ajout d'un prêt
@@ -101,7 +107,9 @@ bookmate/
 │   ├── authApi.ts                         # API d'authentification
 │   ├── bookApi.ts                         # API de gestion des livres
 │   ├── borrowerApi.ts                     # API de gestion des emprunteurs
+│   ├── borrowingApi.ts                    # API de gestion des emprunts personnels
 │   ├── loanApi.ts                         # API de gestion des prêts
+│   ├── loanRequestApi.ts                  # API de demandes de prêt inter-utilisateurs
 │   ├── profileApi.ts                      # API de gestion du profil
 │   └── supabase.ts                        # Configuration et client Supabase
 ├── hooks/                                 # Hooks personnalisés
@@ -185,7 +193,47 @@ created_at (timestamptz)
 updated_at (timestamptz)
 ```
 
-**Sécurité** : Toutes les tables ont RLS (Row Level Security) activé. Les utilisateurs ne peuvent accéder qu'à leurs propres données via des politiques SELECT, INSERT, UPDATE, DELETE.
+### Table `loan_requests`
+Gère les demandes de prêt inter-utilisateurs (découverte via `secret_code`).
+
+```sql
+-- Colonnes principales
+id (uuid, primary key)
+requester_id (uuid, foreign key -> auth.users) -- utilisateur demandeur
+owner_id (uuid, foreign key -> auth.users) -- propriétaire du livre
+book_id (uuid, foreign key -> books)
+status (text) -- 'pending', 'accepted', 'rejected'
+message (text, nullable)
+created_at (timestamptz)
+updated_at (timestamptz)
+```
+
+**RLS** : le `requester_id` peut SELECT/INSERT ses demandes ; le `owner_id` peut SELECT/UPDATE les demandes reçues. Index unique partiel `(requester_id, book_id) WHERE status = 'pending'` pour empêcher les doublons.
+
+**Fonctions RPC** :
+- `find_books_by_secret_code(p_code text)` — retourne les livres `available` du propriétaire trouvé via `secret_code` (SECURITY DEFINER)
+- `find_profile_by_secret_code(p_code text)` — retourne le profil du propriétaire (SECURITY DEFINER)
+
+### Table `borrowings`
+Suivi des livres empruntés par l'utilisateur auprès d'autres (hors-app, saisie libre).
+
+```sql
+-- Colonnes principales
+id (uuid, primary key)
+user_id (uuid, foreign key -> auth.users)
+book_title (text)
+book_author (text, nullable)
+lender_name (text) -- nom libre de la personne qui prête
+borrow_date (timestamptz)
+expected_return_date (date)
+actual_return_date (timestamptz, nullable)
+status (text) -- 'active', 'returned'
+notes (text, nullable)
+created_at (timestamptz)
+updated_at (timestamptz)
+```
+
+**Sécurité** : Toutes les tables ont RLS (Row Level Security) activé. Les utilisateurs ne peuvent accéder qu'à leurs propres données via des politiques SELECT, INSERT, UPDATE, DELETE. Exception : `loan_requests` permet les interactions entre deux utilisateurs (requester et owner).
 
 ---
 
@@ -340,6 +388,37 @@ loan/add.tsx
   → Mise à jour de l'UI
 ```
 
+### 5. Enregistrer un emprunt personnel
+```
+borrowing/add.tsx
+  → Saisie libre (titre, auteur, nom du prêteur)
+  → Appel borrowingApi.createBorrowing(data)
+  → Supabase API POST /borrowings
+  → Redirection vers (tabs)/loans (onglet Empruntés)
+```
+
+### 6. Envoyer une demande de prêt
+```
+loan-request/add.tsx
+  → Étape 1 : saisir le secret_code d'un utilisateur
+  → Appel RPC find_profile_by_secret_code + find_books_by_secret_code
+  → Étape 2 : sélectionner un livre + message optionnel
+  → Appel loanRequestApi.createLoanRequest(data)
+  → Supabase API POST /loan_requests
+  → Notification via badge dans l'onglet Demandes
+```
+
+### 7. Accepter une demande de prêt
+```
+(tabs)/loans.tsx → onglet Demandes → Reçues
+  → Bouton Accepter
+  → Appel loanRequestApi.acceptLoanRequest(requestId)
+  → UPDATE loan_requests.status = 'accepted'
+  → Auto-création d'un Borrower + Loan
+  → UPDATE books.status selon copies
+  → Mise à jour de l'UI
+```
+
 ---
 
 ## Hooks Personnalisés
@@ -439,6 +518,11 @@ npm run build:web  # Export web
 - Scanner ISBN avec Open Library API
 - Gestion des emprunteurs
 - Gestion des prêts avec statuts (active, returned, overdue)
+- Gestion des emprunts personnels (livres empruntés à d'autres)
+- Demandes de prêt inter-utilisateurs (via secret_code)
+- Acceptation/refus des demandes avec création automatique de prêt
+- Écran Prêts à 3 onglets (Prêtés / Empruntés / Demandes)
+- Badge compteur pour les demandes en attente
 - Navigation par onglets
 - Thème clair/sombre
 - Pull-to-refresh

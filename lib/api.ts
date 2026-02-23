@@ -26,3 +26,18 @@ export * from './borrowerApi';
  * ==========================================
  */
 export * from './loanApi';
+
+/**
+ * ==========================================
+ * LOAN REQUESTS API FUNCTIONS
+ * ==========================================
+ */
+export * from './loanRequestApi';
+
+/**
+ * ==========================================
+ * BORROWINGS API FUNCTIONS
+ * ==========================================
+ */
+export * from './borrowingApi';
+

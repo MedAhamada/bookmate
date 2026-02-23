@@ -1,274 +1,188 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
   StyleSheet,
   FlatList,
-  TouchableOpacity,
   RefreshControl,
   ActivityIndicator,
   StyleProp,
 } from 'react-native';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
-import { LoanWithDetails } from '@/types/database';
-import { Plus, Calendar, User, ArrowLeft } from 'lucide-react-native';
+import { Calendar } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
-import { findLoansWithDetails, returnLoanWithBookUpdate } from '@/lib/api';
+
+import { MainTab, RequestSubTab } from '@/types/loans';
+import { useLoansData } from '@/hooks/useLoansData';
+import { LoansHeader } from '@/components/loans/LoansHeader';
+import { LoansFilterBar } from '@/components/loans/LoansFilterBar';
+import { LoanCard } from '@/components/loans/LoanCard';
+import { BorrowingCard } from '@/components/loans/BorrowingCard';
+import { ReceivedRequestCard, SentRequestCard } from '@/components/loans/RequestCards';
 
 export default function LoansScreen() {
   const { colorScheme } = useAuth();
   const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
-  const styles: Record<string, StyleProp<any>> = createStyles(theme);
   const router = useRouter();
 
-  const [loans, setLoans] = useState<LoanWithDetails[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [filter, setFilter] = useState<'active' | 'returned' | 'all'>('active');
+  const [mainTab, setMainTab] = useState<MainTab>('lent');
+  const [requestSubTab, setRequestSubTab] = useState<RequestSubTab>('received');
 
-  useEffect(() => {
-    fetchLoans();
-  }, []);
+  const {
+    loans, loanFilter, setLoanFilter, loadingLoans,
+    getFilteredLoans, isLoanOverdue, markLoanAsReturned,
+    borrowings, borrowingFilter, setBorrowingFilter, loadingBorrowings,
+    getFilteredBorrowings, isBorrowingOverdue, markBorrowingReturned,
+    receivedRequests, sentRequests, loadingRequests, pendingCount,
+    handleAcceptRequest, handleRejectRequest,
+    refreshing, onRefresh,
+  } = useLoansData();
 
-  const fetchLoans = async () => {
-    try {
-      const { data, error } = await findLoansWithDetails();
+  const styles: StyleProp<any> = createStyles(theme);
 
-      if (error) throw error;
+  function handleAddPress() {
+    if (mainTab === 'lent') router.push('/loan/add');
+    else if (mainTab === 'borrowed') router.push('/borrowing/add');
+    else router.push('/loan-request/add');
+  }
 
-      const loansWithDetails = (data || []).map((loan: any) => ({
-        ...loan,
-        book: loan.book,
-        borrower: loan.borrower,
-      })) as LoanWithDetails[];
+  const isLoading =
+    (mainTab === 'lent' && loadingLoans) ||
+    (mainTab === 'borrowed' && loadingBorrowings) ||
+    (mainTab === 'requests' && loadingRequests);
 
-      setLoans(loansWithDetails);
-    } catch (error) {
-      console.error('Error fetching loans:', error);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
-
-  const onRefresh = () => {
-    setRefreshing(true);
-    fetchLoans();
-  };
-
-  const markAsReturned = async (loanId: string, bookId: string) => {
-    try {
-      const { error } = await returnLoanWithBookUpdate(loanId, bookId);
-
-      if (error) throw error;
-
-      fetchLoans();
-    } catch (error) {
-      console.error('Error marking loan as returned:', error);
-    }
-  };
-
-  const getFilteredLoans = () => {
-    if (filter === 'all') return loans;
-    return loans.filter((loan) => loan.status === filter);
-  };
-
-  const isOverdue = (loan: LoanWithDetails) => {
-    if (loan.status !== 'active') return false;
-    const expectedDate = new Date(loan.expected_return_date);
-    const today = new Date();
-    return expectedDate < today;
-  };
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('fr-FR', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
-  };
-
-  const renderLoan = ({ item }: { item: LoanWithDetails }) => {
-    const overdue = isOverdue(item);
-
-    return (
-      <View style={styles.loanCard}>
-        <View style={styles.loanHeader}>
-          <View style={styles.loanTitleContainer}>
-            <Text style={styles.bookTitle} numberOfLines={1}>
-              {item.book.title}
-            </Text>
-            <View
-              style={[
-                styles.statusBadge,
-                {
-                  backgroundColor:
-                    item.status === 'returned'
-                      ? theme.success + '20'
-                      : overdue
-                        ? theme.error + '20'
-                        : theme.warning + '20',
-                },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.statusText,
-                  {
-                    color:
-                      item.status === 'returned'
-                        ? theme.success
-                        : overdue
-                          ? theme.error
-                          : theme.warning,
-                  },
-                ]}
-              >
-                {item.status === 'returned'
-                  ? 'Retourné'
-                  : overdue
-                    ? 'En retard'
-                    : 'En cours'}
-              </Text>
-            </View>
-          </View>
-        </View>
-
-        <View style={styles.loanInfo}>
-          <View style={styles.infoRow}>
-            <User size={16} color={theme.textSecondary} />
-            <Text style={styles.infoText}>{item.borrower.name}</Text>
-          </View>
-          <View style={styles.infoRow}>
-            <Calendar size={16} color={theme.textSecondary} />
-            <Text style={styles.infoText}>
-              Prêté le {formatDate(item.loan_date)}
-            </Text>
-          </View>
-          <View style={styles.infoRow}>
-            <ArrowLeft size={16} color={theme.textSecondary} />
-            <Text style={[styles.infoText, overdue && styles.overdueText]}>
-              Retour prévu: {formatDate(item.expected_return_date)}
-            </Text>
-          </View>
-        </View>
-
-        {item.status === 'active' && (
-          <TouchableOpacity
-            style={styles.returnButton}
-            onPress={() => markAsReturned(item.id, item.book_id)}
-          >
-            <Text style={styles.returnButtonText}>Marquer comme retourné</Text>
-          </TouchableOpacity>
-        )}
-      </View>
-    );
-  };
-
-  const renderEmptyState = () => (
+  const renderEmptyState = (message: string) => (
     <View style={styles.emptyState}>
       <Calendar size={64} color={theme.textTertiary} />
-      <Text style={styles.emptyTitle}>Aucun prêt</Text>
-      <Text style={styles.emptySubtitle}>
-        {filter === 'active'
-          ? "Vous n'avez aucun prêt en cours"
-          : filter === 'returned'
-            ? "Aucun livre n'a été retourné"
-            : 'Commencez par prêter des livres'}
-      </Text>
+      <Text style={styles.emptyTitle}>Rien à afficher</Text>
+      <Text style={styles.emptySubtitle}>{message}</Text>
     </View>
   );
 
-  if (loading) {
+  function renderContent() {
+    if (mainTab === 'lent') {
+      return (
+        <FlatList
+          data={getFilteredLoans()}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.listContent}
+          renderItem={({ item }) => (
+            <LoanCard
+              item={item}
+              isOverdue={isLoanOverdue(item)}
+              onMarkReturned={markLoanAsReturned}
+              theme={theme}
+            />
+          )}
+          ListEmptyComponent={renderEmptyState(
+            loanFilter === 'active' ? "Vous n'avez aucun prêt en cours"
+            : loanFilter === 'returned' ? "Aucun livre n'a été retourné"
+            : 'Commencez par prêter des livres'
+          )}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.primary} />}
+        />
+      );
+    }
+
+    if (mainTab === 'borrowed') {
+      return (
+        <FlatList
+          data={getFilteredBorrowings()}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.listContent}
+          renderItem={({ item }) => (
+            <BorrowingCard
+              item={item}
+              isOverdue={isBorrowingOverdue(item)}
+              onMarkReturned={markBorrowingReturned}
+              theme={theme}
+            />
+          )}
+          ListEmptyComponent={renderEmptyState(
+            borrowingFilter === 'active' ? "Vous n'avez aucun emprunt en cours"
+            : borrowingFilter === 'returned' ? "Aucun livre n'a été rendu"
+            : "Commencez par enregistrer un emprunt"
+          )}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.primary} />}
+        />
+      );
+    }
+
+    if (requestSubTab === 'received') {
+      return (
+        <FlatList
+          data={receivedRequests}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.listContent}
+          renderItem={({ item }) => (
+            <ReceivedRequestCard
+              item={item}
+              onAccept={handleAcceptRequest}
+              onReject={handleRejectRequest}
+              theme={theme}
+            />
+          )}
+          ListEmptyComponent={renderEmptyState('Aucune demande de prêt reçue')}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.primary} />}
+        />
+      );
+    }
+
     return (
-      <View style={[styles.container, styles.centerContent]}>
-        <ActivityIndicator size="large" color={theme.primary} />
-      </View>
+      <FlatList
+        data={sentRequests}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
+        renderItem={({ item }) => <SentRequestCard item={item} theme={theme} />}
+        ListEmptyComponent={renderEmptyState("Vous n'avez envoyé aucune demande de prêt")}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.primary} />}
+      />
     );
   }
 
-  const filteredLoans = getFilteredLoans();
+  if (isLoading && !refreshing) {
+    return (
+      <SafeAreaView style={styles.container} edges={['top'] as Edge[]}>
+        <LoansHeader
+          mainTab={mainTab}
+          setMainTab={setMainTab}
+          pendingCount={pendingCount}
+          onAddPress={handleAddPress}
+          theme={theme}
+        />
+        <View style={styles.centerContent}>
+          <ActivityIndicator size="large" color={theme.primary} />
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container} edges={['top'] as Edge[]}>
-      <View style={styles.header}>
-        <Text style={styles.headerTitle}>Mes Prêts</Text>
-        <TouchableOpacity
-          style={styles.addButton}
-          onPress={() => router.push('/loan/add')}
-        >
-          <Plus size={24} color="#FFFFFF" />
-        </TouchableOpacity>
-      </View>
-
-      <View style={styles.filterContainer}>
-        <TouchableOpacity
-          style={[
-            styles.filterButton,
-            filter === 'active' && styles.filterButtonActive,
-          ]}
-          onPress={() => setFilter('active')}
-        >
-          <Text
-            style={[
-              styles.filterButtonText,
-              filter === 'active' && styles.filterButtonTextActive,
-            ]}
-          >
-            En cours ({loans.filter((l) => l.status === 'active').length})
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.filterButton,
-            filter === 'returned' && styles.filterButtonActive,
-          ]}
-          onPress={() => setFilter('returned')}
-        >
-          <Text
-            style={[
-              styles.filterButtonText,
-              filter === 'returned' && styles.filterButtonTextActive,
-            ]}
-          >
-            Retournés ({loans.filter((l) => l.status === 'returned').length})
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[
-            styles.filterButton,
-            filter === 'all' && styles.filterButtonActive,
-          ]}
-          onPress={() => setFilter('all')}
-        >
-          <Text
-            style={[
-              styles.filterButtonText,
-              filter === 'all' && styles.filterButtonTextActive,
-            ]}
-          >
-            Tous ({loans.length})
-          </Text>
-        </TouchableOpacity>
-      </View>
-
-      <FlatList
-        data={filteredLoans}
-        renderItem={renderLoan}
-        keyExtractor={(item) => item.id}
-        contentContainerStyle={styles.listContent}
-        ListEmptyComponent={renderEmptyState}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={theme.primary}
-          />
-        }
+      <LoansHeader
+        mainTab={mainTab}
+        setMainTab={setMainTab}
+        pendingCount={pendingCount}
+        onAddPress={handleAddPress}
+        theme={theme}
       />
+      <LoansFilterBar
+        mainTab={mainTab}
+        loans={loans}
+        loanFilter={loanFilter}
+        setLoanFilter={setLoanFilter}
+        borrowings={borrowings}
+        borrowingFilter={borrowingFilter}
+        setBorrowingFilter={setBorrowingFilter}
+        receivedRequests={receivedRequests}
+        sentRequests={sentRequests}
+        requestSubTab={requestSubTab}
+        setRequestSubTab={setRequestSubTab}
+        theme={theme}
+      />
+      {renderContent()}
     </SafeAreaView>
   );
 }
@@ -280,118 +194,13 @@ const createStyles = (theme: typeof lightTheme) =>
       backgroundColor: theme.background,
     },
     centerContent: {
+      flex: 1,
       justifyContent: 'center',
       alignItems: 'center',
-    },
-    header: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      paddingHorizontal: 20,
-      paddingVertical: 16,
-    },
-    headerTitle: {
-      fontSize: 28,
-      fontWeight: 'bold',
-      color: theme.text,
-    },
-    addButton: {
-      width: 48,
-      height: 48,
-      borderRadius: 24,
-      backgroundColor: theme.primary,
-      justifyContent: 'center',
-      alignItems: 'center',
-    },
-    filterContainer: {
-      flexDirection: 'row',
-      paddingHorizontal: 20,
-      marginBottom: 16,
-      gap: 8,
-    },
-    filterButton: {
-      paddingHorizontal: 16,
-      paddingVertical: 8,
-      borderRadius: 20,
-      backgroundColor: theme.surface,
-      borderWidth: 1,
-      borderColor: theme.border,
-    },
-    filterButtonActive: {
-      backgroundColor: theme.primary,
-      borderColor: theme.primary,
-    },
-    filterButtonText: {
-      fontSize: 14,
-      color: theme.textSecondary,
-      fontWeight: '500',
-    },
-    filterButtonTextActive: {
-      color: '#FFFFFF',
     },
     listContent: {
       paddingHorizontal: 20,
       paddingBottom: 20,
-    },
-    loanCard: {
-      backgroundColor: theme.card,
-      borderRadius: 12,
-      padding: 16,
-      marginBottom: 12,
-      borderWidth: 1,
-      borderColor: theme.border,
-    },
-    loanHeader: {
-      marginBottom: 12,
-    },
-    loanTitleContainer: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'flex-start',
-      gap: 8,
-    },
-    bookTitle: {
-      flex: 1,
-      fontSize: 16,
-      fontWeight: '600',
-      color: theme.text,
-    },
-    statusBadge: {
-      paddingHorizontal: 8,
-      paddingVertical: 4,
-      borderRadius: 6,
-    },
-    statusText: {
-      fontSize: 12,
-      fontWeight: '600',
-    },
-    loanInfo: {
-      gap: 8,
-      marginBottom: 12,
-    },
-    infoRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 8,
-    },
-    infoText: {
-      fontSize: 14,
-      color: theme.textSecondary,
-    },
-    overdueText: {
-      color: theme.error,
-      fontWeight: '600',
-    },
-    returnButton: {
-      backgroundColor: theme.primary,
-      paddingVertical: 10,
-      borderRadius: 8,
-      alignItems: 'center',
-    },
-    returnButtonText: {
-      color: '#FFFFFF',
-      fontSize: 14,
-      fontWeight: '600',
     },
     emptyState: {
       alignItems: 'center',
