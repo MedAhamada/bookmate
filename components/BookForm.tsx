@@ -34,7 +34,10 @@ import {
 } from 'lucide-react-native';
 import CoverUrlModal from '@/components/CoverUrlModal';
 
-if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+if (
+  Platform.OS === 'android' &&
+  UIManager.setLayoutAnimationEnabledExperimental
+) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
@@ -75,7 +78,9 @@ function SectionCard({
         >
           {icon}
         </View>
-        <Text style={[sectionStyles.sectionTitle, { color: theme.text }] as any}>
+        <Text
+          style={[sectionStyles.sectionTitle, { color: theme.text }] as any}
+        >
           {title}
         </Text>
       </View>
@@ -197,7 +202,9 @@ export default function BookForm({
             render={({ field: { onChange, onBlur, value } }) => (
               <>
                 <TextInput
-                  style={[styles.input, errors.title && styles.inputError] as any}
+                  style={
+                    [styles.input, errors.title && styles.inputError] as any
+                  }
                   placeholder="Le titre du livre"
                   placeholderTextColor={theme.textTertiary}
                   value={value}
@@ -206,7 +213,9 @@ export default function BookForm({
                   editable={!loading}
                 />
                 {errors.title && (
-                  <Text style={styles.errorText as TextStyle}>{errors.title.message as string}</Text>
+                  <Text style={styles.errorText as TextStyle}>
+                    {errors.title.message as string}
+                  </Text>
                 )}
               </>
             )}
@@ -225,7 +234,9 @@ export default function BookForm({
             render={({ field: { onChange, onBlur, value } }) => (
               <>
                 <TextInput
-                  style={[styles.input, errors.authors && styles.inputError] as any}
+                  style={
+                    [styles.input, errors.authors && styles.inputError] as any
+                  }
                   placeholder="Nom de l'auteur"
                   placeholderTextColor={theme.textTertiary}
                   value={value}
@@ -234,7 +245,9 @@ export default function BookForm({
                   editable={!loading}
                 />
                 {errors.authors && (
-                  <Text style={styles.errorText as TextStyle}>{errors.authors.message as string}</Text>
+                  <Text style={styles.errorText as TextStyle}>
+                    {errors.authors.message as string}
+                  </Text>
                 )}
               </>
             )}
@@ -281,21 +294,38 @@ export default function BookForm({
                   return (
                     <TouchableOpacity
                       key={opt.key}
-                      style={[
-                        styles.chip,
-                        active
-                          ? { backgroundColor: theme.primary + '22', borderColor: theme.primary }
-                          : { backgroundColor: theme.surface, borderColor: theme.border },
-                      ] as ViewStyle[]}
+                      style={
+                        [
+                          styles.chip,
+                          active
+                            ? {
+                                backgroundColor: theme.primary + '22',
+                                borderColor: theme.primary,
+                              }
+                            : {
+                                backgroundColor: theme.surface,
+                                borderColor: theme.border,
+                              },
+                        ] as ViewStyle[]
+                      }
                       onPress={() => onChange(opt.key)}
                       activeOpacity={0.75}
                     >
-                      <Text style={styles.chipFlag as TextStyle}>{opt.flag}</Text>
+                      <Text style={styles.chipFlag as TextStyle}>
+                        {opt.flag}
+                      </Text>
                       <Text
-                        style={[
-                          styles.chipLabel,
-                          { color: active ? theme.primary : theme.textSecondary, fontWeight: active ? '700' : '500' },
-                        ] as TextStyle[]}
+                        style={
+                          [
+                            styles.chipLabel,
+                            {
+                              color: active
+                                ? theme.primary
+                                : theme.textSecondary,
+                              fontWeight: active ? '700' : '500',
+                            },
+                          ] as TextStyle[]
+                        }
                       >
                         {opt.label}
                       </Text>
@@ -320,20 +350,35 @@ export default function BookForm({
                   return (
                     <TouchableOpacity
                       key={opt.key}
-                      style={[
-                        styles.chip,
-                        active
-                          ? { backgroundColor: theme.primary + '22', borderColor: theme.primary }
-                          : { backgroundColor: theme.surface, borderColor: theme.border },
-                      ] as ViewStyle[]}
+                      style={
+                        [
+                          styles.chip,
+                          active
+                            ? {
+                                backgroundColor: theme.primary + '22',
+                                borderColor: theme.primary,
+                              }
+                            : {
+                                backgroundColor: theme.surface,
+                                borderColor: theme.border,
+                              },
+                        ] as ViewStyle[]
+                      }
                       onPress={() => onChange(opt.key)}
                       activeOpacity={0.75}
                     >
                       <Text
-                        style={[
-                          styles.chipLabel,
-                          { color: active ? theme.primary : theme.textSecondary, fontWeight: active ? '700' : '500' },
-                        ] as TextStyle[]}
+                        style={
+                          [
+                            styles.chipLabel,
+                            {
+                              color: active
+                                ? theme.primary
+                                : theme.textSecondary,
+                              fontWeight: active ? '700' : '500',
+                            },
+                          ] as TextStyle[]
+                        }
                       >
                         {opt.label}
                       </Text>
@@ -359,7 +404,13 @@ export default function BookForm({
                 value={value ? String(value) : ''}
                 onChangeText={(text) => {
                   const num = parseInt(text, 10);
-                  onChange(!isNaN(num) && num > 0 ? num : text === '' ? undefined : value);
+                  onChange(
+                    !isNaN(num) && num > 0
+                      ? num
+                      : text === ''
+                        ? undefined
+                        : value,
+                  );
                 }}
                 onBlur={onBlur}
                 editable={!loading}
@@ -384,7 +435,9 @@ export default function BookForm({
               resizeMode="cover"
             />
           ) : (
-            <View style={[styles.coverThumb, styles.coverThumbEmpty] as ViewStyle[]}>
+            <View
+              style={[styles.coverThumb, styles.coverThumbEmpty] as ViewStyle[]}
+            >
               <BookOpen size={24} color={theme.textTertiary} />
             </View>
           )}
@@ -393,22 +446,49 @@ export default function BookForm({
               {watchedCover ? 'Couverture définie' : 'Aucune couverture'}
             </Text>
             <TouchableOpacity
-              style={[styles.coverButton, { borderColor: theme.primary }] as ViewStyle[]}
+              style={
+                [
+                  styles.coverButton,
+                  { borderColor: theme.primary },
+                ] as ViewStyle[]
+              }
               onPress={() => setCoverModalVisible(true)}
               activeOpacity={0.8}
             >
               <Link size={15} color={theme.primary} />
-              <Text style={[styles.coverButtonText, { color: theme.primary }] as TextStyle[]}>
+              <Text
+                style={
+                  [
+                    styles.coverButtonText,
+                    { color: theme.primary },
+                  ] as TextStyle[]
+                }
+              >
                 {watchedCover ? "Changer l'URL" : 'Définir via URL'}
               </Text>
             </TouchableOpacity>
             {watchedCover ? (
               <TouchableOpacity
-                style={[styles.coverButton, { borderColor: theme.error }] as ViewStyle[]}
-                onPress={() => { setValue('cover_image_url', ''); onCoverChange?.(''); }}
+                style={
+                  [
+                    styles.coverButton,
+                    { borderColor: theme.error },
+                  ] as ViewStyle[]
+                }
+                onPress={() => {
+                  setValue('cover_image_url', '');
+                  onCoverChange?.('');
+                }}
                 activeOpacity={0.8}
               >
-                <Text style={[styles.coverButtonText, { color: theme.error }] as TextStyle[]}>
+                <Text
+                  style={
+                    [
+                      styles.coverButtonText,
+                      { color: theme.error },
+                    ] as TextStyle[]
+                  }
+                >
                   Supprimer
                 </Text>
               </TouchableOpacity>
@@ -419,10 +499,12 @@ export default function BookForm({
 
       {/* ── Accordion : Détails avancés ── */}
       <View
-        style={[
-          styles.accordionCard,
-          { backgroundColor: theme.card, borderColor: theme.border },
-        ] as ViewStyle[]}
+        style={
+          [
+            styles.accordionCard,
+            { backgroundColor: theme.card, borderColor: theme.border },
+          ] as ViewStyle[]
+        }
       >
         <TouchableOpacity
           style={styles.accordionHeader}
@@ -430,24 +512,50 @@ export default function BookForm({
           activeOpacity={0.75}
         >
           <View style={styles.accordionHeaderLeft}>
-            <View style={[styles.accordionIconBg, { backgroundColor: theme.primary + '18' }] as ViewStyle[]}>
+            <View
+              style={
+                [
+                  styles.accordionIconBg,
+                  { backgroundColor: theme.primary + '18' },
+                ] as ViewStyle[]
+              }
+            >
               <BookMarked size={18} color={theme.primary} />
             </View>
-            <Text style={[styles.accordionTitle, { color: theme.text }] as TextStyle[]}>
+            <Text
+              style={
+                [styles.accordionTitle, { color: theme.text }] as TextStyle[]
+              }
+            >
               Détails avancés
             </Text>
             {!advancedOpen && (
-              <View style={[styles.accordionBadge, { backgroundColor: theme.surface }] as ViewStyle[]}>
-                <Text style={[styles.accordionBadgeText, { color: theme.textTertiary }] as TextStyle[]}>
+              <View
+                style={
+                  [
+                    styles.accordionBadge,
+                    { backgroundColor: theme.surface },
+                  ] as ViewStyle[]
+                }
+              >
+                <Text
+                  style={
+                    [
+                      styles.accordionBadgeText,
+                      { color: theme.textTertiary },
+                    ] as TextStyle[]
+                  }
+                >
                   Optionnel
                 </Text>
               </View>
             )}
           </View>
-          {advancedOpen
-            ? <ChevronUp size={20} color={theme.textTertiary} />
-            : <ChevronDown size={20} color={theme.textTertiary} />
-          }
+          {advancedOpen ? (
+            <ChevronUp size={20} color={theme.textTertiary} />
+          ) : (
+            <ChevronDown size={20} color={theme.textTertiary} />
+          )}
         </TouchableOpacity>
 
         {advancedOpen && (
@@ -539,7 +647,13 @@ export default function BookForm({
                       value={value ? String(value) : ''}
                       onChangeText={(text) => {
                         const num = parseInt(text, 10);
-                        onChange(!isNaN(num) && num > 0 ? num : text === '' ? undefined : value);
+                        onChange(
+                          !isNaN(num) && num > 0
+                            ? num
+                            : text === ''
+                              ? undefined
+                              : value,
+                        );
                       }}
                       onBlur={onBlur}
                       editable={!loading}
@@ -580,7 +694,9 @@ export default function BookForm({
 
       {/* ── Submit button ── */}
       <TouchableOpacity
-        style={[styles.submitWrapper, loading && { opacity: 0.65 }] as ViewStyle[]}
+        style={
+          [styles.submitWrapper, loading && { opacity: 0.65 }] as ViewStyle[]
+        }
         onPress={handleSubmit(handleFormSubmit)}
         disabled={loading}
         activeOpacity={0.85}

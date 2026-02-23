@@ -176,7 +176,9 @@ export default function AddLoanScreen() {
               <BookUp size={40} color="rgba(255,255,255,0.9)" />
             </View>
             <Text style={styles.heroTitle}>Nouveau prêt</Text>
-            <Text style={styles.heroSubtitle}>Sélectionnez un livre et un emprunteur</Text>
+            <Text style={styles.heroSubtitle}>
+              Sélectionnez un livre et un emprunteur
+            </Text>
           </View>
 
           <View style={styles.form}>

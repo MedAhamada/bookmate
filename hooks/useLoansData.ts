@@ -1,7 +1,11 @@
 import { useState, useCallback } from 'react';
 import { Alert } from 'react-native';
 import { useFocusEffect } from 'expo-router';
-import { LoanWithDetails, Borrowing, LoanRequestWithDetails } from '@/types/database';
+import {
+  LoanWithDetails,
+  Borrowing,
+  LoanRequestWithDetails,
+} from '@/types/database';
 import {
   findLoansWithDetails,
   returnLoanWithBookUpdate,
@@ -38,7 +42,9 @@ export function useLoansData() {
   const [loadingBorrowings, setLoadingBorrowings] = useState(true);
 
   // Requests (demandes) state
-  const [receivedRequests, setReceivedRequests] = useState<LoanRequestWithDetails[]>([]);
+  const [receivedRequests, setReceivedRequests] = useState<
+    LoanRequestWithDetails[]
+  >([]);
   const [sentRequests, setSentRequests] = useState<any[]>([]);
   const [loadingRequests, setLoadingRequests] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
@@ -49,7 +55,7 @@ export function useLoansData() {
   useFocusEffect(
     useCallback(() => {
       fetchAll();
-    }, [])
+    }, []),
   );
 
   const fetchAll = async () => {
@@ -58,7 +64,9 @@ export function useLoansData() {
       setBorrowings(MOCK_BORROWINGS);
       setReceivedRequests(MOCK_RECEIVED_REQUESTS);
       setSentRequests(MOCK_SENT_REQUESTS);
-      setPendingCount(MOCK_RECEIVED_REQUESTS.filter((r) => r.status === 'pending').length);
+      setPendingCount(
+        MOCK_RECEIVED_REQUESTS.filter((r) => r.status === 'pending').length,
+      );
       setLoadingLoans(false);
       setLoadingBorrowings(false);
       setLoadingRequests(false);
@@ -172,7 +180,10 @@ export function useLoansData() {
             try {
               const { error } = await acceptLoanRequest(requestId);
               if (error) throw error;
-              Alert.alert('Succès', 'La demande a été acceptée et le prêt a été créé.');
+              Alert.alert(
+                'Succès',
+                'La demande a été acceptée et le prêt a été créé.',
+              );
               fetchRequests();
               fetchLoans();
             } catch (error: any) {
@@ -180,7 +191,7 @@ export function useLoansData() {
             }
           },
         },
-      ]
+      ],
     );
   };
 
@@ -203,7 +214,7 @@ export function useLoansData() {
             }
           },
         },
-      ]
+      ],
     );
   };
 
@@ -236,4 +247,3 @@ export function useLoansData() {
     onRefresh,
   };
 }
-

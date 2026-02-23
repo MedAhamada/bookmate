@@ -14,7 +14,15 @@ import {
 import { useForm, Controller } from 'react-hook-form';
 import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { User, Mail, Phone, ContactRound, X, Search, ChevronRight } from 'lucide-react-native';
+import {
+  User,
+  Mail,
+  Phone,
+  ContactRound,
+  X,
+  Search,
+  ChevronRight,
+} from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
 import { BorrowerFormData } from '@/types/database';
 
@@ -53,10 +61,19 @@ function SectionCard({
       ]}
     >
       <View style={sectionStyles.sectionHeader}>
-        <View style={[sectionStyles.iconBg, { backgroundColor: theme.secondary + '18' }]}>
+        <View
+          style={[
+            sectionStyles.iconBg,
+            { backgroundColor: theme.secondary + '18' },
+          ]}
+        >
           {icon}
         </View>
-        <Text style={[sectionStyles.sectionTitle, { color: theme.text }] as any}>{title}</Text>
+        <Text
+          style={[sectionStyles.sectionTitle, { color: theme.text }] as any}
+        >
+          {title}
+        </Text>
       </View>
       <View style={sectionStyles.sectionBody}>{children}</View>
     </View>
@@ -120,7 +137,9 @@ export default function BorrowerForm({
     handleSubmit,
     setValue,
     formState: { errors },
-  } = useForm<BorrowerFormData>({ defaultValues: { name: '', email: '', phone: '' } } as any);
+  } = useForm<BorrowerFormData>({
+    defaultValues: { name: '', email: '', phone: '' },
+  } as any);
 
   // ── Contacts ────────────────────────────────────────────────────────────
   const openContactPicker = async () => {
@@ -132,11 +151,18 @@ export default function BorrowerForm({
       const { status } = await Contacts.requestPermissionsAsync();
       if (status !== 'granted') {
         setContactModalVisible(false);
-        Alert.alert('Permission refusée', "L'accès aux contacts est nécessaire pour utiliser cette fonctionnalité.");
+        Alert.alert(
+          'Permission refusée',
+          "L'accès aux contacts est nécessaire pour utiliser cette fonctionnalité.",
+        );
         return;
       }
       const { data } = await Contacts.getContactsAsync({
-        fields: [Contacts.Fields.Name, Contacts.Fields.PhoneNumbers, Contacts.Fields.Emails],
+        fields: [
+          Contacts.Fields.Name,
+          Contacts.Fields.PhoneNumbers,
+          Contacts.Fields.Emails,
+        ],
         sort: Contacts.SortTypes.FirstName,
       } as any);
       const formatted: ContactItem[] = (data as any[])
@@ -189,19 +215,36 @@ export default function BorrowerForm({
       {/* ── Import contact card ── */}
       {Platform.OS !== 'web' && (
         <TouchableOpacity
-          style={[styles.importCard, { backgroundColor: theme.card, borderColor: theme.border }]}
+          style={[
+            styles.importCard,
+            { backgroundColor: theme.card, borderColor: theme.border },
+          ]}
           onPress={openContactPicker}
           activeOpacity={0.85}
           disabled={loading}
         >
-          <View style={[styles.importIconBg, { backgroundColor: theme.secondary + '18' }]}>
+          <View
+            style={[
+              styles.importIconBg,
+              { backgroundColor: theme.secondary + '18' },
+            ]}
+          >
             <ContactRound size={24} color={theme.secondary} />
           </View>
           <View style={styles.importCardText}>
-            <Text style={[styles.importCardTitle, { color: theme.text }] as any}>
+            <Text
+              style={[styles.importCardTitle, { color: theme.text }] as any}
+            >
               Importer un contact
             </Text>
-            <Text style={[styles.importCardSubtitle, { color: theme.textTertiary }] as any}>
+            <Text
+              style={
+                [
+                  styles.importCardSubtitle,
+                  { color: theme.textTertiary },
+                ] as any
+              }
+            >
               Pré-remplir depuis le répertoire
             </Text>
           </View>
@@ -210,7 +253,11 @@ export default function BorrowerForm({
       )}
 
       {/* ── Section Identité ── */}
-      <SectionCard title="Identité" icon={<User size={18} color={theme.secondary} />} theme={theme}>
+      <SectionCard
+        title="Identité"
+        icon={<User size={18} color={theme.secondary} />}
+        theme={theme}
+      >
         {/* Nom */}
         <View style={styles.fieldGroup}>
           <Text style={[styles.label, { color: theme.text }] as any}>
@@ -241,7 +288,9 @@ export default function BorrowerForm({
                   />
                 </View>
                 {errors.name && (
-                  <Text style={[styles.errorText, { color: theme.error }] as any}>
+                  <Text
+                    style={[styles.errorText, { color: theme.error }] as any}
+                  >
                     {(errors.name as any).message}
                   </Text>
                 )}
@@ -252,12 +301,16 @@ export default function BorrowerForm({
 
         {/* Email */}
         <View style={styles.fieldGroup}>
-          <Text style={[styles.label, { color: theme.text }] as any}>Email (optionnel)</Text>
+          <Text style={[styles.label, { color: theme.text }] as any}>
+            Email (optionnel)
+          </Text>
           <Controller
             control={control as any}
             name="email"
             render={({ field: { onChange, onBlur, value } }: any) => (
-              <View style={[styles.inputWrapper, { borderColor: theme.border }]}>
+              <View
+                style={[styles.inputWrapper, { borderColor: theme.border }]}
+              >
                 <Mail size={16} color={theme.textTertiary} />
                 <TextInput
                   style={[styles.input, { color: theme.text }] as any}
@@ -277,12 +330,16 @@ export default function BorrowerForm({
 
         {/* Téléphone */}
         <View style={styles.fieldGroup}>
-          <Text style={[styles.label, { color: theme.text }] as any}>Téléphone (optionnel)</Text>
+          <Text style={[styles.label, { color: theme.text }] as any}>
+            Téléphone (optionnel)
+          </Text>
           <Controller
             control={control as any}
             name="phone"
             render={({ field: { onChange, onBlur, value } }: any) => (
-              <View style={[styles.inputWrapper, { borderColor: theme.border }]}>
+              <View
+                style={[styles.inputWrapper, { borderColor: theme.border }]}
+              >
                 <Phone size={16} color={theme.textTertiary} />
                 <TextInput
                   style={[styles.input, { color: theme.text }] as any}
@@ -329,16 +386,25 @@ export default function BorrowerForm({
         onRequestClose={closeContactModal}
       >
         <View style={styles.modalOverlay}>
-          <View style={[styles.modalContent, { backgroundColor: theme.background }]}>
-            <View style={[styles.modalHandle, { backgroundColor: theme.border }]} />
+          <View
+            style={[styles.modalContent, { backgroundColor: theme.background }]}
+          >
+            <View
+              style={[styles.modalHandle, { backgroundColor: theme.border }]}
+            />
 
-            <View style={[styles.modalHeader, { borderBottomColor: theme.border }]}>
+            <View
+              style={[styles.modalHeader, { borderBottomColor: theme.border }]}
+            >
               <Text style={[styles.modalTitle, { color: theme.text }] as any}>
                 Choisir un contact
               </Text>
               <TouchableOpacity
                 onPress={closeContactModal}
-                style={[styles.modalCloseBtn, { backgroundColor: theme.surface }]}
+                style={[
+                  styles.modalCloseBtn,
+                  { backgroundColor: theme.surface },
+                ]}
               >
                 <X size={22} color={theme.text} />
               </TouchableOpacity>
@@ -369,15 +435,31 @@ export default function BorrowerForm({
             {contactsLoading ? (
               <View style={styles.contactsLoading}>
                 <ActivityIndicator size="large" color={theme.secondary} />
-                <Text style={[styles.contactsInfoText, { color: theme.textSecondary }] as any}>
+                <Text
+                  style={
+                    [
+                      styles.contactsInfoText,
+                      { color: theme.textSecondary },
+                    ] as any
+                  }
+                >
                   Chargement des contacts…
                 </Text>
               </View>
             ) : filteredContacts.length === 0 ? (
               <View style={styles.contactsEmpty}>
                 <ContactRound size={40} color={theme.textTertiary} />
-                <Text style={[styles.contactsInfoText, { color: theme.textSecondary }] as any}>
-                  {searchQuery ? 'Aucun contact trouvé' : 'Aucun contact disponible'}
+                <Text
+                  style={
+                    [
+                      styles.contactsInfoText,
+                      { color: theme.textSecondary },
+                    ] as any
+                  }
+                >
+                  {searchQuery
+                    ? 'Aucun contact trouvé'
+                    : 'Aucun contact disponible'}
                 </Text>
               </View>
             ) : (
@@ -388,25 +470,47 @@ export default function BorrowerForm({
                 style={styles.contactsList}
                 renderItem={({ item }) => (
                   <TouchableOpacity
-                    style={[styles.contactItem, { borderBottomColor: theme.border }]}
+                    style={[
+                      styles.contactItem,
+                      { borderBottomColor: theme.border },
+                    ]}
                     onPress={() => selectContact(item)}
                     activeOpacity={0.7}
                   >
-                    <View style={[styles.contactAvatar, { backgroundColor: theme.secondary + '20' }]}>
-                      <Text style={[styles.contactAvatarText, { color: theme.secondary }] as any}>
+                    <View
+                      style={[
+                        styles.contactAvatar,
+                        { backgroundColor: theme.secondary + '20' },
+                      ]}
+                    >
+                      <Text
+                        style={
+                          [
+                            styles.contactAvatarText,
+                            { color: theme.secondary },
+                          ] as any
+                        }
+                      >
                         {item.name.charAt(0).toUpperCase()}
                       </Text>
                     </View>
                     <View style={styles.contactInfo}>
                       <Text
-                        style={[styles.contactName, { color: theme.text }] as any}
+                        style={
+                          [styles.contactName, { color: theme.text }] as any
+                        }
                         numberOfLines={1}
                       >
                         {item.name}
                       </Text>
                       {(item.phone || item.email) && (
                         <Text
-                          style={[styles.contactSub, { color: theme.textSecondary }] as any}
+                          style={
+                            [
+                              styles.contactSub,
+                              { color: theme.textSecondary },
+                            ] as any
+                          }
                           numberOfLines={1}
                         >
                           {item.phone ?? item.email}
@@ -608,4 +712,3 @@ const createStyles = (theme: Theme) =>
       paddingBottom: 60,
     },
   });
-

@@ -53,7 +53,10 @@ export default function AddLoanRequestScreen() {
   const handleSearch = async () => {
     const code = secretCode.trim().toUpperCase();
     if (!code || code.length < 3) {
-      Alert.alert('Erreur', 'Veuillez saisir un code secret valide (au moins 3 caractères)');
+      Alert.alert(
+        'Erreur',
+        'Veuillez saisir un code secret valide (au moins 3 caractères)',
+      );
       return;
     }
 
@@ -72,14 +75,20 @@ export default function AddLoanRequestScreen() {
       if (booksRes.error) throw booksRes.error;
 
       if (!profileRes.data) {
-        Alert.alert('Introuvable', 'Aucun utilisateur trouvé avec ce code secret.');
+        Alert.alert(
+          'Introuvable',
+          'Aucun utilisateur trouvé avec ce code secret.',
+        );
         setSearchDone(true);
         return;
       }
 
       // Prevent requesting from yourself
       if (profileRes.data.user_id === user?.id) {
-        Alert.alert('Erreur', 'Vous ne pouvez pas demander un prêt à vous-même.');
+        Alert.alert(
+          'Erreur',
+          'Vous ne pouvez pas demander un prêt à vous-même.',
+        );
         setSearchDone(true);
         return;
       }
@@ -88,7 +97,10 @@ export default function AddLoanRequestScreen() {
       setAvailableBooks((booksRes.data as Book[]) || []);
       setSearchDone(true);
     } catch (error: any) {
-      Alert.alert('Erreur', error.message || 'Une erreur est survenue lors de la recherche');
+      Alert.alert(
+        'Erreur',
+        error.message || 'Une erreur est survenue lors de la recherche',
+      );
       setSearchDone(true);
     } finally {
       setSearching(false);
@@ -111,7 +123,7 @@ export default function AddLoanRequestScreen() {
         if ((error as any)?.code === '23505') {
           Alert.alert(
             'Demande existante',
-            'Vous avez déjà une demande en attente pour ce livre.'
+            'Vous avez déjà une demande en attente pour ce livre.',
           );
           return;
         }
@@ -129,7 +141,9 @@ export default function AddLoanRequestScreen() {
   };
 
   const ownerName = ownerProfile
-    ? [ownerProfile.first_name, ownerProfile.last_name].filter(Boolean).join(' ') || 'Utilisateur'
+    ? [ownerProfile.first_name, ownerProfile.last_name]
+        .filter(Boolean)
+        .join(' ') || 'Utilisateur'
     : '';
 
   const renderBookItem = ({ item }: { item: Book }) => {
@@ -141,7 +155,10 @@ export default function AddLoanRequestScreen() {
         disabled={sending}
       >
         {item.cover_image_url ? (
-          <Image source={{ uri: item.cover_image_url }} style={styles.bookCover} />
+          <Image
+            source={{ uri: item.cover_image_url }}
+            style={styles.bookCover}
+          />
         ) : (
           <View style={styles.bookCoverPlaceholder}>
             <BookOpen size={24} color={theme.textTertiary} />
@@ -200,123 +217,136 @@ export default function AddLoanRequestScreen() {
               <Send size={40} color="rgba(255,255,255,0.9)" />
             </View>
             <Text style={styles.heroTitle}>Demander un prêt</Text>
-            <Text style={styles.heroSubtitle}>Trouvez un utilisateur via son code secret</Text>
+            <Text style={styles.heroSubtitle}>
+              Trouvez un utilisateur via son code secret
+            </Text>
           </View>
 
           <View style={styles.formContent}>
-          {/* Step 1: Search by secret code */}
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>1. Trouver un utilisateur</Text>
-            <Text style={styles.sectionSubtitle}>
-              Entrez le code secret de l'utilisateur pour voir ses livres disponibles
-            </Text>
-            <View style={styles.searchRow}>
-              <TextInput
-                style={[styles.input, styles.searchInput]}
-                placeholder="Code secret (ex: AB12C)"
-                placeholderTextColor={theme.textTertiary}
-                value={secretCode}
-                onChangeText={setSecretCode}
-                autoCapitalize="characters"
-                maxLength={10}
-                editable={!searching && !sending}
-              />
-              <TouchableOpacity
-                style={[styles.searchButton, searching && styles.searchButtonDisabled]}
-                onPress={handleSearch}
-                disabled={searching || sending || !secretCode.trim()}
-              >
-                {searching ? (
-                  <ActivityIndicator color="#FFFFFF" size="small" />
-                ) : (
-                  <Search size={20} color="#FFFFFF" />
-                )}
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* Owner profile card */}
-          {ownerProfile && (
-            <View style={styles.ownerCard}>
-              <View style={styles.ownerInfo}>
-                {ownerProfile.avatar_url ? (
-                  <Image
-                    source={{ uri: ownerProfile.avatar_url }}
-                    style={styles.ownerAvatar}
-                  />
-                ) : (
-                  <View style={styles.ownerAvatarPlaceholder}>
-                    <User size={24} color={theme.textTertiary} />
-                  </View>
-                )}
-                <View>
-                  <Text style={styles.ownerName}>{ownerName}</Text>
-                  <Text style={styles.ownerBooksCount}>
-                    {availableBooks.length} livre{availableBooks.length !== 1 ? 's' : ''} disponible{availableBooks.length !== 1 ? 's' : ''}
-                  </Text>
-                </View>
-              </View>
-            </View>
-          )}
-
-          {/* Step 2: Select a book */}
-          {searchDone && ownerProfile && (
+            {/* Step 1: Search by secret code */}
             <View style={styles.section}>
-              <Text style={styles.sectionTitle}>2. Choisir un livre</Text>
-              {availableBooks.length === 0 ? (
-                <View style={styles.emptyState}>
-                  <BookOpen size={40} color={theme.textTertiary} />
-                  <Text style={styles.emptyText}>
-                    Aucun livre disponible chez cet utilisateur
-                  </Text>
-                </View>
-              ) : (
-                <FlatList
-                  data={availableBooks}
-                  renderItem={renderBookItem}
-                  keyExtractor={(item) => item.id}
-                  scrollEnabled={false}
-                  contentContainerStyle={styles.booksList}
-                />
-              )}
-            </View>
-          )}
-
-          {/* Step 3: Message + submit */}
-          {selectedBookId && (
-            <View style={styles.section}>
-              <Text style={styles.sectionTitle}>3. Envoyer la demande</Text>
-              <View style={styles.inputGroup}>
-                <Text style={styles.label}>Message (optionnel)</Text>
+              <Text style={styles.sectionTitle}>1. Trouver un utilisateur</Text>
+              <Text style={styles.sectionSubtitle}>
+                Entrez le code secret de l'utilisateur pour voir ses livres
+                disponibles
+              </Text>
+              <View style={styles.searchRow}>
                 <TextInput
-                  style={[styles.input, styles.textArea]}
-                  placeholder="Ajoutez un message pour le propriétaire..."
+                  style={[styles.input, styles.searchInput]}
+                  placeholder="Code secret (ex: AB12C)"
                   placeholderTextColor={theme.textTertiary}
-                  value={message}
-                  onChangeText={setMessage}
-                  multiline
-                  numberOfLines={3}
-                  textAlignVertical="top"
-                  editable={!sending}
+                  value={secretCode}
+                  onChangeText={setSecretCode}
+                  autoCapitalize="characters"
+                  maxLength={10}
+                  editable={!searching && !sending}
                 />
+                <TouchableOpacity
+                  style={[
+                    styles.searchButton,
+                    searching && styles.searchButtonDisabled,
+                  ]}
+                  onPress={handleSearch}
+                  disabled={searching || sending || !secretCode.trim()}
+                >
+                  {searching ? (
+                    <ActivityIndicator color="#FFFFFF" size="small" />
+                  ) : (
+                    <Search size={20} color="#FFFFFF" />
+                  )}
+                </TouchableOpacity>
               </View>
-
-              <TouchableOpacity
-                style={[styles.submitButton, sending && styles.submitButtonDisabled]}
-                onPress={handleSendRequest}
-                disabled={sending}
-              >
-                {sending ? (
-                  <ActivityIndicator color="#FFFFFF" />
-                ) : (
-                  <View style={styles.submitContent}>
-                    <Send size={18} color="#FFFFFF" />
-                    <Text style={styles.submitButtonText}>Envoyer la demande</Text>
-                  </View>
-                )}
-              </TouchableOpacity>
             </View>
-          )}
+
+            {/* Owner profile card */}
+            {ownerProfile && (
+              <View style={styles.ownerCard}>
+                <View style={styles.ownerInfo}>
+                  {ownerProfile.avatar_url ? (
+                    <Image
+                      source={{ uri: ownerProfile.avatar_url }}
+                      style={styles.ownerAvatar}
+                    />
+                  ) : (
+                    <View style={styles.ownerAvatarPlaceholder}>
+                      <User size={24} color={theme.textTertiary} />
+                    </View>
+                  )}
+                  <View>
+                    <Text style={styles.ownerName}>{ownerName}</Text>
+                    <Text style={styles.ownerBooksCount}>
+                      {availableBooks.length} livre
+                      {availableBooks.length !== 1 ? 's' : ''} disponible
+                      {availableBooks.length !== 1 ? 's' : ''}
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            )}
+
+            {/* Step 2: Select a book */}
+            {searchDone && ownerProfile && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>2. Choisir un livre</Text>
+                {availableBooks.length === 0 ? (
+                  <View style={styles.emptyState}>
+                    <BookOpen size={40} color={theme.textTertiary} />
+                    <Text style={styles.emptyText}>
+                      Aucun livre disponible chez cet utilisateur
+                    </Text>
+                  </View>
+                ) : (
+                  <FlatList
+                    data={availableBooks}
+                    renderItem={renderBookItem}
+                    keyExtractor={(item) => item.id}
+                    scrollEnabled={false}
+                    contentContainerStyle={styles.booksList}
+                  />
+                )}
+              </View>
+            )}
+
+            {/* Step 3: Message + submit */}
+            {selectedBookId && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>3. Envoyer la demande</Text>
+                <View style={styles.inputGroup}>
+                  <Text style={styles.label}>Message (optionnel)</Text>
+                  <TextInput
+                    style={[styles.input, styles.textArea]}
+                    placeholder="Ajoutez un message pour le propriétaire..."
+                    placeholderTextColor={theme.textTertiary}
+                    value={message}
+                    onChangeText={setMessage}
+                    multiline
+                    numberOfLines={3}
+                    textAlignVertical="top"
+                    editable={!sending}
+                  />
+                </View>
+
+                <TouchableOpacity
+                  style={[
+                    styles.submitButton,
+                    sending && styles.submitButtonDisabled,
+                  ]}
+                  onPress={handleSendRequest}
+                  disabled={sending}
+                >
+                  {sending ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <View style={styles.submitContent}>
+                      <Send size={18} color="#FFFFFF" />
+                      <Text style={styles.submitButtonText}>
+                        Envoyer la demande
+                      </Text>
+                    </View>
+                  )}
+                </TouchableOpacity>
+              </View>
+            )}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -563,4 +593,3 @@ const createStyles = (theme: typeof lightTheme) =>
       fontWeight: '600',
     },
   });
-

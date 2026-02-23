@@ -87,7 +87,11 @@ export default function AddBorrowerScreen() {
           </View>
 
           {/* ── Form ── */}
-          <BorrowerForm theme={theme} loading={loading} onSubmit={handleSubmit} />
+          <BorrowerForm
+            theme={theme}
+            loading={loading}
+            onSubmit={handleSubmit}
+          />
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

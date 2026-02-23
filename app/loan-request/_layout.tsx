@@ -7,4 +7,3 @@ export default function LoanRequestLayout() {
     </Stack>
   );
 }
-

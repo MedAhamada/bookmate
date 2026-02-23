@@ -105,9 +105,21 @@ const READING_STATUS_CONFIG: {
   label: string;
   icon: (color: string) => React.ReactNode;
 }[] = [
-  { value: 'to_read', label: 'À lire',   icon: (c) => <BookMarked size={13} color={c} /> },
-  { value: 'reading', label: 'En cours', icon: (c) => <BookOpen   size={13} color={c} /> },
-  { value: 'read',    label: 'Lu',        icon: (c) => <BookCheck  size={13} color={c} /> },
+  {
+    value: 'to_read',
+    label: 'À lire',
+    icon: (c) => <BookMarked size={13} color={c} />,
+  },
+  {
+    value: 'reading',
+    label: 'En cours',
+    icon: (c) => <BookOpen size={13} color={c} />,
+  },
+  {
+    value: 'read',
+    label: 'Lu',
+    icon: (c) => <BookCheck size={13} color={c} />,
+  },
 ];
 
 // ─── Composant principal ──────────────────────────────────────────────────────
@@ -152,10 +164,29 @@ export function LibraryFilterBar({
   const StatusSection = () => (
     <View style={styles.sectionRow}>
       <Text style={styles.sectionLabel}>Statut</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
-        <FilterChip active={filterStatus === 'all'}       label={`Tous (${totalCount})`}        onPress={() => onFilterStatusChange('all')}       styles={styles} />
-        <FilterChip active={filterStatus === 'available'} label={`Disponible (${availableCount})`} onPress={() => onFilterStatusChange('available')} styles={styles} />
-        <FilterChip active={filterStatus === 'borrowed'}  label={`Emprunté (${borrowedCount})`}  onPress={() => onFilterStatusChange('borrowed')}  styles={styles} />
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chipsRow}
+      >
+        <FilterChip
+          active={filterStatus === 'all'}
+          label={`Tous (${totalCount})`}
+          onPress={() => onFilterStatusChange('all')}
+          styles={styles}
+        />
+        <FilterChip
+          active={filterStatus === 'available'}
+          label={`Disponible (${availableCount})`}
+          onPress={() => onFilterStatusChange('available')}
+          styles={styles}
+        />
+        <FilterChip
+          active={filterStatus === 'borrowed'}
+          label={`Emprunté (${borrowedCount})`}
+          onPress={() => onFilterStatusChange('borrowed')}
+          styles={styles}
+        />
       </ScrollView>
     </View>
   );
@@ -164,12 +195,25 @@ export function LibraryFilterBar({
   const ReadingStatusSection = () => (
     <View style={styles.sectionRow}>
       <Text style={styles.sectionLabel}>Lecture</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipsRow}>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chipsRow}
+      >
         <FilterChip
           active={filterReadingStatus === 'all'}
           label="Tous"
           onPress={() => onFilterReadingStatusChange('all')}
-          icon={<BookCopy size={13} color={filterReadingStatus === 'all' ? theme.primary : theme.textSecondary} />}
+          icon={
+            <BookCopy
+              size={13}
+              color={
+                filterReadingStatus === 'all'
+                  ? theme.primary
+                  : theme.textSecondary
+              }
+            />
+          }
           styles={styles}
         />
         {READING_STATUS_CONFIG.map(({ value, label, icon }) => {
@@ -269,9 +313,15 @@ export function LibraryFilterBar({
           <AuthorSection />
 
           {activeFilterCount > 0 && (
-            <TouchableOpacity style={styles.resetButton} onPress={onReset} activeOpacity={0.7}>
+            <TouchableOpacity
+              style={styles.resetButton}
+              onPress={onReset}
+              activeOpacity={0.7}
+            >
               <RotateCcw size={14} color={theme.error} />
-              <Text style={styles.resetText}>Réinitialiser les filtres ({activeFilterCount})</Text>
+              <Text style={styles.resetText}>
+                Réinitialiser les filtres ({activeFilterCount})
+              </Text>
             </TouchableOpacity>
           )}
         </View>
@@ -424,4 +474,3 @@ const createStyles = (theme: typeof lightTheme) =>
       fontWeight: '600' as const,
     },
   });
-

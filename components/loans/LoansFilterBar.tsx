@@ -1,9 +1,19 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, StyleProp } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  StyleProp,
+} from 'react-native';
 import { Inbox, Send } from 'lucide-react-native';
 import { lightTheme } from '@/constants/theme';
 import { MainTab, LoanFilter, RequestSubTab } from '@/types/loans';
-import { LoanWithDetails, Borrowing, LoanRequestWithDetails } from '@/types/database';
+import {
+  LoanWithDetails,
+  Borrowing,
+  LoanRequestWithDetails,
+} from '@/types/database';
 
 type Props = {
   mainTab: MainTab;
@@ -59,11 +69,26 @@ export function LoansFilterBar({
       >
         <View style={styles.filterContent}>
           {icon}
-          <Text style={[styles.filterButtonText, isActive ? styles.filterButtonTextActive : null]}>
+          <Text
+            style={[
+              styles.filterButtonText,
+              isActive ? styles.filterButtonTextActive : null,
+            ]}
+          >
             {label}
           </Text>
-          <View style={[styles.filterCount, isActive ? styles.filterCountActive : null]}>
-            <Text style={[styles.filterCountText, isActive ? styles.filterCountTextActive : null]}>
+          <View
+            style={[
+              styles.filterCount,
+              isActive ? styles.filterCountActive : null,
+            ]}
+          >
+            <Text
+              style={[
+                styles.filterCountText,
+                isActive ? styles.filterCountTextActive : null,
+              ]}
+            >
               {count}
             </Text>
           </View>
@@ -75,9 +100,27 @@ export function LoansFilterBar({
   if (mainTab === 'lent') {
     return (
       <View style={styles.filterContainer}>
-        <FilterChip value="active" label="En cours" count={loans.filter((l) => l.status === 'active').length} current={loanFilter} onPress={() => setLoanFilter('active')} />
-        <FilterChip value="returned" label="Retournés" count={loans.filter((l) => l.status === 'returned').length} current={loanFilter} onPress={() => setLoanFilter('returned')} />
-        <FilterChip value="all" label="Tous" count={loans.length} current={loanFilter} onPress={() => setLoanFilter('all')} />
+        <FilterChip
+          value="active"
+          label="En cours"
+          count={loans.filter((l) => l.status === 'active').length}
+          current={loanFilter}
+          onPress={() => setLoanFilter('active')}
+        />
+        <FilterChip
+          value="returned"
+          label="Retournés"
+          count={loans.filter((l) => l.status === 'returned').length}
+          current={loanFilter}
+          onPress={() => setLoanFilter('returned')}
+        />
+        <FilterChip
+          value="all"
+          label="Tous"
+          count={loans.length}
+          current={loanFilter}
+          onPress={() => setLoanFilter('all')}
+        />
       </View>
     );
   }
@@ -85,14 +128,34 @@ export function LoansFilterBar({
   if (mainTab === 'borrowed') {
     return (
       <View style={styles.filterContainer}>
-        <FilterChip value="active" label="En cours" count={borrowings.filter((b) => b.status === 'active').length} current={borrowingFilter} onPress={() => setBorrowingFilter('active')} />
-        <FilterChip value="returned" label="Rendus" count={borrowings.filter((b) => b.status === 'returned').length} current={borrowingFilter} onPress={() => setBorrowingFilter('returned')} />
-        <FilterChip value="all" label="Tous" count={borrowings.length} current={borrowingFilter} onPress={() => setBorrowingFilter('all')} />
+        <FilterChip
+          value="active"
+          label="En cours"
+          count={borrowings.filter((b) => b.status === 'active').length}
+          current={borrowingFilter}
+          onPress={() => setBorrowingFilter('active')}
+        />
+        <FilterChip
+          value="returned"
+          label="Rendus"
+          count={borrowings.filter((b) => b.status === 'returned').length}
+          current={borrowingFilter}
+          onPress={() => setBorrowingFilter('returned')}
+        />
+        <FilterChip
+          value="all"
+          label="Tous"
+          count={borrowings.length}
+          current={borrowingFilter}
+          onPress={() => setBorrowingFilter('all')}
+        />
       </View>
     );
   }
 
-  const receivedPendingCount = receivedRequests.filter((r) => r.status === 'pending').length;
+  const receivedPendingCount = receivedRequests.filter(
+    (r) => r.status === 'pending',
+  ).length;
   return (
     <View style={styles.filterContainer}>
       <FilterChip
@@ -101,7 +164,14 @@ export function LoansFilterBar({
         count={receivedRequests.length}
         current={requestSubTab}
         onPress={() => setRequestSubTab('received')}
-        icon={<Inbox size={14} color={requestSubTab === 'received' ? theme.primary : theme.textSecondary} />}
+        icon={
+          <Inbox
+            size={14}
+            color={
+              requestSubTab === 'received' ? theme.primary : theme.textSecondary
+            }
+          />
+        }
       />
       {receivedPendingCount > 0 && requestSubTab !== 'received' && (
         <View style={styles.miniDot} />
@@ -112,7 +182,14 @@ export function LoansFilterBar({
         count={sentRequests.length}
         current={requestSubTab}
         onPress={() => setRequestSubTab('sent')}
-        icon={<Send size={14} color={requestSubTab === 'sent' ? theme.primary : theme.textSecondary} />}
+        icon={
+          <Send
+            size={14}
+            color={
+              requestSubTab === 'sent' ? theme.primary : theme.textSecondary
+            }
+          />
+        }
       />
     </View>
   );

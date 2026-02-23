@@ -1,5 +1,11 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Platform,
+} from 'react-native';
 import { Calendar, User, Check, X, Send } from 'lucide-react-native';
 import { lightTheme } from '@/constants/theme';
 import { LoanRequestWithDetails } from '@/types/database';
@@ -19,7 +25,12 @@ type ReceivedProps = {
   theme: typeof lightTheme;
 };
 
-export function ReceivedRequestCard({ item, onAccept, onReject, theme }: ReceivedProps) {
+export function ReceivedRequestCard({
+  item,
+  onAccept,
+  onReject,
+  theme,
+}: ReceivedProps) {
   const styles: Record<string, any> = createStyles(theme);
 
   const requesterName = item.requester_profile
@@ -29,8 +40,16 @@ export function ReceivedRequestCard({ item, onAccept, onReject, theme }: Receive
     : 'Utilisateur';
 
   const statusConfig = {
-    pending: { label: 'En attente', color: theme.warning, bg: theme.warning + '20' },
-    accepted: { label: 'Acceptée', color: theme.success, bg: theme.success + '20' },
+    pending: {
+      label: 'En attente',
+      color: theme.warning,
+      bg: theme.warning + '20',
+    },
+    accepted: {
+      label: 'Acceptée',
+      color: theme.success,
+      bg: theme.success + '20',
+    },
     rejected: { label: 'Refusée', color: theme.error, bg: theme.error + '20' },
   }[item.status];
 
@@ -41,7 +60,9 @@ export function ReceivedRequestCard({ item, onAccept, onReject, theme }: Receive
           <Text style={styles.cardTitle} numberOfLines={1}>
             {item.book?.title || 'Livre inconnu'}
           </Text>
-          <View style={[styles.statusBadge, { backgroundColor: statusConfig.bg }]}>
+          <View
+            style={[styles.statusBadge, { backgroundColor: statusConfig.bg }]}
+          >
             <Text style={[styles.statusText, { color: statusConfig.color }]}>
               {statusConfig.label}
             </Text>
@@ -94,11 +115,25 @@ type SentProps = {
 export function SentRequestCard({ item, theme }: SentProps) {
   const styles: Record<string, any> = createStyles(theme);
 
-  const statusConfig = ({
-    pending: { label: 'En attente', color: theme.warning, bg: theme.warning + '20' },
-    accepted: { label: 'Acceptée', color: theme.success, bg: theme.success + '20' },
-    rejected: { label: 'Refusée', color: theme.error, bg: theme.error + '20' },
-  } as Record<string, { label: string; color: string; bg: string }>)[item.status] || {
+  const statusConfig = (
+    {
+      pending: {
+        label: 'En attente',
+        color: theme.warning,
+        bg: theme.warning + '20',
+      },
+      accepted: {
+        label: 'Acceptée',
+        color: theme.success,
+        bg: theme.success + '20',
+      },
+      rejected: {
+        label: 'Refusée',
+        color: theme.error,
+        bg: theme.error + '20',
+      },
+    } as Record<string, { label: string; color: string; bg: string }>
+  )[item.status] || {
     label: item.status,
     color: theme.textSecondary,
     bg: theme.surface,
@@ -111,7 +146,9 @@ export function SentRequestCard({ item, theme }: SentProps) {
           <Text style={styles.cardTitle} numberOfLines={1}>
             {item.book?.title || 'Livre inconnu'}
           </Text>
-          <View style={[styles.statusBadge, { backgroundColor: statusConfig.bg }]}>
+          <View
+            style={[styles.statusBadge, { backgroundColor: statusConfig.bg }]}
+          >
             <Text style={[styles.statusText, { color: statusConfig.color }]}>
               {statusConfig.label}
             </Text>
@@ -121,7 +158,9 @@ export function SentRequestCard({ item, theme }: SentProps) {
       <View style={styles.cardInfo}>
         <View style={styles.infoRow}>
           <Send size={16} color={theme.textSecondary} />
-          <Text style={styles.infoText}>Envoyée le {formatDate(item.created_at)}</Text>
+          <Text style={styles.infoText}>
+            Envoyée le {formatDate(item.created_at)}
+          </Text>
         </View>
         {item.message && (
           <View style={styles.messageContainer}>
@@ -156,7 +195,12 @@ const createStyles = (theme: typeof lightTheme) =>
       alignItems: 'flex-start',
       gap: 8,
     },
-    cardTitle: { flex: 1, fontSize: 16, fontWeight: '600' as const, color: theme.text },
+    cardTitle: {
+      flex: 1,
+      fontSize: 16,
+      fontWeight: '600' as const,
+      color: theme.text,
+    },
     statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
     statusText: { fontSize: 12, fontWeight: '600' as const },
     cardInfo: { gap: 8, marginBottom: 12 },
@@ -186,5 +230,9 @@ const createStyles = (theme: typeof lightTheme) =>
     },
     acceptButton: { backgroundColor: theme.success },
     rejectButton: { backgroundColor: theme.error },
-    requestActionText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' as const },
+    requestActionText: {
+      color: '#FFFFFF',
+      fontSize: 14,
+      fontWeight: '600' as const,
+    },
   });

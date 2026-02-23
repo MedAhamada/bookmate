@@ -1,5 +1,11 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Platform,
+} from 'react-native';
 import { Calendar, User, ArrowLeft } from 'lucide-react-native';
 import { lightTheme } from '@/constants/theme';
 import { LoanWithDetails } from '@/types/database';
@@ -22,9 +28,17 @@ export function LoanCard({ item, isOverdue, onMarkReturned, theme }: Props) {
     });
 
   const statusColor =
-    item.status === 'returned' ? theme.success : isOverdue ? theme.error : theme.warning;
+    item.status === 'returned'
+      ? theme.success
+      : isOverdue
+        ? theme.error
+        : theme.warning;
   const statusLabel =
-    item.status === 'returned' ? 'Retourné' : isOverdue ? 'En retard' : 'En cours';
+    item.status === 'returned'
+      ? 'Retourné'
+      : isOverdue
+        ? 'En retard'
+        : 'En cours';
 
   return (
     <View style={styles.card}>
@@ -33,8 +47,15 @@ export function LoanCard({ item, isOverdue, onMarkReturned, theme }: Props) {
           <Text style={styles.cardTitle} numberOfLines={1}>
             {item.book.title}
           </Text>
-          <View style={[styles.statusBadge, { backgroundColor: statusColor + '20' }]}>
-            <Text style={[styles.statusText, { color: statusColor }]}>{statusLabel}</Text>
+          <View
+            style={[
+              styles.statusBadge,
+              { backgroundColor: statusColor + '20' },
+            ]}
+          >
+            <Text style={[styles.statusText, { color: statusColor }]}>
+              {statusLabel}
+            </Text>
           </View>
         </View>
       </View>
@@ -45,11 +66,15 @@ export function LoanCard({ item, isOverdue, onMarkReturned, theme }: Props) {
         </View>
         <View style={styles.infoRow}>
           <Calendar size={16} color={theme.textSecondary} />
-          <Text style={styles.infoText}>Prêté le {formatDate(item.loan_date)}</Text>
+          <Text style={styles.infoText}>
+            Prêté le {formatDate(item.loan_date)}
+          </Text>
         </View>
         <View style={styles.infoRow}>
           <ArrowLeft size={16} color={theme.textSecondary} />
-          <Text style={[styles.infoText, isOverdue ? styles.overdueText : null]}>
+          <Text
+            style={[styles.infoText, isOverdue ? styles.overdueText : null]}
+          >
             Retour prévu : {formatDate(item.expected_return_date)}
           </Text>
         </View>
@@ -113,5 +138,9 @@ const createStyles = (theme: typeof lightTheme) =>
       borderRadius: 10,
       alignItems: 'center',
     },
-    actionButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' as const },
+    actionButtonText: {
+      color: '#FFFFFF',
+      fontSize: 14,
+      fontWeight: '600' as const,
+    },
   });

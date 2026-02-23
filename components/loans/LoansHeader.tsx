@@ -1,6 +1,21 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Platform, StyleProp } from 'react-native';
-import { ArrowUpRight, ArrowDownLeft, Bell, Plus, BookMarked, BookUp, Send } from 'lucide-react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Platform,
+  StyleProp,
+} from 'react-native';
+import {
+  ArrowUpRight,
+  ArrowDownLeft,
+  Bell,
+  Plus,
+  BookMarked,
+  BookUp,
+  Send,
+} from 'lucide-react-native';
 import { lightTheme } from '@/constants/theme';
 import { MainTab } from '@/types/loans';
 import ActionMenuBottomSheet from '@/components/ActionMenuBottomSheet';
@@ -15,25 +30,50 @@ type Props = {
   theme: typeof lightTheme;
 };
 
-export function LoansHeader({ mainTab, setMainTab, pendingCount, onAddLoan, onAddBorrowing, onAddRequest, theme }: Props) {
+export function LoansHeader({
+  mainTab,
+  setMainTab,
+  pendingCount,
+  onAddLoan,
+  onAddBorrowing,
+  onAddRequest,
+  theme,
+}: Props) {
   const styles: StyleProp<any> = createStyles(theme);
   const [sheetVisible, setSheetVisible] = useState(false);
 
-  const tabs: { key: MainTab; label: string; icon: (active: boolean) => React.ReactNode; count?: number }[] = [
+  const tabs: {
+    key: MainTab;
+    label: string;
+    icon: (active: boolean) => React.ReactNode;
+    count?: number;
+  }[] = [
     {
       key: 'lent',
       label: 'Prêtés',
-      icon: (active) => <ArrowUpRight size={18} color={active ? theme.primary : theme.textTertiary} />,
+      icon: (active) => (
+        <ArrowUpRight
+          size={18}
+          color={active ? theme.primary : theme.textTertiary}
+        />
+      ),
     },
     {
       key: 'borrowed',
       label: 'Empruntés',
-      icon: (active) => <ArrowDownLeft size={18} color={active ? theme.primary : theme.textTertiary} />,
+      icon: (active) => (
+        <ArrowDownLeft
+          size={18}
+          color={active ? theme.primary : theme.textTertiary}
+        />
+      ),
     },
     {
       key: 'requests',
       label: 'Demandes',
-      icon: (active) => <Bell size={18} color={active ? theme.primary : theme.textTertiary} />,
+      icon: (active) => (
+        <Bell size={18} color={active ? theme.primary : theme.textTertiary} />
+      ),
       count: pendingCount,
     },
   ];
@@ -67,7 +107,10 @@ export function LoansHeader({ mainTab, setMainTab, pendingCount, onAddLoan, onAd
       <View>
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Mes Prêts</Text>
-          <TouchableOpacity style={styles.addButton} onPress={() => setSheetVisible(true)}>
+          <TouchableOpacity
+            style={styles.addButton}
+            onPress={() => setSheetVisible(true)}
+          >
             <Plus size={24} color="#FFFFFF" />
           </TouchableOpacity>
         </View>
@@ -83,7 +126,12 @@ export function LoansHeader({ mainTab, setMainTab, pendingCount, onAddLoan, onAd
               >
                 <View style={styles.mainTabInner}>
                   {tab.icon(isActive)}
-                  <Text style={[styles.mainTabText, isActive ? styles.mainTabTextActive : null]}>
+                  <Text
+                    style={[
+                      styles.mainTabText,
+                      isActive ? styles.mainTabTextActive : null,
+                    ]}
+                  >
                     {tab.label}
                   </Text>
                   {(tab.count ?? 0) > 0 && (
@@ -92,7 +140,12 @@ export function LoansHeader({ mainTab, setMainTab, pendingCount, onAddLoan, onAd
                     </View>
                   )}
                 </View>
-                <View style={[styles.mainTabUnderline, isActive ? styles.mainTabUnderlineActive : null]} />
+                <View
+                  style={[
+                    styles.mainTabUnderline,
+                    isActive ? styles.mainTabUnderlineActive : null,
+                  ]}
+                />
               </TouchableOpacity>
             );
           })}
@@ -191,4 +244,3 @@ const createStyles = (theme: typeof lightTheme) =>
       fontWeight: 'bold' as const,
     },
   });
-

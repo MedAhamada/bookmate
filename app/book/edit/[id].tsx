@@ -140,7 +140,9 @@ export default function EditBookScreen() {
             <PenLine size={32} color="rgba(255,255,255,0.9)" />
           </View>
           <Text style={styles.heroTitle}>Modifier le livre</Text>
-          <Text style={styles.heroSubtitle}>Mettez à jour les informations</Text>
+          <Text style={styles.heroSubtitle}>
+            Mettez à jour les informations
+          </Text>
         </View>
 
         <ScrollView

@@ -20,7 +20,10 @@ import { LoansHeader } from '@/components/loans/LoansHeader';
 import { LoansFilterBar } from '@/components/loans/LoansFilterBar';
 import { LoanCard } from '@/components/loans/LoanCard';
 import { BorrowingCard } from '@/components/loans/BorrowingCard';
-import { ReceivedRequestCard, SentRequestCard } from '@/components/loans/RequestCards';
+import {
+  ReceivedRequestCard,
+  SentRequestCard,
+} from '@/components/loans/RequestCards';
 
 export default function LoansScreen() {
   const { colorScheme } = useAuth();
@@ -31,20 +34,41 @@ export default function LoansScreen() {
   const [requestSubTab, setRequestSubTab] = useState<RequestSubTab>('received');
 
   const {
-    loans, loanFilter, setLoanFilter, loadingLoans,
-    getFilteredLoans, isLoanOverdue, markLoanAsReturned,
-    borrowings, borrowingFilter, setBorrowingFilter, loadingBorrowings,
-    getFilteredBorrowings, isBorrowingOverdue, markBorrowingReturned,
-    receivedRequests, sentRequests, loadingRequests, pendingCount,
-    handleAcceptRequest, handleRejectRequest,
-    refreshing, onRefresh,
+    loans,
+    loanFilter,
+    setLoanFilter,
+    loadingLoans,
+    getFilteredLoans,
+    isLoanOverdue,
+    markLoanAsReturned,
+    borrowings,
+    borrowingFilter,
+    setBorrowingFilter,
+    loadingBorrowings,
+    getFilteredBorrowings,
+    isBorrowingOverdue,
+    markBorrowingReturned,
+    receivedRequests,
+    sentRequests,
+    loadingRequests,
+    pendingCount,
+    handleAcceptRequest,
+    handleRejectRequest,
+    refreshing,
+    onRefresh,
   } = useLoansData();
 
   const styles: StyleProp<any> = createStyles(theme);
 
-  function handleAddLoan() { router.push('/loan/add'); }
-  function handleAddBorrowing() { router.push('/borrowing/add'); }
-  function handleAddRequest() { router.push('/loan-request/add'); }
+  function handleAddLoan() {
+    router.push('/loan/add');
+  }
+  function handleAddBorrowing() {
+    router.push('/borrowing/add');
+  }
+  function handleAddRequest() {
+    router.push('/loan-request/add');
+  }
 
   const isLoading =
     (mainTab === 'lent' && loadingLoans) ||
@@ -75,11 +99,19 @@ export default function LoansScreen() {
             />
           )}
           ListEmptyComponent={renderEmptyState(
-            loanFilter === 'active' ? "Vous n'avez aucun prêt en cours"
-            : loanFilter === 'returned' ? "Aucun livre n'a été retourné"
-            : 'Commencez par prêter des livres'
+            loanFilter === 'active'
+              ? "Vous n'avez aucun prêt en cours"
+              : loanFilter === 'returned'
+                ? "Aucun livre n'a été retourné"
+                : 'Commencez par prêter des livres',
           )}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.primary} />}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={theme.primary}
+            />
+          }
         />
       );
     }
@@ -99,11 +131,19 @@ export default function LoansScreen() {
             />
           )}
           ListEmptyComponent={renderEmptyState(
-            borrowingFilter === 'active' ? "Vous n'avez aucun emprunt en cours"
-            : borrowingFilter === 'returned' ? "Aucun livre n'a été rendu"
-            : "Commencez par enregistrer un emprunt"
+            borrowingFilter === 'active'
+              ? "Vous n'avez aucun emprunt en cours"
+              : borrowingFilter === 'returned'
+                ? "Aucun livre n'a été rendu"
+                : 'Commencez par enregistrer un emprunt',
           )}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.primary} />}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={theme.primary}
+            />
+          }
         />
       );
     }
@@ -123,7 +163,13 @@ export default function LoansScreen() {
             />
           )}
           ListEmptyComponent={renderEmptyState('Aucune demande de prêt reçue')}
-          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.primary} />}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={theme.primary}
+            />
+          }
         />
       );
     }
@@ -134,8 +180,16 @@ export default function LoansScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContent}
         renderItem={({ item }) => <SentRequestCard item={item} theme={theme} />}
-        ListEmptyComponent={renderEmptyState("Vous n'avez envoyé aucune demande de prêt")}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.primary} />}
+        ListEmptyComponent={renderEmptyState(
+          "Vous n'avez envoyé aucune demande de prêt",
+        )}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={theme.primary}
+          />
+        }
       />
     );
   }

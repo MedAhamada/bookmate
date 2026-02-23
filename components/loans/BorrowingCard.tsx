@@ -1,5 +1,11 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Platform } from 'react-native';
+import {
+  View,
+  Text,
+  TouchableOpacity,
+  StyleSheet,
+  Platform,
+} from 'react-native';
 import { Calendar, User, ArrowLeft, BookOpen } from 'lucide-react-native';
 import { lightTheme } from '@/constants/theme';
 import { Borrowing } from '@/types/database';
@@ -11,7 +17,12 @@ type Props = {
   theme: typeof lightTheme;
 };
 
-export function BorrowingCard({ item, isOverdue, onMarkReturned, theme }: Props) {
+export function BorrowingCard({
+  item,
+  isOverdue,
+  onMarkReturned,
+  theme,
+}: Props) {
   const styles: Record<string, any> = createStyles(theme);
 
   const formatDate = (dateString: string) =>
@@ -22,7 +33,11 @@ export function BorrowingCard({ item, isOverdue, onMarkReturned, theme }: Props)
     });
 
   const statusColor =
-    item.status === 'returned' ? theme.success : isOverdue ? theme.error : theme.warning;
+    item.status === 'returned'
+      ? theme.success
+      : isOverdue
+        ? theme.error
+        : theme.warning;
   const statusLabel =
     item.status === 'returned' ? 'Rendu' : isOverdue ? 'En retard' : 'En cours';
 
@@ -33,8 +48,15 @@ export function BorrowingCard({ item, isOverdue, onMarkReturned, theme }: Props)
           <Text style={styles.cardTitle} numberOfLines={1}>
             {item.book_title}
           </Text>
-          <View style={[styles.statusBadge, { backgroundColor: statusColor + '20' }]}>
-            <Text style={[styles.statusText, { color: statusColor }]}>{statusLabel}</Text>
+          <View
+            style={[
+              styles.statusBadge,
+              { backgroundColor: statusColor + '20' },
+            ]}
+          >
+            <Text style={[styles.statusText, { color: statusColor }]}>
+              {statusLabel}
+            </Text>
           </View>
         </View>
       </View>
@@ -51,11 +73,15 @@ export function BorrowingCard({ item, isOverdue, onMarkReturned, theme }: Props)
         </View>
         <View style={styles.infoRow}>
           <Calendar size={16} color={theme.textSecondary} />
-          <Text style={styles.infoText}>Emprunté le {formatDate(item.borrow_date)}</Text>
+          <Text style={styles.infoText}>
+            Emprunté le {formatDate(item.borrow_date)}
+          </Text>
         </View>
         <View style={styles.infoRow}>
           <ArrowLeft size={16} color={theme.textSecondary} />
-          <Text style={[styles.infoText, isOverdue ? styles.overdueText : null]}>
+          <Text
+            style={[styles.infoText, isOverdue ? styles.overdueText : null]}
+          >
             Retour prévu : {formatDate(item.expected_return_date)}
           </Text>
         </View>
@@ -94,7 +120,12 @@ const createStyles = (theme: typeof lightTheme) =>
       alignItems: 'flex-start',
       gap: 8,
     },
-    cardTitle: { flex: 1, fontSize: 16, fontWeight: '600' as const, color: theme.text },
+    cardTitle: {
+      flex: 1,
+      fontSize: 16,
+      fontWeight: '600' as const,
+      color: theme.text,
+    },
     statusBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8 },
     statusText: { fontSize: 12, fontWeight: '600' as const },
     cardInfo: { gap: 8, marginBottom: 12 },
@@ -107,6 +138,9 @@ const createStyles = (theme: typeof lightTheme) =>
       borderRadius: 10,
       alignItems: 'center',
     },
-    actionButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' as const },
+    actionButtonText: {
+      color: '#FFFFFF',
+      fontSize: 14,
+      fontWeight: '600' as const,
+    },
   });
-

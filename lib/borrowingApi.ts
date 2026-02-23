@@ -60,4 +60,3 @@ export const deleteBorrowing = async (borrowingId: string) => {
 
   return { data, error };
 };
-

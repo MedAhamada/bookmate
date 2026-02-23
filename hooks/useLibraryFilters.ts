@@ -1,6 +1,10 @@
 import { useState, useRef, useCallback } from 'react';
 import { Book, BookStatus } from '@/types/database';
-import { ReadingStatus, BookProgressData, getBookLocalData } from '@/hooks/useBookLocalData';
+import {
+  ReadingStatus,
+  BookProgressData,
+  getBookLocalData,
+} from '@/hooks/useBookLocalData';
 
 export type LibraryFilterStatus = 'all' | BookStatus;
 export type LibraryFilterReadingStatus = 'all' | ReadingStatus;
@@ -48,9 +52,12 @@ export function useLibraryFilters() {
     setFilters((f) => ({ ...f, filterAuthor: v }));
   }, []);
 
-  const setFilterReadingStatus = useCallback((v: LibraryFilterReadingStatus) => {
-    setFilters((f) => ({ ...f, filterReadingStatus: v }));
-  }, []);
+  const setFilterReadingStatus = useCallback(
+    (v: LibraryFilterReadingStatus) => {
+      setFilters((f) => ({ ...f, filterReadingStatus: v }));
+    },
+    [],
+  );
 
   const resetAllFilters = useCallback(() => {
     setFilters(DEFAULT_FILTERS);
@@ -162,4 +169,3 @@ export function useLibraryFilters() {
     invalidateCache,
   };
 }
-

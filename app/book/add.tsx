@@ -21,7 +21,10 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import BookForm from '@/components/BookForm';
 
-if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
+if (
+  Platform.OS === 'android' &&
+  UIManager.setLayoutAnimationEnabledExperimental
+) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
@@ -147,12 +150,19 @@ export default function AddBookScreen() {
               onPress={() => router.push('/book/scan')}
               activeOpacity={0.85}
             >
-              <View style={[styles.scanIconBg, { backgroundColor: theme.primary + '18' }]}>
+              <View
+                style={[
+                  styles.scanIconBg,
+                  { backgroundColor: theme.primary + '18' },
+                ]}
+              >
                 <Scan size={26} color={theme.primary} />
               </View>
               <View style={styles.scanCardText}>
                 <Text style={styles.scanCardTitle}>Scanner ISBN</Text>
-                <Text style={styles.scanCardSubtitle}>Remplissage automatique</Text>
+                <Text style={styles.scanCardSubtitle}>
+                  Remplissage automatique
+                </Text>
               </View>
             </TouchableOpacity>
 
@@ -161,7 +171,12 @@ export default function AddBookScreen() {
               onPress={() => router.push('/book/smart-import')}
               activeOpacity={0.85}
             >
-              <View style={[styles.scanIconBg, { backgroundColor: theme.secondary + '18' }]}>
+              <View
+                style={[
+                  styles.scanIconBg,
+                  { backgroundColor: theme.secondary + '18' },
+                ]}
+              >
                 <Sparkles size={26} color={theme.secondary} />
               </View>
               <View style={styles.scanCardText}>

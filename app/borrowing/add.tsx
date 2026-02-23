@@ -20,7 +20,11 @@ import { ArrowLeft, BookMarked } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
-import { formatDateDisplay, getDefaultReturnDate, parseDateYMD } from '@/util/date';
+import {
+  formatDateDisplay,
+  getDefaultReturnDate,
+  parseDateYMD,
+} from '@/util/date';
 
 function formatDateYMD(date: Date): string {
   const year = date.getFullYear();
@@ -40,9 +44,10 @@ export default function AddBorrowingScreen() {
   const [bookAuthor, setBookAuthor] = useState('');
   const [lenderName, setLenderName] = useState('');
   const defaultReturnDate = getDefaultReturnDate();
-  const [expectedReturnDate, setExpectedReturnDate] = useState(defaultReturnDate);
+  const [expectedReturnDate, setExpectedReturnDate] =
+    useState(defaultReturnDate);
   const [selectedReturnDate, setSelectedReturnDate] = useState(() =>
-    parseDateYMD(defaultReturnDate)
+    parseDateYMD(defaultReturnDate),
   );
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [notes, setNotes] = useState('');
@@ -123,7 +128,9 @@ export default function AddBorrowingScreen() {
               <BookMarked size={40} color="rgba(255,255,255,0.9)" />
             </View>
             <Text style={styles.heroTitle}>Nouvel emprunt</Text>
-            <Text style={styles.heroSubtitle}>Enregistrez un livre qu'on vous a prêté</Text>
+            <Text style={styles.heroSubtitle}>
+              Enregistrez un livre qu'on vous a prêté
+            </Text>
           </View>
 
           <View style={styles.form}>
@@ -138,11 +145,17 @@ export default function AddBorrowingScreen() {
                 value={bookTitle}
                 onChangeText={(text) => {
                   setBookTitle(text);
-                  if (errors.bookTitle) setErrors((prev: any) => ({ ...prev, bookTitle: undefined }));
+                  if (errors.bookTitle)
+                    setErrors((prev: any) => ({
+                      ...prev,
+                      bookTitle: undefined,
+                    }));
                 }}
                 editable={!loading}
               />
-              {errors.bookTitle && <Text style={styles.errorText}>{errors.bookTitle}</Text>}
+              {errors.bookTitle && (
+                <Text style={styles.errorText}>{errors.bookTitle}</Text>
+              )}
             </View>
 
             <View style={styles.inputGroup}>
@@ -168,11 +181,17 @@ export default function AddBorrowingScreen() {
                 value={lenderName}
                 onChangeText={(text) => {
                   setLenderName(text);
-                  if (errors.lenderName) setErrors((prev: any) => ({ ...prev, lenderName: undefined }));
+                  if (errors.lenderName)
+                    setErrors((prev: any) => ({
+                      ...prev,
+                      lenderName: undefined,
+                    }));
                 }}
                 editable={!loading}
               />
-              {errors.lenderName && <Text style={styles.errorText}>{errors.lenderName}</Text>}
+              {errors.lenderName && (
+                <Text style={styles.errorText}>{errors.lenderName}</Text>
+              )}
             </View>
 
             <View style={styles.inputGroup}>
@@ -180,7 +199,11 @@ export default function AddBorrowingScreen() {
                 Date de retour prévue <Text style={styles.required}>*</Text>
               </Text>
               <TouchableOpacity
-                style={[styles.input, styles.dateButton, errors.date && styles.inputError]}
+                style={[
+                  styles.input,
+                  styles.dateButton,
+                  errors.date && styles.inputError,
+                ]}
                 onPress={() => setShowDatePicker(true)}
                 disabled={loading}
               >
@@ -206,13 +229,19 @@ export default function AddBorrowingScreen() {
                     if (date) {
                       setSelectedReturnDate(date);
                       setExpectedReturnDate(formatDateYMD(date));
-                      if (errors.date) setErrors((prev: any) => ({ ...prev, date: undefined }));
+                      if (errors.date)
+                        setErrors((prev: any) => ({
+                          ...prev,
+                          date: undefined,
+                        }));
                     }
                   }}
                 />
               )}
               <Text style={styles.helperText}>Format: JJ/MM/AAAA</Text>
-              {errors.date && <Text style={styles.errorText}>{errors.date}</Text>}
+              {errors.date && (
+                <Text style={styles.errorText}>{errors.date}</Text>
+              )}
             </View>
 
             <View style={styles.inputGroup}>
@@ -231,14 +260,19 @@ export default function AddBorrowingScreen() {
             </View>
 
             <TouchableOpacity
-              style={[styles.submitButton, loading && styles.submitButtonDisabled]}
+              style={[
+                styles.submitButton,
+                loading && styles.submitButtonDisabled,
+              ]}
               onPress={handleSubmit}
               disabled={loading}
             >
               {loading ? (
                 <ActivityIndicator color="#FFFFFF" />
               ) : (
-                <Text style={styles.submitButtonText}>Enregistrer l'emprunt</Text>
+                <Text style={styles.submitButtonText}>
+                  Enregistrer l'emprunt
+                </Text>
               )}
             </TouchableOpacity>
           </View>
@@ -369,4 +403,3 @@ const createStyles = (theme: typeof lightTheme) =>
       fontWeight: '600',
     },
   });
-

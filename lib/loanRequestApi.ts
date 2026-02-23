@@ -13,15 +13,19 @@ import { createLoanWithBookUpdate } from '@/lib/loanApi';
  * Fetch loan requests received by the current user (as book owner)
  */
 export const findReceivedLoanRequests = async () => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return { data: null, error: new Error('Not authenticated') };
 
   const { data, error } = await supabase
     .from('loan_requests')
-    .select(`
+    .select(
+      `
       *,
       book:books(*)
-    `)
+    `,
+    )
     .eq('owner_id', user.id)
     .order('created_at', { ascending: false });
 
@@ -31,7 +35,9 @@ export const findReceivedLoanRequests = async () => {
   const requesterIds = [...new Set(data.map((r: any) => r.requester_id))];
   const { data: profiles, error: profilesError } = await supabase
     .from('profiles')
-    .select('user_id, first_name, last_name, avatar_url, karma_score, secret_code, created_at')
+    .select(
+      'user_id, first_name, last_name, avatar_url, karma_score, secret_code, created_at',
+    )
     .in('user_id', requesterIds);
 
   if (profilesError) return { data: null, error: profilesError };
@@ -51,15 +57,19 @@ export const findReceivedLoanRequests = async () => {
  * Fetch loan requests sent by the current user
  */
 export const findSentLoanRequests = async () => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return { data: null, error: new Error('Not authenticated') };
 
   const { data, error } = await supabase
     .from('loan_requests')
-    .select(`
+    .select(
+      `
       *,
       book:books(*)
-    `)
+    `,
+    )
     .eq('requester_id', user.id)
     .order('created_at', { ascending: false });
 
@@ -70,7 +80,9 @@ export const findSentLoanRequests = async () => {
  * Count pending received loan requests
  */
 export const countPendingReceivedRequests = async (): Promise<number> => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return 0;
 
   const { count, error } = await supabase
@@ -91,7 +103,9 @@ export const createLoanRequest = async (data: {
   book_id: string;
   message?: string;
 }) => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
   if (!user) return { data: null, error: new Error('Not authenticated') };
 
   const { data: result, error } = await supabase
@@ -124,7 +138,8 @@ export const acceptLoanRequest = async (requestId: string) => {
       .eq('id', requestId)
       .single();
 
-    if (fetchError || !request) throw fetchError || new Error('Request not found');
+    if (fetchError || !request)
+      throw fetchError || new Error('Request not found');
 
     // 2. Fetch requester profile to get name
     const { data: requesterProfile, error: profileError } = await supabase
@@ -135,10 +150,14 @@ export const acceptLoanRequest = async (requestId: string) => {
 
     if (profileError) throw profileError;
 
-    const profileData = requesterProfile as { first_name?: string; last_name?: string } | null;
-    const borrowerName = [profileData?.first_name, profileData?.last_name]
-      .filter(Boolean)
-      .join(' ') || 'Utilisateur inconnu';
+    const profileData = requesterProfile as {
+      first_name?: string;
+      last_name?: string;
+    } | null;
+    const borrowerName =
+      [profileData?.first_name, profileData?.last_name]
+        .filter(Boolean)
+        .join(' ') || 'Utilisateur inconnu';
 
     // 3. Update request status to accepted
     const { error: updateError } = await supabase
@@ -149,7 +168,9 @@ export const acceptLoanRequest = async (requestId: string) => {
     if (updateError) throw updateError;
 
     // 4. Auto-create a Borrower
-    const { data: { user } } = await supabase.auth.getUser();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
     if (!user) throw new Error('Not authenticated');
 
     const { data: borrower, error: borrowerError } = await createBorrower({
@@ -174,7 +195,7 @@ export const acceptLoanRequest = async (requestId: string) => {
         status: 'active',
         notes: `Demande de prêt acceptée de ${borrowerName}`,
       },
-      request.book_id
+      request.book_id,
     );
 
     if (loanError) throw loanError;
@@ -222,6 +243,13 @@ export const findProfileBySecretCode = async (code: string) => {
 
   // RPC returns an array, get first result
   const profile = Array.isArray(data) && data.length > 0 ? data[0] : null;
-  return { data: profile as { user_id: string; first_name: string; last_name: string; avatar_url: string } | null, error: null };
+  return {
+    data: profile as {
+      user_id: string;
+      first_name: string;
+      last_name: string;
+      avatar_url: string;
+    } | null,
+    error: null,
+  };
 };
-

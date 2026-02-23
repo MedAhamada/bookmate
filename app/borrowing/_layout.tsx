@@ -7,4 +7,3 @@ export default function BorrowingLayout() {
     </Stack>
   );
 }
-
