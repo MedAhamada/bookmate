@@ -71,6 +71,7 @@ export default function LibraryScreen() {
 
   const runFilters = useCallback(async () => {
     const result = await applyAllFilters(books);
+    console.log('result', result);
     setFilteredBooks(result);
   }, [applyAllFilters, books]);
 

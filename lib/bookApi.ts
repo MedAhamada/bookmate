@@ -3,7 +3,7 @@
  * BOOKS API FUNCTIONS
  * ==========================================
  */
-import { supabase } from '@/lib/supabase';
+import { apiClient } from '@/lib/apiClient';
 import { Book, BookLanguage } from '@/types/database';
 import * as ImagePicker from 'expo-image-picker';
 import { File } from 'expo-file-system';
@@ -159,27 +159,20 @@ export const fetchBookByISBN = async (
 };
 
 export const findBooks = async () => {
-  const { data, error } = await supabase
-    .from('books')
-    .select('*')
-    .order('added_date', { ascending: false });
+  const { data, error } = await apiClient.get<Book[]>('/books');
   return { data, error };
 };
 
 export const findBook = async (bookId: string) => {
-  const { data, error } = await supabase
-    .from('books')
-    .select('*')
-    .eq('id', bookId)
-    .maybeSingle();
+  const { data, error } = await apiClient.get<Book>(`/books/${bookId}`);
   return { data, error };
 };
 
 export const createBook = async (bookData: Partial<Book>) => {
-  const { data, error } = await supabase
-    .from('books')
-    .insert({ ...bookData })
-    .maybeSingle();
+  const { data, error } = await apiClient.post<Book>(
+    '/books',
+    bookData as Record<string, unknown>,
+  );
   return { data, error };
 };
 
@@ -189,20 +182,19 @@ export const updateBook = async (
   bookId: string,
   bookData: NullablePartial<Book>,
 ) => {
-  const { data, error } = await supabase
-    .from('books')
-    .update({ ...bookData })
-    .eq('id', bookId)
-    .maybeSingle();
+  const { data, error } = await apiClient.patch<Book>(
+    `/books/${bookId}`,
+    bookData as Record<string, unknown>,
+  );
   return { data, error };
 };
 
 /**
- * Pick an image from camera or gallery and upload it to Supabase Storage.
+ * Pick an image from camera or gallery and upload it via the REST API.
  * Returns the signed URL of the uploaded cover image.
  */
 export const pickAndUploadBookCover = async (
-  userId: string,
+  _userId: string,
   bookId: string,
   source: 'camera' | 'gallery',
 ): Promise<string | null> => {
@@ -243,31 +235,25 @@ export const pickAndUploadBookCover = async (
     const imageUri = result.assets[0].uri;
     const imageFile = new File(imageUri);
     const ext = imageFile.uri.split('.').pop() || 'jpg';
-    const fileName = `cover-${bookId}-${Date.now()}.${ext}`;
-    const filePath = `covers/${userId}/${bookId}/${fileName}`;
 
-    const fileArrayBuffer = await imageFile.arrayBuffer();
+    const formData = new FormData();
+    formData.append('file', {
+      uri: imageUri,
+      name: `cover-${bookId}-${Date.now()}.${ext}`,
+      type: imageFile.type || 'image/jpeg',
+    } as any);
 
-    // Upload to Supabase Storage
-    const { error } = await supabase.storage
-      .from('files')
-      .upload(filePath, fileArrayBuffer, {
-        cacheControl: '3600',
-        upsert: false,
-        contentType: imageFile.type || 'image/jpeg',
-      });
+    const { data, error } = await apiClient.post<{ url: string }>(
+      `/files/upload/book-cover/${bookId}`,
+      formData,
+    );
 
-    if (error) {
+    if (error || !data) {
       console.error('Error uploading book cover:', error);
       return null;
     }
 
-    // Get signed URL
-    const { data: urlData } = await supabase.storage
-      .from('files')
-      .createSignedUrl(filePath, 60 * 60 * 24 * 365); // URL valid for 1 year
-
-    return urlData ? urlData.signedUrl : null;
+    return data.url;
   } catch (e) {
     console.error('Error picking and uploading book cover:', e);
     return null;
@@ -275,11 +261,7 @@ export const pickAndUploadBookCover = async (
 };
 
 export const findAvailableBooks = async () => {
-  const { data, error } = await supabase
-    .from('books')
-    .select('*')
-    .eq('status', 'available')
-    .order('added_date', { ascending: false });
+  const { data, error } = await apiClient.get<Book[]>('/books/available');
   return { data, error };
 };
 
@@ -310,8 +292,6 @@ export const smartImport = async (
   },
 ): Promise<{ data?: SmartImportResult; error?: any }> => {
   try {
-    const base = process.env.API_BASE_URL || 'http://192.168.11.116';
-    const url = `${base}/book/smart-import`;
     const formData = new FormData();
     formData.append('isbn', isbn);
 
@@ -333,22 +313,19 @@ export const smartImport = async (
       } as any);
     }
 
-    const res = await fetch(url, {
-      method: 'POST',
-      body: formData,
-      // don't set Content-Type; let fetch/bridge set the multipart boundary
-    });
+    const { data, error } = await apiClient.post<SmartImportResult>(
+      '/books/smart-import',
+      formData,
+    );
 
-    if (!res.ok) {
-      const text = await res.text();
-      return { error: new Error(`Import failed: ${res.status} ${text}`) };
+    if (error) {
+      return { error: new Error(error.message) };
     }
 
-    const data = await res.json();
-    if (!data.found) {
+    if (!data?.found) {
       return {
         error: new Error(
-          `Book not found in OCR results: ${data.error?.message || 'Unknown error'}`,
+          `Book not found in OCR results: ${data?.error?.message || 'Unknown error'}`,
         ),
       };
     }
@@ -360,9 +337,8 @@ export const smartImport = async (
 };
 
 export const deleteBook = async (bookId: string) => {
-  const { data, error } = await supabase
-    .from('books')
-    .delete()
-    .eq('id', bookId);
+  const { data, error } = await apiClient.delete<{ message: string }>(
+    `/books/${bookId}`,
+  );
   return { data, error };
 };

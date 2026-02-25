@@ -1,0 +1,2413 @@
+openapi: 3.0.0
+info:
+  title: Bookmate API
+  description: API REST pour l'application Bookmate – gestion de bibliothèque personnelle et échanges de livres.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000/v1
+    description: Serveur de production
+
+tags:
+  - name: Authentification
+    description: Inscription, connexion, déconnexion, rafraîchissement de token
+  - name: Livres
+    description: Gestion des livres de l'utilisateur
+  - name: Emprunteurs
+    description: Gestion des emprunteurs (personnes à qui l'utilisateur prête des livres)
+  - name: Prêts
+    description: Gestion des prêts de livres (livres prêtés à des emprunteurs)
+  - name: Emprunts personnels
+    description: Livres que l'utilisateur a empruntés à d'autres personnes
+  - name: Demandes de prêt
+    description: Demandes d'emprunt entre utilisateurs
+  - name: Profil
+    description: Gestion du profil de l'utilisateur connecté
+  - name: Fichiers
+    description: Upload et suppression de fichiers (couvertures, avatars)
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        JWT token obtenu lors de l'authentification.
+        À inclure dans l'en-tête Authorization: Bearer <token>
+
+  schemas:
+    # ---------- Enums ----------
+    BookStatus:
+      type: string
+      enum: [available, borrowed]
+      description: Statut de disponibilité du livre (géré automatiquement selon les prêts actifs)
+    LoanStatus:
+      type: string
+      enum: [active, returned, overdue]
+      description: Statut d'un prêt (livre prêté)
+    BorrowingStatus:
+      type: string
+      enum: [active, returned]
+      description: Statut d'un emprunt personnel
+    LoanRequestStatus:
+      type: string
+      enum: [pending, accepted, rejected]
+      description: Statut d'une demande de prêt
+    BookLanguage:
+      type: string
+      enum: [fr, en, ar]
+      description: Langue du livre
+    BookCondition:
+      type: string
+      enum: [new, very_good, good, poor]
+      description: État physique du livre
+
+    # ---------- Objets de base ----------
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Identifiant unique de l'utilisateur
+        email:
+          type: string
+          format: email
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - email
+        - created_at
+
+    Profile:
+      type: object
+      properties:
+        user_id:
+          type: string
+          format: uuid
+        secret_code:
+          type: string
+          description: Code secret unique de l'utilisateur (pour les recherches)
+        first_name:
+          type: string
+          nullable: true
+        last_name:
+          type: string
+          nullable: true
+        avatar_url:
+          type: string
+          format: uri
+          nullable: true
+        karma_score:
+          type: integer
+          description: Score de réputation (basé sur les échanges)
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - user_id
+        - secret_code
+        - karma_score
+        - created_at
+
+    Book:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        title:
+          type: string
+        authors:
+          type: string
+        isbn:
+          type: string
+          nullable: true
+        genre:
+          type: string
+          nullable: true
+        cover_image_url:
+          type: string
+          format: uri
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/BookStatus'
+        language:
+          $ref: '#/components/schemas/BookLanguage'
+          nullable: true
+        condition:
+          $ref: '#/components/schemas/BookCondition'
+          nullable: true
+        copies:
+          type: integer
+          minimum: 1
+          default: 1
+        added_date:
+          type: string
+          format: date-time
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - user_id
+        - title
+        - authors
+        - status
+        - copies
+        - added_date
+        - created_at
+        - updated_at
+
+    Borrower:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - user_id
+        - name
+        - created_at
+
+    Loan:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        book_id:
+          type: string
+          format: uuid
+        borrower_id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        loan_date:
+          type: string
+          format: date-time
+        expected_return_date:
+          type: string
+          format: date
+        actual_return_date:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          $ref: '#/components/schemas/LoanStatus'
+        notes:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - book_id
+        - borrower_id
+        - user_id
+        - loan_date
+        - expected_return_date
+        - status
+        - created_at
+        - updated_at
+
+    LoanWithDetails:
+      allOf:
+        - $ref: '#/components/schemas/Loan'
+        - type: object
+          properties:
+            book:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                title:
+                  type: string
+                authors:
+                  type: string
+                cover_image_url:
+                  type: string
+                  format: uri
+                  nullable: true
+                status:
+                  $ref: '#/components/schemas/BookStatus'
+              required:
+                - id
+                - title
+                - authors
+                - status
+            borrower:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                  nullable: true
+                phone:
+                  type: string
+                  nullable: true
+              required:
+                - id
+                - name
+          required:
+            - book
+            - borrower
+
+    Borrowing:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        user_id:
+          type: string
+          format: uuid
+        book_title:
+          type: string
+        book_author:
+          type: string
+          nullable: true
+        lender_name:
+          type: string
+        borrow_date:
+          type: string
+          format: date-time
+        expected_return_date:
+          type: string
+          format: date
+        actual_return_date:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          $ref: '#/components/schemas/BorrowingStatus'
+        notes:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - user_id
+        - book_title
+        - lender_name
+        - borrow_date
+        - expected_return_date
+        - status
+        - created_at
+        - updated_at
+
+    LoanRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        requester_id:
+          type: string
+          format: uuid
+        owner_id:
+          type: string
+          format: uuid
+        book_id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/components/schemas/LoanRequestStatus'
+        message:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+      required:
+        - id
+        - requester_id
+        - owner_id
+        - book_id
+        - status
+        - created_at
+        - updated_at
+
+    LoanRequestReceived:
+      allOf:
+        - $ref: '#/components/schemas/LoanRequest'
+        - type: object
+          properties:
+            book:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                title:
+                  type: string
+                authors:
+                  type: string
+                cover_image_url:
+                  type: string
+                  format: uri
+                  nullable: true
+              required:
+                - id
+                - title
+                - authors
+            requester_profile:
+              $ref: '#/components/schemas/Profile'
+          required:
+            - book
+            - requester_profile
+
+    LoanRequestSent:
+      allOf:
+        - $ref: '#/components/schemas/LoanRequest'
+        - type: object
+          properties:
+            book:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                title:
+                  type: string
+                authors:
+                  type: string
+                cover_image_url:
+                  type: string
+                  format: uri
+                  nullable: true
+              required:
+                - id
+                - title
+                - authors
+          required:
+            - book
+
+    SearchResult:
+      type: object
+      properties:
+        profile:
+          type: object
+          properties:
+            user_id:
+              type: string
+              format: uuid
+            first_name:
+              type: string
+              nullable: true
+            last_name:
+              type: string
+              nullable: true
+            avatar_url:
+              type: string
+              format: uri
+              nullable: true
+          required:
+            - user_id
+        books:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              title:
+                type: string
+              authors:
+                type: string
+              cover_image_url:
+                type: string
+                format: uri
+                nullable: true
+              genre:
+                type: string
+                nullable: true
+              status:
+                $ref: '#/components/schemas/BookStatus'
+            required:
+              - id
+              - title
+              - authors
+              - status
+      required:
+        - profile
+        - books
+
+    ProfileStats:
+      type: object
+      properties:
+        booksCount:
+          type: integer
+        activeLoansCount:
+          type: integer
+        borrowersCount:
+          type: integer
+      required:
+        - booksCount
+        - activeLoansCount
+        - borrowersCount
+
+    # ---------- Requêtes ----------
+    RegisterRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+          description: Mot de passe (minimum 6 caractères)
+      required:
+        - email
+        - password
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    RefreshTokenRequest:
+      type: object
+      properties:
+        refresh_token:
+          type: string
+      required:
+        - refresh_token
+
+    CreateBookRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        authors:
+          type: string
+        isbn:
+          type: string
+          nullable: true
+        genre:
+          type: string
+          nullable: true
+        cover_image_url:
+          type: string
+          format: uri
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        language:
+          $ref: '#/components/schemas/BookLanguage'
+          nullable: true
+        condition:
+          $ref: '#/components/schemas/BookCondition'
+          nullable: true
+        copies:
+          type: integer
+          minimum: 1
+          default: 1
+          nullable: true
+      required:
+        - title
+        - authors
+
+    UpdateBookRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          nullable: true
+        authors:
+          type: string
+          nullable: true
+        isbn:
+          type: string
+          nullable: true
+        genre:
+          type: string
+          nullable: true
+        cover_image_url:
+          type: string
+          format: uri
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/BookStatus'
+          nullable: true
+        language:
+          $ref: '#/components/schemas/BookLanguage'
+          nullable: true
+        condition:
+          $ref: '#/components/schemas/BookCondition'
+          nullable: true
+        copies:
+          type: integer
+          minimum: 1
+          nullable: true
+
+    SmartImportRequest:
+      type: object
+      properties:
+        isbn:
+          type: string
+        front_cover_image:
+          type: string
+          format: binary
+          description: Fichier image (jpeg/png) pour la couverture avant
+        back_cover_image:
+          type: string
+          format: binary
+          description: Fichier image (jpeg/png) pour la couverture arrière
+      required:
+        - isbn
+
+    CreateBorrowerRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+          nullable: true
+        phone:
+          type: string
+          nullable: true
+      required:
+        - name
+
+    CreateLoanRequest:
+      type: object
+      properties:
+        book_id:
+          type: string
+          format: uuid
+        borrower_id:
+          type: string
+          format: uuid
+        loan_date:
+          type: string
+          format: date-time
+        expected_return_date:
+          type: string
+          format: date
+        notes:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/LoanStatus'
+          default: active
+      required:
+        - book_id
+        - borrower_id
+        - loan_date
+        - expected_return_date
+
+    UpdateLoanRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/LoanStatus'
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        expected_return_date:
+          type: string
+          format: date
+          nullable: true
+
+    CreateBorrowingRequest:
+      type: object
+      properties:
+        book_title:
+          type: string
+        book_author:
+          type: string
+          nullable: true
+        lender_name:
+          type: string
+        borrow_date:
+          type: string
+          format: date-time
+        expected_return_date:
+          type: string
+          format: date
+        notes:
+          type: string
+          nullable: true
+      required:
+        - book_title
+        - lender_name
+        - borrow_date
+        - expected_return_date
+
+    CreateLoanRequestRequest:
+      type: object
+      properties:
+        owner_id:
+          type: string
+          format: uuid
+        book_id:
+          type: string
+          format: uuid
+        message:
+          type: string
+          nullable: true
+      required:
+        - owner_id
+        - book_id
+
+    UpdateProfileRequest:
+      type: object
+      properties:
+        first_name:
+          type: string
+          nullable: true
+        last_name:
+          type: string
+          nullable: true
+        avatar_url:
+          type: string
+          format: uri
+          nullable: true
+
+    DeleteFileRequest:
+      type: object
+      properties:
+        file_path:
+          type: string
+      required:
+        - file_path
+
+    # ---------- Réponses ----------
+    ErrorResponse:
+      type: object
+      properties:
+        data:
+          type: null
+          example: null
+        error:
+          type: object
+          properties:
+            status:
+              type: integer
+            message:
+              type: string
+            code:
+              type: string
+          required:
+            - status
+            - message
+            - code
+      required:
+        - data
+        - error
+
+    # Réponses avec data générique
+    DataResponse:
+      type: object
+      properties:
+        data:
+          type: object
+        error:
+          type: null
+          example: null
+      required:
+        - data
+        - error
+
+    MessageResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            message:
+              type: string
+          required:
+            - message
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    # Réponses spécifiques
+    RegisterResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            user:
+              $ref: '#/components/schemas/User'
+            access_token:
+              type: string
+            refresh_token:
+              type: string
+          required:
+            - user
+            - access_token
+            - refresh_token
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    LoginResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            user:
+              $ref: '#/components/schemas/User'
+            access_token:
+              type: string
+            refresh_token:
+              type: string
+          required:
+            - user
+            - access_token
+            - refresh_token
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    RefreshResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            access_token:
+              type: string
+            refresh_token:
+              type: string
+          required:
+            - access_token
+            - refresh_token
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    LogoutResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            message:
+              type: string
+          required:
+            - message
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    BookListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Book'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    BookResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Book'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    CreateBookResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Book'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    UpdateBookResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            title:
+              type: string
+            updated_at:
+              type: string
+              format: date-time
+          required:
+            - id
+            - title
+            - updated_at
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    DeleteBookResponse:
+      $ref: '#/components/schemas/MessageResponse'
+
+    ISBNLookupResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            title:
+              type: string
+            authors:
+              type: string
+            description:
+              type: string
+              nullable: true
+            cover:
+              type: string
+              format: uri
+              nullable: true
+            genre:
+              type: string
+              nullable: true
+            language:
+              type: string
+              nullable: true
+            publisher:
+              type: string
+              nullable: true
+            publishedDate:
+              type: string
+              nullable: true
+            pageCount:
+              type: integer
+              nullable: true
+            source:
+              type: string
+              enum: [google, openlibrary]
+          required:
+            - title
+            - authors
+            - source
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    SmartImportResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            found:
+              type: boolean
+            result:
+              type: object
+              properties:
+                title:
+                  type: string
+                authors:
+                  type: string
+                description:
+                  type: string
+                  nullable: true
+                genre:
+                  type: string
+                  nullable: true
+                price:
+                  type: string
+                  nullable: true
+                language:
+                  type: string
+                  nullable: true
+                front_cover_image:
+                  type: string
+                  format: uri
+                  nullable: true
+                back_cover_image:
+                  type: string
+                  format: uri
+                  nullable: true
+              required:
+                - title
+                - authors
+            error:
+              type: object
+              properties:
+                status:
+                  type: integer
+                statusText:
+                  type: string
+                message:
+                  type: string
+              required:
+                - status
+                - statusText
+                - message
+              nullable: true
+          required:
+            - found
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    BorrowerListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Borrower'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    BorrowerResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Borrower'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    LoanListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Loan'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    LoanWithDetailsListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoanWithDetails'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    LoanResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Loan'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    UpdateLoanResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            status:
+              $ref: '#/components/schemas/LoanStatus'
+            updated_at:
+              type: string
+              format: date-time
+          required:
+            - id
+            - status
+            - updated_at
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    ReturnLoanResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            status:
+              $ref: '#/components/schemas/LoanStatus'
+            actual_return_date:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
+          required:
+            - id
+            - status
+            - actual_return_date
+            - updated_at
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    DeleteLoanResponse:
+      $ref: '#/components/schemas/MessageResponse'
+
+    BorrowingListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Borrowing'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    BorrowingResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Borrowing'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    ReturnBorrowingResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            status:
+              $ref: '#/components/schemas/BorrowingStatus'
+            actual_return_date:
+              type: string
+              format: date-time
+            updated_at:
+              type: string
+              format: date-time
+          required:
+            - id
+            - status
+            - actual_return_date
+            - updated_at
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    DeleteBorrowingResponse:
+      $ref: '#/components/schemas/MessageResponse'
+
+    LoanRequestReceivedListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoanRequestReceived'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    LoanRequestSentListResponse:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/LoanRequestSent'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    PendingCountResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            count:
+              type: integer
+          required:
+            - count
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    LoanRequestResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/LoanRequest'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    AcceptLoanRequestResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            status:
+              $ref: '#/components/schemas/LoanRequestStatus'
+            updated_at:
+              type: string
+              format: date-time
+            created_loan:
+              type: object
+              properties:
+                id:
+                  type: string
+                  format: uuid
+                book_id:
+                  type: string
+                  format: uuid
+                borrower_id:
+                  type: string
+                  format: uuid
+                status:
+                  $ref: '#/components/schemas/LoanStatus'
+                loan_date:
+                  type: string
+                  format: date-time
+                expected_return_date:
+                  type: string
+                  format: date
+              required:
+                - id
+                - book_id
+                - borrower_id
+                - status
+                - loan_date
+                - expected_return_date
+          required:
+            - id
+            - status
+            - updated_at
+            - created_loan
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    RejectLoanRequestResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              format: uuid
+            status:
+              $ref: '#/components/schemas/LoanRequestStatus'
+            updated_at:
+              type: string
+              format: date-time
+          required:
+            - id
+            - status
+            - updated_at
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    SearchResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/SearchResult'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    ProfileResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/Profile'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    ProfileStatsResponse:
+      type: object
+      properties:
+        data:
+          $ref: '#/components/schemas/ProfileStats'
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    UploadResponse:
+      type: object
+      properties:
+        data:
+          type: object
+          properties:
+            url:
+              type: string
+              format: uri
+          required:
+            - url
+        error:
+          type: null
+      required:
+        - data
+        - error
+
+    DeleteFileResponse:
+      $ref: '#/components/schemas/MessageResponse'
+
+  parameters:
+    BookIdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Identifiant du livre
+    BorrowerIdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Identifiant de l'emprunteur
+    LoanIdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Identifiant du prêt
+    BorrowingIdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Identifiant de l'emprunt personnel
+    LoanRequestIdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+      description: Identifiant de la demande de prêt
+    ISBNParam:
+      name: isbn
+      in: path
+      required: true
+      schema:
+        type: string
+      description: Code ISBN (10 ou 13 chiffres)
+    SecretCodeQuery:
+      name: secret_code
+      in: query
+      required: true
+      schema:
+        type: string
+      description: Code secret de l'utilisateur (insensible à la casse)
+    BookStatusQuery:
+      name: status
+      in: query
+      required: false
+      schema:
+        $ref: '#/components/schemas/BookStatus'
+      description: Filtrer par statut du livre
+
+paths:
+  # ---------- Authentification ----------
+  /auth/register:
+    post:
+      tags:
+        - Authentification
+      summary: Inscription d'un nouvel utilisateur
+      description: Crée un compte utilisateur et un profil associé avec un secret_code unique.
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Utilisateur créé avec succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegisterResponse'
+        '400':
+          description: Email déjà utilisé ou mot de passe trop faible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security: []
+
+  /auth/login:
+    post:
+      tags:
+        - Authentification
+      summary: Connexion d'un utilisateur existant
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authentification réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Identifiants incorrects
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security: []
+
+  /auth/logout:
+    post:
+      tags:
+        - Authentification
+      summary: Déconnexion de l'utilisateur courant
+      description: Invalide la session de l'utilisateur (le token JWT est révoqué).
+      operationId: logout
+      responses:
+        '200':
+          description: Déconnexion réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutResponse'
+      security:
+        - BearerAuth: []
+
+  /auth/refresh:
+    post:
+      tags:
+        - Authentification
+      summary: Rafraîchir le token d'accès
+      description: Obtient un nouveau access_token à partir d'un refresh_token valide.
+      operationId: refreshToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenRequest'
+      responses:
+        '200':
+          description: Nouveaux tokens générés
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RefreshResponse'
+        '401':
+          description: Refresh token invalide ou expiré
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security: []
+
+  # ---------- Livres ----------
+  /books:
+    get:
+      tags:
+        - Livres
+      summary: Récupérer tous les livres de l'utilisateur connecté
+      description: Liste des livres appartenant à l'utilisateur, triés par date d'ajout décroissante.
+      operationId: getBooks
+      parameters:
+        - $ref: '#/components/parameters/BookStatusQuery'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookListResponse'
+      security:
+        - BearerAuth: []
+
+    post:
+      tags:
+        - Livres
+      summary: Créer un nouveau livre
+      description: Ajoute un livre à la bibliothèque de l'utilisateur connecté.
+      operationId: createBook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookRequest'
+      responses:
+        '201':
+          description: Livre créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateBookResponse'
+        '422':
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  /books/available:
+    get:
+      tags:
+        - Livres
+      summary: Récupérer les livres disponibles
+      description: Liste des livres de l'utilisateur avec status = 'available'.
+      operationId: getAvailableBooks
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookListResponse'
+      security:
+        - BearerAuth: []
+
+  /books/{id}:
+    get:
+      tags:
+        - Livres
+      summary: Détail d'un livre
+      operationId: getBookById
+      parameters:
+        - $ref: '#/components/parameters/BookIdParam'
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookResponse'
+        '404':
+          description: Livre introuvable ou n'appartient pas à l'utilisateur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+    patch:
+      tags:
+        - Livres
+      summary: Mettre à jour partiellement un livre
+      operationId: updateBook
+      parameters:
+        - $ref: '#/components/parameters/BookIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateBookRequest'
+      responses:
+        '200':
+          description: Mise à jour réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateBookResponse'
+        '404':
+          description: Livre introuvable ou n'appartient pas à l'utilisateur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+    delete:
+      tags:
+        - Livres
+      summary: Supprimer un livre
+      operationId: deleteBook
+      parameters:
+        - $ref: '#/components/parameters/BookIdParam'
+      responses:
+        '200':
+          description: Suppression réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteBookResponse'
+        '404':
+          description: Livre introuvable ou n'appartient pas à l'utilisateur
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Impossible de supprimer un livre avec des prêts actifs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  /books/isbn/{isbn}:
+    get:
+      tags:
+        - Livres
+      summary: Rechercher un livre par ISBN
+      description: Proxy vers Google Books / Open Library pour obtenir les informations d'un livre à partir de son ISBN.
+      operationId: lookupBookByIsbn
+      parameters:
+        - $ref: '#/components/parameters/ISBNParam'
+      responses:
+        '200':
+          description: Informations trouvées
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ISBNLookupResponse'
+        '404':
+          description: Aucun livre trouvé pour cet ISBN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  /books/smart-import:
+    post:
+      tags:
+        - Livres
+      summary: Import intelligent d'un livre via ISBN et photos
+      description: Utilise l'OCR pour extraire des informations à partir de photos de couverture (format multipart/form-data).
+      operationId: smartImportBook
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SmartImportRequest'
+      responses:
+        '200':
+          description: Résultat de l'import (trouvé ou non)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SmartImportResponse'
+        '400':
+          description: Requête invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  # ---------- Emprunteurs ----------
+  /borrowers:
+    get:
+      tags:
+        - Emprunteurs
+      summary: Récupérer tous les emprunteurs
+      description: Liste des emprunteurs de l'utilisateur connecté, triés par nom.
+      operationId: getBorrowers
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorrowerListResponse'
+      security:
+        - BearerAuth: []
+
+    post:
+      tags:
+        - Emprunteurs
+      summary: Créer un nouvel emprunteur
+      operationId: createBorrower
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBorrowerRequest'
+      responses:
+        '201':
+          description: Emprunteur créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorrowerResponse'
+        '422':
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  # ---------- Prêts ----------
+  /loans:
+    get:
+      tags:
+        - Prêts
+      summary: Récupérer tous les prêts
+      description: Liste des prêts de l'utilisateur connecté, triés par date de prêt décroissante.
+      operationId: getLoans
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanListResponse'
+      security:
+        - BearerAuth: []
+
+    post:
+      tags:
+        - Prêts
+      summary: Créer un nouveau prêt
+      description: Crée un prêt et met à jour automatiquement le statut du livre en fonction du nombre d'exemplaires actifs.
+      operationId: createLoan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLoanRequest'
+      responses:
+        '201':
+          description: Prêt créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanResponse'
+        '404':
+          description: Livre ou emprunteur introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  /loans/with-details:
+    get:
+      tags:
+        - Prêts
+      summary: Récupérer les prêts avec détails
+      description: Liste des prêts avec les informations du livre et de l'emprunteur associés.
+      operationId: getLoansWithDetails
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanWithDetailsListResponse'
+      security:
+        - BearerAuth: []
+
+  /loans/{id}:
+    patch:
+      tags:
+        - Prêts
+      summary: Mettre à jour un prêt
+      operationId: updateLoan
+      parameters:
+        - $ref: '#/components/parameters/LoanIdParam'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateLoanRequest'
+      responses:
+        '200':
+          description: Mise à jour réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UpdateLoanResponse'
+        '404':
+          description: Prêt introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+    delete:
+      tags:
+        - Prêts
+      summary: Supprimer un prêt
+      operationId: deleteLoan
+      parameters:
+        - $ref: '#/components/parameters/LoanIdParam'
+      responses:
+        '200':
+          description: Suppression réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteLoanResponse'
+        '404':
+          description: Prêt introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  /loans/{id}/return:
+    post:
+      tags:
+        - Prêts
+      summary: Marquer un prêt comme retourné
+      description: Met à jour le statut du prêt en 'returned', enregistre la date de retour effective et met à jour le statut du livre.
+      operationId: returnLoan
+      parameters:
+        - $ref: '#/components/parameters/LoanIdParam'
+      responses:
+        '200':
+          description: Retour enregistré
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnLoanResponse'
+        '404':
+          description: Prêt introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Prêt déjà retourné
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  # ---------- Emprunts personnels ----------
+  /borrowings:
+    get:
+      tags:
+        - Emprunts personnels
+      summary: Récupérer tous les emprunts personnels
+      description: Liste des livres que l'utilisateur a empruntés à d'autres personnes.
+      operationId: getBorrowings
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorrowingListResponse'
+      security:
+        - BearerAuth: []
+
+    post:
+      tags:
+        - Emprunts personnels
+      summary: Enregistrer un nouvel emprunt personnel
+      operationId: createBorrowing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBorrowingRequest'
+      responses:
+        '201':
+          description: Emprunt personnel créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BorrowingResponse'
+        '422':
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  /borrowings/{id}/return:
+    post:
+      tags:
+        - Emprunts personnels
+      summary: Marquer un emprunt personnel comme retourné
+      operationId: returnBorrowing
+      parameters:
+        - $ref: '#/components/parameters/BorrowingIdParam'
+      responses:
+        '200':
+          description: Retour enregistré
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReturnBorrowingResponse'
+        '404':
+          description: Emprunt introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  /borrowings/{id}:
+    delete:
+      tags:
+        - Emprunts personnels
+      summary: Supprimer un emprunt personnel
+      operationId: deleteBorrowing
+      parameters:
+        - $ref: '#/components/parameters/BorrowingIdParam'
+      responses:
+        '200':
+          description: Suppression réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteBorrowingResponse'
+        '404':
+          description: Emprunt introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  # ---------- Demandes de prêt ----------
+  /loan-requests/received:
+    get:
+      tags:
+        - Demandes de prêt
+      summary: Récupérer les demandes de prêt reçues
+      description: Demandes adressées à l'utilisateur connecté en tant que propriétaire de livre.
+      operationId: getReceivedLoanRequests
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanRequestReceivedListResponse'
+      security:
+        - BearerAuth: []
+
+  /loan-requests/sent:
+    get:
+      tags:
+        - Demandes de prêt
+      summary: Récupérer les demandes de prêt envoyées
+      description: Demandes émises par l'utilisateur connecté.
+      operationId: getSentLoanRequests
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanRequestSentListResponse'
+      security:
+        - BearerAuth: []
+
+  /loan-requests/received/pending-count:
+    get:
+      tags:
+        - Demandes de prêt
+      summary: Nombre de demandes en attente reçues
+      description: Utilisé pour afficher un badge de notification.
+      operationId: getPendingLoanRequestsCount
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PendingCountResponse'
+      security:
+        - BearerAuth: []
+
+  /loan-requests:
+    post:
+      tags:
+        - Demandes de prêt
+      summary: Créer une demande de prêt
+      operationId: createLoanRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateLoanRequestRequest'
+      responses:
+        '201':
+          description: Demande créée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoanRequestResponse'
+        '400':
+          description: Impossible de faire une demande sur son propre livre
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Une demande en attente existe déjà pour ce livre
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  /loan-requests/{id}/accept:
+    post:
+      tags:
+        - Demandes de prêt
+      summary: Accepter une demande de prêt reçue
+      description: Accepte la demande, crée automatiquement un emprunteur et un prêt avec une durée de 14 jours.
+      operationId: acceptLoanRequest
+      parameters:
+        - $ref: '#/components/parameters/LoanRequestIdParam'
+      responses:
+        '200':
+          description: Demande acceptée, prêt créé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AcceptLoanRequestResponse'
+        '403':
+          description: L'utilisateur n'est pas le propriétaire du livre
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Demande introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Demande déjà traitée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  /loan-requests/{id}/reject:
+    post:
+      tags:
+        - Demandes de prêt
+      summary: Rejeter une demande de prêt reçue
+      operationId: rejectLoanRequest
+      parameters:
+        - $ref: '#/components/parameters/LoanRequestIdParam'
+      responses:
+        '200':
+          description: Demande rejetée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RejectLoanRequestResponse'
+        '403':
+          description: L'utilisateur n'est pas le propriétaire du livre
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Demande introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Demande déjà traitée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  /loan-requests/search:
+    get:
+      tags:
+        - Demandes de prêt
+      summary: Rechercher un utilisateur et ses livres disponibles par code secret
+      description: Combine la recherche de profil et de livres associés.
+      operationId: searchBySecretCode
+      parameters:
+        - $ref: '#/components/parameters/SecretCodeQuery'
+      responses:
+        '200':
+          description: Résultat de la recherche
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+        '404':
+          description: Aucun utilisateur trouvé avec ce code secret
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  # ---------- Profil ----------
+  /profile:
+    get:
+      tags:
+        - Profil
+      summary: Récupérer le profil de l'utilisateur connecté
+      operationId: getProfile
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+      security:
+        - BearerAuth: []
+
+    patch:
+      tags:
+        - Profil
+      summary: Mettre à jour le profil
+      operationId: updateProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Profil mis à jour
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileResponse'
+        '422':
+          description: Données invalides
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  /profile/stats:
+    get:
+      tags:
+        - Profil
+      summary: Récupérer les statistiques de l'utilisateur
+      operationId: getProfileStats
+      responses:
+        '200':
+          description: Succès
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProfileStatsResponse'
+      security:
+        - BearerAuth: []
+
+  # ---------- Fichiers ----------
+  /files/upload/book-cover/{bookId}:
+    post:
+      tags:
+        - Fichiers
+      summary: Uploader une couverture de livre
+      description: Téléverse une image pour la couverture d'un livre. Retourne une URL signée valable 1 an.
+      operationId: uploadBookCover
+      parameters:
+        - name: bookId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Identifiant du livre
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Image (jpeg, png, webp)
+              required:
+                - file
+      responses:
+        '201':
+          description: Upload réussi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadResponse'
+        '400':
+          description: Fichier invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  /files/upload/avatar:
+    post:
+      tags:
+        - Fichiers
+      summary: Uploader un avatar
+      description: Téléverse une image pour l'avatar de l'utilisateur connecté. Retourne une URL signée.
+      operationId: uploadAvatar
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Image carrée (jpeg, png, webp)
+              required:
+                - file
+      responses:
+        '201':
+          description: Upload réussi
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadResponse'
+        '400':
+          description: Fichier invalide
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []
+
+  /files:
+    delete:
+      tags:
+        - Fichiers
+      summary: Supprimer un fichier
+      description: "Supprime un fichier du stockage (ex: ancien avatar)."
+      operationId: deleteFile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeleteFileRequest'
+      responses:
+        '200':
+          description: Fichier supprimé
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeleteFileResponse'
+        '404':
+          description: Fichier introuvable
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+        - BearerAuth: []

@@ -5,7 +5,8 @@ import React, {
   useContext,
   ReactNode,
 } from 'react';
-import { supabase } from '@/lib/supabase';
+import { tokenStorage } from '@/lib/apiClient';
+import { apiClient } from '@/lib/apiClient';
 import { useColorScheme } from 'react-native';
 import { Session, User } from '@/types/auth';
 import { register, login, logout } from '@/lib/authApi';
@@ -40,22 +41,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profile, setProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
+    // Restore session from stored token on app launch
+    const restoreSession = async () => {
+      try {
+        const token = await tokenStorage.getAccessToken();
+        if (!token) {
+          setLoading(false);
+          return;
+        }
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      (async () => {
-        setSession(session);
-        setUser(session?.user ?? null);
-      })();
-    });
+        // Fetch current user from the API to validate token
+        const { data, error } = await apiClient.get<{ user: User; session: Session }>('/auth/me');
+        if (error || !data) {
+          await tokenStorage.clearAll();
+          setLoading(false);
+          return;
+        }
 
-    return () => subscription.unsubscribe();
+        setUser(data.user);
+        setSession(data.session ?? null);
+      } catch {
+        await tokenStorage.clearAll();
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    restoreSession();
   }, []);
 
   // Load profile when user changes
@@ -67,15 +79,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       try {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('user_id', user.id)
-          .single();
-        if (error) {
+        const { data, error } = await apiClient.get<Profile>('/profile');
+        if (error || !data) {
           if (mounted) setProfile(null);
         } else {
-          if (mounted) setProfile((data as any) ?? null);
+          if (mounted) setProfile(data);
         }
       } catch (e) {
         if (mounted) setProfile(null);
@@ -90,13 +98,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshProfile = async () => {
     if (!user) return;
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
+      const { data, error } = await apiClient.get<Profile>('/profile');
       if (!error && data) {
-        setProfile((data as any) ?? null);
+        setProfile(data);
       }
     } catch (e) {
       console.error('Error refreshing profile:', e);
@@ -104,21 +108,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signIn = async (email: string, password: string) => {
-    const { error } = await login(email, password);
+    const { data, error } = await login(email, password);
+    console.log('data', data);
+    console.log('error', error);
     if (error) throw error;
+    if (data) {
+      setUser(data.user);
+      setSession(data.session);
+    }
   };
 
   const signUp = async (email: string, password: string) => {
-    const { error } = await register(email, password);
+    console.log('email', email);
+    console.log('password', password);
+    const { data, error } = await register(email, password);
+    console.log('data', data);
+    console.log('error', error);
     if (error) {
       console.error(error);
       throw error;
+    }
+    if (data) {
+      setUser(data.user);
+      setSession(data.session);
     }
   };
 
   const signOut = async () => {
     const { error } = await logout();
     if (error) throw error;
+    setUser(null);
+    setSession(null);
+    setProfile(null);
   };
 
   const toggleColorScheme = () => {

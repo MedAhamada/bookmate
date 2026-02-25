@@ -1,12 +1,16 @@
-import {
-  Session as BaseSession,
-  User as BaseUser,
-} from '@supabase/supabase-js';
+// Auth types for the NestJS REST API (independent of Supabase)
 
-export interface User extends BaseUser {
-  // Add any additional properties you want to include in the User type
+export interface User {
+  id: string;
+  email: string;
+  created_at?: string;
+  updated_at?: string;
 }
 
-export interface Session extends BaseSession {
-  // Add any additional properties you want to include in the Session type
+export interface Session {
+  access_token: string;
+  refresh_token: string;
+  expires_in?: number;
+  token_type?: string;
+  user: User;
 }

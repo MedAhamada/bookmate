@@ -3,28 +3,22 @@
  * PROFILE API FUNCTIONS
  * ==========================================
  */
-import { supabase } from '@/lib/supabase';
+import { apiClient } from '@/lib/apiClient';
 import { Profile } from '@/types/database';
 import * as ImagePicker from 'expo-image-picker';
-import { File, Paths } from 'expo-file-system';
+import { File } from 'expo-file-system';
 
 /**
  * Fetch user profile including display_name, avatar_url, and karma_score
  */
-export const fetchProfile = async (userId: string): Promise<Profile | null> => {
+export const fetchProfile = async (_userId?: string): Promise<Profile | null> => {
   try {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('user_id', userId)
-      .single();
-
+    const { data, error } = await apiClient.get<Profile>('/profile');
     if (error) {
       console.error('Error fetching profile:', error);
       return null;
     }
-
-    return data as Profile;
+    return data;
   } catch (e) {
     console.error('Error fetching profile:', e);
     return null;
@@ -35,7 +29,7 @@ export const fetchProfile = async (userId: string): Promise<Profile | null> => {
  * Update first_name, last_name, and/or avatar_url in profile
  */
 export const updateProfile = async (
-  userId: string,
+  _userId: string,
   updates: {
     first_name?: string | null;
     last_name?: string | null;
@@ -43,30 +37,15 @@ export const updateProfile = async (
   },
 ): Promise<Profile | null> => {
   try {
-    // First, update the profile
-    const { error: updateError } = await supabase
-      .from('profiles')
-      .update(updates)
-      .eq('user_id', userId);
-
-    if (updateError) {
-      console.error('Error updating profile:', updateError);
+    const { data, error } = await apiClient.patch<Profile>(
+      '/profile',
+      updates as Record<string, unknown>,
+    );
+    if (error) {
+      console.error('Error updating profile:', error);
       return null;
     }
-
-    // Then fetch the updated profile
-    const { data, error: fetchError } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('user_id', userId)
-      .single();
-
-    if (fetchError) {
-      console.error('Error fetching updated profile:', fetchError);
-      return null;
-    }
-
-    return data as Profile;
+    return data;
   } catch (e) {
     console.error('Error updating profile:', e);
     return null;
@@ -78,7 +57,7 @@ export const updateProfile = async (
  * Returns the public URL of the uploaded image
  */
 export const pickAndUploadAvatar = async (
-  userId: string,
+  _userId?: string,
 ): Promise<string | null> => {
   try {
     // Request permissions
@@ -102,96 +81,70 @@ export const pickAndUploadAvatar = async (
 
     const imageUri = result.assets[0].uri;
     const imageFile = new File(imageUri);
-    const fileName = `avatar-${userId}-${Date.now()}.${imageFile.uri.split('.').pop()}`;
-    const filePath = `avatars/${userId}/${fileName}`;
+    const ext = imageFile.uri.split('.').pop() || 'jpg';
 
-    const fileArrayBuffer = await imageFile.arrayBuffer();
+    const formData = new FormData();
+    formData.append('file', {
+      uri: imageUri,
+      name: `avatar-${Date.now()}.${ext}`,
+      type: imageFile.type || 'image/jpeg',
+    } as any);
 
-    // Upload blob directly to Supabase Storage
-    const { data, error } = await supabase.storage
-      .from('files')
-      .upload(filePath, fileArrayBuffer, {
-        cacheControl: '3600',
-        upsert: false,
-        contentType: imageFile.type || 'image/jpeg',
-      });
+    const { data, error } = await apiClient.post<{ url: string }>(
+      '/files/upload/avatar',
+      formData,
+    );
 
-    if (error) {
+    if (error || !data) {
       console.error('Error uploading avatar:', error);
       return null;
     }
 
-    // Get public URL
-    const { data: urlData } = await supabase.storage
-      .from('files')
-      .createSignedUrl(filePath, 60 * 60); // URL valid for 1 hour
-    return urlData ? urlData.signedUrl : null;
+    return data.url;
   } catch (e) {
     console.error('Error picking and uploading avatar:', e);
     return null;
   }
 };
 
+interface UserStats {
+  booksCount: number;
+  activeLoansCount: number;
+  borrowersCount: number;
+}
+
 /**
  * Fetch user statistics: books count, active loans, borrowers count
  */
-export const fetchUserStats = async (userId: string) => {
+export const fetchUserStats = async (_userId?: string): Promise<UserStats> => {
   try {
-    // Get total books count
-    const { count: booksCount } = await supabase
-      .from('books')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', userId);
-
-    // Get active loans count
-    const { count: activeLoansCount } = await supabase
-      .from('loans')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', userId)
-      .eq('status', 'active');
-
-    // Get borrowers count
-    const { count: borrowersCount } = await supabase
-      .from('borrowers')
-      .select('*', { count: 'exact', head: true })
-      .eq('user_id', userId);
-
-    return {
-      booksCount: booksCount ?? 0,
-      activeLoansCount: activeLoansCount ?? 0,
-      borrowersCount: borrowersCount ?? 0,
-    };
+    const { data, error } = await apiClient.get<UserStats>('/profile/stats');
+    if (error || !data) {
+      return { booksCount: 0, activeLoansCount: 0, borrowersCount: 0 };
+    }
+    return data;
   } catch (e) {
     console.error('Error fetching user stats:', e);
-    return {
-      booksCount: 0,
-      activeLoansCount: 0,
-      borrowersCount: 0,
-    };
+    return { booksCount: 0, activeLoansCount: 0, borrowersCount: 0 };
   }
 };
 
 /**
- * Delete old avatar from storage
+ * Delete a file from storage via the REST API
  */
 export const deleteOldAvatar = async (avatarUrl: string): Promise<boolean> => {
   try {
-    // Extract file path from URL
-    // Format: https://...storage.co/...avatars/userId/filename
+    // Extract file path from URL (avatars/userId/filename)
     const urlParts = avatarUrl.split('/avatars/');
     if (urlParts.length !== 2) {
-      return true; // URL format not recognized, skip deletion
+      return true;
     }
-
     const filePath = `avatars/${urlParts[1]}`;
-
-    const { error } = await supabase.storage.from('files').remove([filePath]);
-
+    const { error } = await apiClient.delete('/files', { file_path: filePath });
     if (error) {
       console.error('Error deleting old avatar:', error);
       return false;
     }
-
     return true;
   } catch (e) {
     console.error('Error deleting old avatar:', e);
