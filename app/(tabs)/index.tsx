@@ -65,7 +65,7 @@ export default function LibraryScreen() {
     useCallback(() => {
       invalidateCache();
       setProgressRefreshKey((k) => k + 1);
-      runFilters();
+      fetchBooks();
     }, []),
   );
 

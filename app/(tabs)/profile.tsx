@@ -64,12 +64,14 @@ export default function ProfileScreen() {
   // Load stats when user changes or component mounts
   useEffect(() => {
     loadStats();
+    refreshProfile();
   }, [user]);
 
   // Reload stats when profile screen is focused
   useFocusEffect(
     React.useCallback(() => {
       loadStats();
+      refreshProfile();
     }, [user]),
   );
 
@@ -100,8 +102,8 @@ export default function ProfileScreen() {
     }
   };
 
-  const handleProfileUpdated = (updatedProfile: Profile) => {
-    refreshProfile();
+  const handleProfileUpdated = async (updatedProfile: Profile) => {
+    await refreshProfile();
     setEditModalVisible(false);
   };
 

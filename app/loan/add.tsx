@@ -117,10 +117,10 @@ export default function AddLoanScreen() {
         {
           book_id: selectedBookId,
           borrower_id: selectedBorrowerId,
-          user_id: user!.id,
-          expected_return_date: expectedReturnDate,
+          expected_return_date: new Date(expectedReturnDate).toISOString(),
           notes: notes.trim() || undefined,
           status: 'active',
+          loan_date: new Date().toISOString(),
         },
         selectedBookId,
       );

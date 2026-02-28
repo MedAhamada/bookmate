@@ -1,5 +1,6 @@
 import { apiClient, tokenStorage } from '@/lib/apiClient';
 import { User, Session } from '@/types/auth';
+import { Profile } from '@/types/database';
 
 /**
  * ==========================================
@@ -44,7 +45,7 @@ export const login = async (email: string, password: string) => {
 };
 
 export const logout = async () => {
-  const result = await apiClient.post<{ message: string }>('/auth/logout');
+  // const result = await apiClient.post<{ message: string }>('/auth/logout');
   await tokenStorage.clearAll();
-  return result;
+  return { data: { message: 'Logged out' }, error: null };
 };

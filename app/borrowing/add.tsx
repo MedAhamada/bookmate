@@ -76,13 +76,12 @@ export default function AddBorrowingScreen() {
     setLoading(true);
     try {
       const { error } = await createBorrowing({
-        user_id: user!.id,
         book_title: bookTitle.trim(),
         book_author: bookAuthor.trim() || undefined,
         lender_name: lenderName.trim(),
-        expected_return_date: expectedReturnDate,
+        expected_return_date: new Date(expectedReturnDate).toISOString(),
+        borrow_date: new Date().toISOString(),
         notes: notes.trim() || undefined,
-        status: 'active',
       });
 
       if (error) throw error;

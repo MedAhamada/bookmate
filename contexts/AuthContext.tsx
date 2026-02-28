@@ -11,6 +11,7 @@ import { useColorScheme } from 'react-native';
 import { Session, User } from '@/types/auth';
 import { register, login, logout } from '@/lib/authApi';
 import { Profile } from '@/types/database';
+import { getProfile } from '@/lib/profileApi';
 
 type ColorScheme = 'light' | 'dark';
 
@@ -79,7 +80,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
       try {
-        const { data, error } = await apiClient.get<Profile>('/profile');
+        const { data, error } = await getProfile<Profile>();
         if (error || !data) {
           if (mounted) setProfile(null);
         } else {
@@ -98,7 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const refreshProfile = async () => {
     if (!user) return;
     try {
-      const { data, error } = await apiClient.get<Profile>('/profile');
+      const { data, error } = await getProfile();
       if (!error && data) {
         setProfile(data);
       }
@@ -109,8 +110,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = async (email: string, password: string) => {
     const { data, error } = await login(email, password);
-    console.log('data', data);
-    console.log('error', error);
     if (error) throw error;
     if (data) {
       setUser(data.user);
@@ -119,11 +118,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signUp = async (email: string, password: string) => {
-    console.log('email', email);
-    console.log('password', password);
     const { data, error } = await register(email, password);
-    console.log('data', data);
-    console.log('error', error);
     if (error) {
       console.error(error);
       throw error;

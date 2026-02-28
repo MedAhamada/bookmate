@@ -11,14 +11,9 @@ import { File } from 'expo-file-system';
 /**
  * Fetch user profile including display_name, avatar_url, and karma_score
  */
-export const fetchProfile = async (_userId?: string): Promise<Profile | null> => {
+export const getProfile = async () => {
   try {
-    const { data, error } = await apiClient.get<Profile>('/profile');
-    if (error) {
-      console.error('Error fetching profile:', error);
-      return null;
-    }
-    return data;
+    return await apiClient.get<Profile>('/profile');
   } catch (e) {
     console.error('Error fetching profile:', e);
     return null;
