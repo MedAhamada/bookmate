@@ -5,7 +5,6 @@ import {
   StyleSheet,
   ScrollView,
   ActivityIndicator,
-  Alert,
   StatusBar,
 } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -57,6 +56,8 @@ import {
 // Hooks
 import { useBookLocalData } from '@/hooks/useBookLocalData';
 import { useBookDetailAnimations } from '@/hooks/useBookDetailAnimations';
+import { useAlert } from '@/hooks/useAlert';
+import CustomAlert from '@/components/ui/CustomAlert';
 
 const AnimatedScrollView = Animated.createAnimatedComponent(ScrollView);
 
@@ -80,6 +81,7 @@ export default function BookDetailScreen() {
   const [coverLoading, setCoverLoading] = useState(false);
   const [coverMenuVisible, setCoverMenuVisible] = useState(false);
   const [coverUrlModalVisible, setCoverUrlModalVisible] = useState(false);
+  const { alertProps, showAlert } = useAlert();
 
   // Custom hooks
   const {
@@ -119,17 +121,21 @@ export default function BookDetailScreen() {
       setBook(data);
     } catch (error) {
       console.error('Error fetching book:', error);
-      Alert.alert('Erreur', 'Impossible de charger les détails du livre');
+      showAlert({
+        title: 'Erreur',
+        message: 'Impossible de charger les détails du livre',
+      });
     } finally {
       setLoading(false);
     }
   };
 
   const handleDelete = () => {
-    Alert.alert(
-      'Supprimer le livre',
-      'Êtes-vous sûr de vouloir supprimer ce livre ? Cette action est irréversible.',
-      [
+    showAlert({
+      title: 'Supprimer le livre',
+      message:
+        'Êtes-vous sûr de vouloir supprimer ce livre ? Cette action est irréversible.',
+      buttons: [
         { text: 'Annuler', style: 'cancel' },
         {
           text: 'Supprimer',
@@ -139,27 +145,36 @@ export default function BookDetailScreen() {
               const { error } = await deleteBook(id as string);
               if (error) throw error;
               await clearLocalData();
-              Alert.alert('Succès', 'Le livre a été supprimé', [
-                { text: 'OK', onPress: () => router.back() },
-              ]);
+              showAlert({
+                title: 'Succès',
+                message: 'Le livre a été supprimé',
+                buttons: [{ text: 'OK', onPress: () => router.back() }],
+              });
             } catch (error: any) {
-              Alert.alert('Erreur', error.message || 'Une erreur est survenue');
+              showAlert({
+                title: 'Erreur',
+                message: error.message || 'Une erreur est survenue',
+              });
             }
           },
         },
       ],
-    );
+    });
   };
 
   const handleDeleteNote = (noteId: string) => {
-    Alert.alert('Supprimer', 'Supprimer cette note ?', [
-      { text: 'Annuler', style: 'cancel' },
-      {
-        text: 'Supprimer',
-        style: 'destructive',
-        onPress: () => deleteNote(noteId),
-      },
-    ]);
+    showAlert({
+      title: 'Supprimer',
+      message: 'Supprimer cette note ?',
+      buttons: [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Supprimer',
+          style: 'destructive',
+          onPress: () => deleteNote(noteId),
+        },
+      ],
+    });
   };
 
   const handleMarkAsRead = () => {
@@ -173,10 +188,10 @@ export default function BookDetailScreen() {
   };
 
   const handleDeleteCover = () => {
-    Alert.alert(
-      'Supprimer la couverture',
-      'Êtes-vous sûr de vouloir supprimer la couverture de ce livre ?',
-      [
+    showAlert({
+      title: 'Supprimer la couverture',
+      message: 'Êtes-vous sûr de vouloir supprimer la couverture de ce livre ?',
+      buttons: [
         { text: 'Annuler', style: 'cancel' },
         {
           text: 'Supprimer',
@@ -195,10 +210,11 @@ export default function BookDetailScreen() {
               );
             } catch (error: any) {
               console.error('Error deleting cover:', error);
-              Alert.alert(
-                'Erreur',
-                error.message || 'Impossible de supprimer la couverture',
-              );
+              showAlert({
+                title: 'Erreur',
+                message:
+                  error.message || 'Impossible de supprimer la couverture',
+              });
               Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
             } finally {
               setCoverLoading(false);
@@ -206,7 +222,7 @@ export default function BookDetailScreen() {
           },
         },
       ],
-    );
+    });
   };
 
   const handleCoverFromUrl = async (url: string) => {
@@ -221,10 +237,10 @@ export default function BookDetailScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (error: any) {
       console.error('Error updating cover from URL:', error);
-      Alert.alert(
-        'Erreur',
-        error.message || 'Impossible de mettre à jour la couverture',
-      );
+      showAlert({
+        title: 'Erreur',
+        message: error.message || 'Impossible de mettre à jour la couverture',
+      });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setCoverLoading(false);
@@ -287,10 +303,10 @@ export default function BookDetailScreen() {
       }
     } catch (error: any) {
       console.error('Error updating cover:', error);
-      Alert.alert(
-        'Erreur',
-        error.message || 'Impossible de mettre à jour la couverture',
-      );
+      showAlert({
+        title: 'Erreur',
+        message: error.message || 'Impossible de mettre à jour la couverture',
+      });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setCoverLoading(false);
@@ -308,10 +324,10 @@ export default function BookDetailScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (error: any) {
       console.error('Error updating description:', error);
-      Alert.alert(
-        'Erreur',
-        error.message || 'Impossible de mettre à jour la description',
-      );
+      showAlert({
+        title: 'Erreur',
+        message: error.message || 'Impossible de mettre à jour la description',
+      });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     }
   };
@@ -336,10 +352,11 @@ export default function BookDetailScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (error: any) {
       console.error('Error updating book info:', error);
-      Alert.alert(
-        'Erreur',
-        error.message || 'Impossible de mettre à jour les informations',
-      );
+      showAlert({
+        title: 'Erreur',
+        message:
+          error.message || 'Impossible de mettre à jour les informations',
+      });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     }
   };
@@ -440,7 +457,7 @@ export default function BookDetailScreen() {
           />
         );
       case 'loans':
-        return <LoansTab theme={theme} />;
+        return <LoansTab theme={theme} bookId={id as string} />;
       default:
         return null;
     }
@@ -558,6 +575,8 @@ export default function BookDetailScreen() {
         onSave={handleCoverFromUrl}
         theme={theme}
       />
+
+      <CustomAlert {...alertProps} theme={theme} />
     </View>
   );
 }

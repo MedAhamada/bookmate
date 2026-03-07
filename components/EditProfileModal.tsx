@@ -7,7 +7,6 @@ import {
   Modal,
   TextInput,
   ActivityIndicator,
-  Alert,
   ViewStyle,
   TextStyle,
   ScrollView,
@@ -17,6 +16,8 @@ import { X } from 'lucide-react-native';
 import { lightTheme, darkTheme, Theme } from '@/constants/theme';
 import { Profile } from '@/types/database';
 import { updateProfile } from '@/lib/profileApi';
+import CustomAlert from '@/components/ui/CustomAlert';
+import { useAlert } from '@/hooks/useAlert';
 
 interface EditProfileModalProps {
   visible: boolean;
@@ -41,6 +42,7 @@ export default function EditProfileModal({
   const [firstName, setFirstName] = useState(profile?.first_name || '');
   const [lastName, setLastName] = useState(profile?.last_name || '');
   const [loading, setLoading] = useState(false);
+  const { alertProps, showAlert } = useAlert();
 
   const handleSave = async () => {
     if (!profile) return;
@@ -60,10 +62,13 @@ export default function EditProfileModal({
         onProfileUpdated(updatedProfile);
         onClose();
       } else {
-        Alert.alert('Erreur', 'Impossible de mettre à jour le profil');
+        showAlert({
+          title: 'Erreur',
+          message: 'Impossible de mettre à jour le profil',
+        });
       }
     } catch (e) {
-      Alert.alert('Erreur', 'Une erreur est survenue');
+      showAlert({ title: 'Erreur', message: 'Une erreur est survenue' });
       console.error('Error saving profile:', e);
     } finally {
       setLoading(false);
@@ -194,6 +199,7 @@ export default function EditProfileModal({
           </TouchableOpacity>
         </View>
       </SafeAreaView>
+      <CustomAlert {...alertProps} theme={theme} />
     </Modal>
   );
 }

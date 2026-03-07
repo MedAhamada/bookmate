@@ -19,8 +19,8 @@ export interface BookInfo {
   genre?: string;
   language?: BookLanguage;
   publisher?: string;
-  publishedDate?: string;
-  pageCount?: number;
+  publication_date?: string;
+  page_count?: number;
   source: 'google' | 'openlibrary';
 }
 
@@ -76,8 +76,8 @@ export const fetchBookFromGoogleBooks = async (
       genre: volumeInfo.categories?.join(', '),
       language: mapLanguage(volumeInfo.language),
       publisher: volumeInfo.publisher,
-      publishedDate: volumeInfo.publishedDate,
-      pageCount: volumeInfo.pageCount,
+      publication_date: volumeInfo.publishedDate,
+      page_count: volumeInfo.pageCount,
       source: 'google',
     };
   } catch (error) {
@@ -115,8 +115,8 @@ export const fetchBookFromOpenLibrary = async (
         .map((s: any) => s.name)
         .join(', '),
       publisher: book.publishers?.[0]?.name,
-      publishedDate: book.publish_date,
-      pageCount: book.number_of_pages,
+      publication_date: book.publish_date,
+      page_count: book.number_of_pages,
       source: 'openlibrary',
     };
   } catch (error) {
@@ -131,9 +131,9 @@ export const fetchBookFromOpenLibrary = async (
 export const fetchBookByISBN = async (
   isbn: string,
 ): Promise<BookInfo | null> => {
-  const openLibraryResult = await fetchBookFromOpenLibrary(isbn);
+  const googleResult = await fetchBookFromOpenLibrary(isbn);
 
-  const googleResult = await fetchBookFromGoogleBooks(isbn);
+  const openLibraryResult = await fetchBookFromGoogleBooks(isbn);
 
   if (!googleResult) {
     return openLibraryResult;
@@ -149,9 +149,9 @@ export const fetchBookByISBN = async (
     cover: googleResult.cover || openLibraryResult.cover, // prefer Google cover if available
     genre: openLibraryResult.genre || googleResult.genre,
     publisher: openLibraryResult.publisher || googleResult.publisher,
-    publishedDate:
-      openLibraryResult.publishedDate || googleResult.publishedDate,
-    pageCount: openLibraryResult.pageCount || googleResult.pageCount,
+    publication_date:
+      openLibraryResult.publication_date || googleResult.publication_date,
+    page_count: openLibraryResult.page_count || googleResult.page_count,
     source: 'google', // we can choose which source to prioritize for the "source" field
   };
 

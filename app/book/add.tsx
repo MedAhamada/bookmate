@@ -42,8 +42,8 @@ export default function AddBookScreen() {
     genre,
     language: lng,
     publisher,
-    publishedDate,
-    pageCount,
+    publication_date,
+    page_count,
   } = useLocalSearchParams();
 
   const initialData: BookFormData = {
@@ -57,8 +57,8 @@ export default function AddBookScreen() {
     condition: 'good',
     copies: 1,
     publisher: (publisher as string) || '',
-    publishedDate: (publishedDate as string) || '',
-    pageCount: pageCount ? parseInt(pageCount as string, 10) : undefined,
+    publishedDate: (publication_date as string) || '',
+    pageCount: page_count ? parseInt(page_count as string, 10) : undefined,
   };
 
   const [loading, setLoading] = useState(false);
@@ -79,6 +79,9 @@ export default function AddBookScreen() {
         language: data.language || 'fr',
         condition: data.condition || 'good',
         copies: typeof data.copies === 'number' ? data.copies : 1,
+        page_count: data.pageCount,
+        publisher: data.publisher?.trim() || null,
+        publication_date: data.publishedDate?.trim() || null,
       } as any);
 
       if (error) throw error;

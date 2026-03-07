@@ -4,15 +4,21 @@
  * ==========================================
  */
 
-import { apiClient } from '@/lib/apiClient';
-import { LoanRequestWithDetails, LoanRequest, Book, Profile } from '@/types/database';
+import { apiClient, ApiResponse } from '@/lib/apiClient';
+import {
+  LoanRequestWithDetails,
+  LoanRequest,
+  Book,
+  Profile,
+} from '@/types/database';
 
 /**
  * Fetch loan requests received by the current user (as book owner)
  */
 export const findReceivedLoanRequests = async () => {
-  const { data, error } =
-    await apiClient.get<LoanRequestWithDetails[]>('/loan-requests/received');
+  const { data, error } = await apiClient.get<LoanRequestWithDetails[]>(
+    '/loan-requests/received',
+  );
   return { data, error };
 };
 
@@ -20,8 +26,9 @@ export const findReceivedLoanRequests = async () => {
  * Fetch loan requests sent by the current user
  */
 export const findSentLoanRequests = async () => {
-  const { data, error } =
-    await apiClient.get<LoanRequestWithDetails[]>('/loan-requests/sent');
+  const { data, error } = await apiClient.get<LoanRequestWithDetails[]>(
+    '/loan-requests/sent',
+  );
   return { data, error };
 };
 
@@ -73,7 +80,7 @@ export const rejectLoanRequest = async (requestId: string) => {
 };
 
 interface SearchBySecretCodeResult {
-  owner: {
+  profile: {
     user_id: string;
     first_name: string;
     last_name: string;
@@ -85,7 +92,9 @@ interface SearchBySecretCodeResult {
 /**
  * Find available books and owner profile by secret code
  */
-export const findBySecretCode = async (code: string) => {
+export const findBySecretCode = async (
+  code: string,
+): Promise<ApiResponse<SearchBySecretCodeResult>> => {
   const { data, error } = await apiClient.get<SearchBySecretCodeResult>(
     `/loan-requests/search?secret_code=${encodeURIComponent(code.toUpperCase())}`,
   );
@@ -103,7 +112,9 @@ export const findBooksBySecretCode = async (code: string) => {
 /**
  * Find profile by secret code
  */
-export const findProfileBySecretCode = async (code: string) => {
+export const findProfileBySecretCode = async (
+  code: string,
+): Promise<ApiResponse<SearchBySecretCodeResult>> => {
   const { data, error } = await findBySecretCode(code);
-  return { data: data?.owner ?? null, error };
+  return { data, error };
 };

@@ -9,7 +9,6 @@ import {
   FlatList,
   ActivityIndicator,
   Platform,
-  Alert,
 } from 'react-native';
 import { useForm, Controller } from 'react-hook-form';
 import * as Haptics from 'expo-haptics';
@@ -25,6 +24,8 @@ import {
 } from 'lucide-react-native';
 import { Theme } from '@/constants/theme';
 import { BorrowerFormData } from '@/types/database';
+import CustomAlert from '@/components/ui/CustomAlert';
+import { useAlert } from '@/hooks/useAlert';
 
 // ── Types ────────────────────────────────────────────────────────────────
 interface ContactItem {
@@ -126,6 +127,7 @@ export default function BorrowerForm({
   submitLabel = "Ajouter l'emprunteur",
 }: BorrowerFormProps) {
   const styles = createStyles(theme);
+  const { alertProps, showAlert } = useAlert();
 
   const [contactModalVisible, setContactModalVisible] = useState(false);
   const [contacts, setContacts] = useState<ContactItem[]>([]);
@@ -151,10 +153,11 @@ export default function BorrowerForm({
       const { status } = await Contacts.requestPermissionsAsync();
       if (status !== 'granted') {
         setContactModalVisible(false);
-        Alert.alert(
-          'Permission refusée',
-          "L'accès aux contacts est nécessaire pour utiliser cette fonctionnalité.",
-        );
+        showAlert({
+          title: 'Permission refusée',
+          message:
+            "L'accès aux contacts est nécessaire pour utiliser cette fonctionnalité.",
+        });
         return;
       }
       const { data } = await Contacts.getContactsAsync({
@@ -176,7 +179,10 @@ export default function BorrowerForm({
       setContacts(formatted);
     } catch (_e) {
       setContactModalVisible(false);
-      Alert.alert('Erreur', 'Impossible de charger les contacts.');
+      showAlert({
+        title: 'Erreur',
+        message: 'Impossible de charger les contacts.',
+      });
     } finally {
       setContactsLoading(false);
     }
@@ -525,6 +531,7 @@ export default function BorrowerForm({
           </View>
         </View>
       </Modal>
+      <CustomAlert {...alertProps} theme={theme} />
     </View>
   );
 }

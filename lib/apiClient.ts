@@ -9,7 +9,7 @@
 import * as SecureStore from 'expo-secure-store';
 
 const API_BASE_URL =
-  (process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://localhost:3000');
+  process.env.EXPO_PUBLIC_API_BASE_URL ?? 'http://localhost:3000';
 
 const ACCESS_TOKEN_KEY = 'bookmate_access_token';
 const REFRESH_TOKEN_KEY = 'bookmate_refresh_token';
@@ -169,7 +169,10 @@ async function request<T>(
       } else {
         return {
           data: null,
-          error: { status: 401, message: 'Session expirée, veuillez vous reconnecter.' },
+          error: {
+            status: 401,
+            message: 'Session expirée, veuillez vous reconnecter.',
+          },
         };
       }
     }
@@ -222,6 +225,9 @@ export const apiClient = {
     options?: Omit<RequestOptions, 'body'>,
   ) => request<T>(path, { ...options, method: 'PATCH', body }),
 
-  delete: <T>(path: string, body?: Record<string, unknown>, options?: Omit<RequestOptions, 'body'>) =>
-    request<T>(path, { ...options, method: 'DELETE', body }),
+  delete: <T>(
+    path: string,
+    body?: Record<string, unknown>,
+    options?: Omit<RequestOptions, 'body'>,
+  ) => request<T>(path, { ...options, method: 'DELETE', body }),
 };

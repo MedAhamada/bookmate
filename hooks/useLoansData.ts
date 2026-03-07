@@ -45,7 +45,9 @@ export function useLoansData() {
   const [receivedRequests, setReceivedRequests] = useState<
     LoanRequestWithDetails[]
   >([]);
-  const [sentRequests, setSentRequests] = useState<LoanRequestWithDetails[]>([]);
+  const [sentRequests, setSentRequests] = useState<LoanRequestWithDetails[]>(
+    [],
+  );
   const [loadingRequests, setLoadingRequests] = useState(true);
   const [pendingCount, setPendingCount] = useState(0);
 
@@ -63,7 +65,9 @@ export function useLoansData() {
       setLoans(MOCK_LOANS);
       setBorrowings(MOCK_BORROWINGS);
       setReceivedRequests(MOCK_RECEIVED_REQUESTS);
-      setSentRequests(MOCK_SENT_REQUESTS as unknown as LoanRequestWithDetails[]);
+      setSentRequests(
+        MOCK_SENT_REQUESTS as unknown as LoanRequestWithDetails[],
+      );
       setPendingCount(
         MOCK_RECEIVED_REQUESTS.filter((r) => r.status === 'pending').length,
       );

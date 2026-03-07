@@ -12,6 +12,7 @@ import { Session, User } from '@/types/auth';
 import { register, login, logout } from '@/lib/authApi';
 import { Profile } from '@/types/database';
 import { getProfile } from '@/lib/profileApi';
+import { useRouter } from 'expo-router';
 
 type ColorScheme = 'light' | 'dark';
 
@@ -40,6 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     systemColorScheme || 'light',
   );
   const [profile, setProfile] = useState<Profile | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     // Restore session from stored token on app launch
@@ -52,10 +54,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
 
         // Fetch current user from the API to validate token
-        const { data, error } = await apiClient.get<{ user: User; session: Session }>('/auth/me');
+        const { data, error } = await apiClient.get<{
+          user: User;
+          session: Session;
+        }>('/auth/me');
         if (error || !data) {
           await tokenStorage.clearAll();
           setLoading(false);
+          router.replace('/(auth)/login');
           return;
         }
 

@@ -1,5 +1,11 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
 import {
   Plus,
   FileText,
@@ -14,31 +20,14 @@ import StarRating from '@/components/StarRating';
 import ReadingProgressBar from '@/components/ReadingProgressBar';
 import ReadingStatsChart from '@/components/ReadingStatsChart';
 import NoteCard, { NoteData } from '@/components/NoteCard';
-import LoanHistoryCard, { LoanHistoryItem } from '@/components/LoanHistoryCard';
+import LoanHistoryCard from '@/components/LoanHistoryCard';
+import { LoanHistoryItem } from '@/components/LoanHistoryCard';
 import { ReadingStatus, PurchaseInfo } from '@/hooks/useBookLocalData';
 import ReadingStatusSelector from '@/components/ReadingStatusSelector';
+import { useBookLoans } from '@/hooks/useBookLoans';
 
 // Mock reading activity data (pages read per day)
 const MOCK_READING_DATA = [15, 32, 0, 45, 28, 12, 38];
-
-// Mock data for loans history
-const MOCK_LOAN_HISTORY: LoanHistoryItem[] = [
-  {
-    id: '1',
-    borrowerName: 'Marie Dupont',
-    loanDate: new Date('2025-12-01'),
-    returnDate: new Date('2025-12-20'),
-    expectedReturnDate: new Date('2025-12-25'),
-    status: 'returned',
-  },
-  {
-    id: '2',
-    borrowerName: 'Jean Martin',
-    loanDate: new Date('2026-01-15'),
-    expectedReturnDate: new Date('2026-02-15'),
-    status: 'active',
-  },
-];
 
 // Helper functions
 export const languageLabel = (code?: string) => {
@@ -360,16 +349,33 @@ export function NotesTab({
 
 interface LoansTabProps {
   theme: Theme;
+  bookId: string;
 }
 
-export function LoansTab({ theme }: LoansTabProps) {
+export function LoansTab({ theme, bookId }: LoansTabProps) {
   const styles = createStyles(theme);
+  const { loans, loading } = useBookLoans(bookId);
+
+  const loanItems: LoanHistoryItem[] = loans.map((loan) => ({
+    id: loan.id,
+    borrowerName: loan.borrower.name,
+    loanDate: new Date(loan.loan_date),
+    returnDate: loan.actual_return_date
+      ? new Date(loan.actual_return_date)
+      : undefined,
+    expectedReturnDate: new Date(loan.expected_return_date),
+    status: loan.status,
+  }));
 
   return (
     <View style={styles.tabContent}>
       <Text style={styles.tabHeaderTitle}>Historique des prêts</Text>
 
-      {MOCK_LOAN_HISTORY.length === 0 ? (
+      {loading ? (
+        <View style={styles.emptyState}>
+          <ActivityIndicator size="large" color={theme.primary} />
+        </View>
+      ) : loanItems.length === 0 ? (
         <View style={styles.emptyState}>
           <History size={48} color={theme.textTertiary} />
           <Text style={styles.emptyStateText}>Aucun prêt</Text>
@@ -378,7 +384,7 @@ export function LoansTab({ theme }: LoansTabProps) {
           </Text>
         </View>
       ) : (
-        MOCK_LOAN_HISTORY.map((loan) => (
+        loanItems.map((loan) => (
           <LoanHistoryCard key={loan.id} loan={loan} theme={theme} />
         ))
       )}

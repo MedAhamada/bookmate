@@ -5,7 +5,6 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
-  Alert,
   TextStyle,
   StyleProp,
   Image,
@@ -26,11 +25,15 @@ import {
   Edit2,
   Zap,
   Camera,
+  Eye,
+  EyeOff,
 } from 'lucide-react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Edge } from 'react-native-safe-area-context';
 import EditProfileModal from '@/components/EditProfileModal';
+import CustomAlert from '@/components/ui/CustomAlert';
+import { useAlert } from '@/hooks/useAlert';
 import {
   fetchUserStats,
   pickAndUploadAvatar,
@@ -52,6 +55,7 @@ export default function ProfileScreen() {
   const router = useRouter();
 
   const [editModalVisible, setEditModalVisible] = useState(false);
+  const { alertProps, showAlert } = useAlert();
   const [refreshing, setRefreshing] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [stats, setStats] = useState({
@@ -60,6 +64,7 @@ export default function ProfileScreen() {
     borrowersCount: 0,
   });
   const [loadingStats, setLoadingStats] = useState(true);
+  const [showSecretCode, setShowSecretCode] = useState(false);
 
   // Load stats when user changes or component mounts
   useEffect(() => {
@@ -117,24 +122,31 @@ export default function ProfileScreen() {
         await refreshProfile();
       }
     } catch (e) {
-      Alert.alert('Erreur', 'Impossible de changer la photo de profil.');
+      showAlert({
+        title: 'Erreur',
+        message: 'Impossible de changer la photo de profil.',
+      });
     } finally {
       setUploadingAvatar(false);
     }
   };
 
   const handleSignOut = () => {
-    Alert.alert('Déconnexion', 'Êtes-vous sûr de vouloir vous déconnecter ?', [
-      { text: 'Annuler', style: 'cancel' },
-      {
-        text: 'Déconnexion',
-        style: 'destructive',
-        onPress: async () => {
-          await signOut();
-          router.replace('/(auth)/login');
+    showAlert({
+      title: 'Déconnexion',
+      message: 'Êtes-vous sûr de vouloir vous déconnecter ?',
+      buttons: [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Déconnexion',
+          style: 'destructive',
+          onPress: async () => {
+            await signOut();
+            router.replace('/(auth)/login');
+          },
         },
-      },
-    ]);
+      ],
+    });
   };
 
   const handleCopyCode = async () => {
@@ -150,16 +162,20 @@ export default function ProfileScreen() {
         const mod = await import('expo-clipboard');
         await mod.setStringAsync(profile.secret_code);
       }
-      Alert.alert(
-        'Copié',
-        'Le code confidentiel a été copié dans le presse-papiers.',
-      );
+      showAlert({
+        title: 'Copié',
+        message: 'Le code confidentiel a été copié dans le presse-papiers.',
+      });
     } catch (e) {
-      Alert.alert(
-        'Erreur',
-        'Impossible de copier le code sur cette plateforme.',
-      );
+      showAlert({
+        title: 'Erreur',
+        message: 'Impossible de copier le code sur cette plateforme.',
+      });
     }
+  };
+
+  const handleToggleSecretCode = () => {
+    setShowSecretCode((prev) => !prev);
   };
 
   return (
@@ -355,13 +371,17 @@ export default function ProfileScreen() {
                     },
                   ]}
                 >
-                  {profile?.secret_code ?? '-'}
+                  {showSecretCode ? profile?.secret_code : '•••••'}
                 </Text>
                 <TouchableOpacity
-                  onPress={handleCopyCode}
+                  onPress={handleToggleSecretCode}
                   disabled={!profile?.secret_code}
                 >
-                  <Text style={[styles.link, { fontSize: 14 }]}>Copier</Text>
+                  {showSecretCode ? (
+                    <EyeOff size={24} color={theme.textSecondary} />
+                  ) : (
+                    <Eye size={24} color={theme.textSecondary} />
+                  )}
                 </TouchableOpacity>
               </View>
             </View>
@@ -415,6 +435,8 @@ export default function ProfileScreen() {
         onProfileUpdated={handleProfileUpdated}
         colorScheme={colorScheme}
       />
+
+      <CustomAlert {...alertProps} theme={theme} />
     </SafeAreaView>
   );
 }

@@ -7,8 +7,16 @@ export const findLoans = async () => {
 };
 
 export const findLoansWithDetails = async () => {
-  const { data, error } =
-    await apiClient.get<LoanWithDetails[]>('/loans/with-details');
+  const { data, error } = await apiClient.get<LoanWithDetails[]>(
+    '/loans/with-details',
+  );
+  return { data, error };
+};
+
+export const findLoansByBook = async (bookId: string) => {
+  const { data, error } = await apiClient.get<LoanWithDetails[]>(
+    `/loans/with-details?book_id=${bookId}`,
+  );
   return { data, error };
 };
 

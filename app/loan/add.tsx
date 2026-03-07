@@ -9,7 +9,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Alert,
   StyleProp,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -31,6 +30,8 @@ import {
   parseDateYMD,
 } from '@/util/date';
 import SearchableSelect from '@/components/SearchableSelect';
+import CustomAlert from '@/components/ui/CustomAlert';
+import { useAlert } from '@/hooks/useAlert';
 
 function formatDateYMD(date: Date): string {
   const year = date.getFullYear();
@@ -48,6 +49,7 @@ export default function AddLoanScreen() {
 
   const [loading, setLoading] = useState(false);
   const [loadingData, setLoadingData] = useState(true);
+  const { alertProps, showAlert } = useAlert();
   const [books, setBooks] = useState<Book[]>([]);
   const [borrowers, setBorrowers] = useState<Borrower[]>([]);
   const [selectedBookId, setSelectedBookId] = useState<string>(
@@ -82,7 +84,10 @@ export default function AddLoanScreen() {
       setBorrowers(borrowersRes.data || []);
     } catch (error) {
       console.error('Error fetching data:', error);
-      Alert.alert('Erreur', 'Impossible de charger les données');
+      showAlert({
+        title: 'Erreur',
+        message: 'Impossible de charger les données',
+      });
     } finally {
       setLoadingData(false);
     }
@@ -127,11 +132,16 @@ export default function AddLoanScreen() {
 
       if (error) throw error;
 
-      Alert.alert('Succès', 'Le prêt a été enregistré', [
-        { text: 'OK', onPress: () => router.back() },
-      ]);
+      showAlert({
+        title: 'Succès',
+        message: 'Le prêt a été enregistré',
+        buttons: [{ text: 'OK', onPress: () => router.back() }],
+      });
     } catch (error: any) {
-      Alert.alert('Erreur', error.message || 'Une erreur est survenue');
+      showAlert({
+        title: 'Erreur',
+        message: error.message || 'Une erreur est survenue',
+      });
     } finally {
       setLoading(false);
     }
@@ -350,6 +360,7 @@ export default function AddLoanScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+      <CustomAlert {...alertProps} theme={theme} />
     </SafeAreaView>
   );
 }

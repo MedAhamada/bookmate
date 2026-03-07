@@ -63,8 +63,8 @@ export default function ScanBarcodeScreen() {
                     genre: bookInfo.genre || '',
                     language: bookInfo.language || '',
                     publisher: bookInfo.publisher || '',
-                    publishedDate: bookInfo.publishedDate || '',
-                    pageCount: bookInfo.pageCount?.toString() || '',
+                    publication_date: bookInfo.publication_date || '',
+                    page_count: bookInfo.page_count?.toString() || '',
                   },
                 });
               },

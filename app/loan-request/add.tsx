@@ -9,7 +9,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Alert,
   Image,
   FlatList,
   StyleProp,
@@ -22,16 +21,19 @@ import {
   findProfileBySecretCode,
   createLoanRequest,
 } from '@/lib/api';
-import { Book } from '@/types/database';
+import { Book, Profile } from '@/types/database';
 import { ArrowLeft, Search, BookOpen, Send, User } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
+import CustomAlert from '@/components/ui/CustomAlert';
+import { useAlert } from '@/hooks/useAlert';
 
 export default function AddLoanRequestScreen() {
   const { user, colorScheme } = useAuth();
   const theme = colorScheme === 'dark' ? darkTheme : lightTheme;
   const styles: StyleProp<any> = createStyles(theme);
   const router = useRouter();
+  const { alertProps, showAlert } = useAlert();
 
   // Step 1: search by secret code
   const [secretCode, setSecretCode] = useState('');
@@ -53,10 +55,11 @@ export default function AddLoanRequestScreen() {
   const handleSearch = async () => {
     const code = secretCode.trim().toUpperCase();
     if (!code || code.length < 3) {
-      Alert.alert(
-        'Erreur',
-        'Veuillez saisir un code secret valide (au moins 3 caractères)',
-      );
+      showAlert({
+        title: 'Erreur',
+        message:
+          'Veuillez saisir un code secret valide (au moins 3 caractères)',
+      });
       return;
     }
 
@@ -68,39 +71,41 @@ export default function AddLoanRequestScreen() {
 
     try {
       // Fetch profile and books sequentially to avoid Promise.all type issues
-      const profileRes = await findProfileBySecretCode(code);
-      const booksRes = await findBooksBySecretCode(code);
+      const profileResult = await findProfileBySecretCode(code);
+      // const booksRes = await findBooksBySecretCode(code);
 
-      if (profileRes.error) throw profileRes.error;
-      if (booksRes.error) throw booksRes.error;
+      if (profileResult.error) throw profileResult.error;
+      const profile = profileResult.data?.profile;
+      const books = profileResult.data?.books;
 
-      if (!profileRes.data) {
-        Alert.alert(
-          'Introuvable',
-          'Aucun utilisateur trouvé avec ce code secret.',
-        );
+      if (!profile) {
+        showAlert({
+          title: 'Introuvable',
+          message: 'Aucun utilisateur trouvé avec ce code secret.',
+        });
         setSearchDone(true);
         return;
       }
 
       // Prevent requesting from yourself
-      if (profileRes.data.user_id === user?.id) {
-        Alert.alert(
-          'Erreur',
-          'Vous ne pouvez pas demander un prêt à vous-même.',
-        );
+      if (profile.user_id === user?.id) {
+        showAlert({
+          title: 'Erreur',
+          message: 'Vous ne pouvez pas demander un prêt à vous-même.',
+        });
         setSearchDone(true);
         return;
       }
 
-      setOwnerProfile(profileRes.data);
-      setAvailableBooks((booksRes.data as Book[]) || []);
+      setOwnerProfile(profile);
+      setAvailableBooks((books as Book[]) || []);
       setSearchDone(true);
     } catch (error: any) {
-      Alert.alert(
-        'Erreur',
-        error.message || 'Une erreur est survenue lors de la recherche',
-      );
+      showAlert({
+        title: 'Erreur',
+        message:
+          error.message || 'Une erreur est survenue lors de la recherche',
+      });
       setSearchDone(true);
     } finally {
       setSearching(false);
@@ -121,20 +126,25 @@ export default function AddLoanRequestScreen() {
       if (error) {
         // Check for unique constraint violation (duplicate pending request)
         if ((error as any)?.code === '23505') {
-          Alert.alert(
-            'Demande existante',
-            'Vous avez déjà une demande en attente pour ce livre.',
-          );
+          showAlert({
+            title: 'Demande existante',
+            message: 'Vous avez déjà une demande en attente pour ce livre.',
+          });
           return;
         }
         throw error;
       }
 
-      Alert.alert('Succès', 'Votre demande de prêt a été envoyée !', [
-        { text: 'OK', onPress: () => router.back() },
-      ]);
+      showAlert({
+        title: 'Succès',
+        message: 'Votre demande de prêt a été envoyée !',
+        buttons: [{ text: 'OK', onPress: () => router.back() }],
+      });
     } catch (error: any) {
-      Alert.alert('Erreur', error.message || 'Une erreur est survenue');
+      showAlert({
+        title: 'Erreur',
+        message: error.message || 'Une erreur est survenue',
+      });
     } finally {
       setSending(false);
     }
@@ -350,6 +360,7 @@ export default function AddLoanRequestScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+      <CustomAlert {...alertProps} theme={theme} />
     </SafeAreaView>
   );
 }

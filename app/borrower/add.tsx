@@ -6,7 +6,6 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   TouchableOpacity,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -18,6 +17,8 @@ import { ArrowLeft, Users } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import BorrowerForm from '@/components/BorrowerForm';
+import CustomAlert from '@/components/ui/CustomAlert';
+import { useAlert } from '@/hooks/useAlert';
 
 export default function AddBorrowerScreen() {
   const { user, colorScheme } = useAuth();
@@ -26,6 +27,7 @@ export default function AddBorrowerScreen() {
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
+  const { alertProps, showAlert } = useAlert();
 
   const handleSubmit = async (data: BorrowerFormData) => {
     setLoading(true);
@@ -39,11 +41,16 @@ export default function AddBorrowerScreen() {
 
       if (error) throw error;
 
-      Alert.alert('Succès', "L'emprunteur a été ajouté", [
-        { text: 'OK', onPress: () => router.back() },
-      ]);
+      showAlert({
+        title: 'Succès',
+        message: "L'emprunteur a été ajouté",
+        buttons: [{ text: 'OK', onPress: () => router.back() }],
+      });
     } catch (error: any) {
-      Alert.alert('Erreur', error.message || 'Une erreur est survenue');
+      showAlert({
+        title: 'Erreur',
+        message: error.message || 'Une erreur est survenue',
+      });
     } finally {
       setLoading(false);
     }
@@ -94,6 +101,7 @@ export default function AddBorrowerScreen() {
           />
         </ScrollView>
       </KeyboardAvoidingView>
+      <CustomAlert {...alertProps} theme={theme} />
     </SafeAreaView>
   );
 }

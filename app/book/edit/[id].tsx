@@ -65,6 +65,9 @@ export default function EditBookScreen() {
           language: data.language || 'fr',
           condition: data.condition || 'good',
           copies: typeof data.copies === 'number' ? data.copies : 1,
+          publisher: (data as any).publisher || '',
+          pageCount: (data as any).page_count || undefined,
+          publishedDate: (data as any).published_date || '',
         });
       }
     } catch (error) {
@@ -92,6 +95,9 @@ export default function EditBookScreen() {
           condition: submittedData.condition || 'good',
           copies:
             typeof submittedData.copies === 'number' ? submittedData.copies : 1,
+          publisher: submittedData.publisher?.trim() || null,
+          page_count: submittedData.pageCount,
+          publication_date: submittedData.publishedDate?.trim() || null,
         } as any,
       );
 

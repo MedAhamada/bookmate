@@ -14,7 +14,6 @@ interface AuthResponseData {
 }
 
 export const register = async (email: string, password: string) => {
-
   const { data, error } = await apiClient.post<AuthResponseData>(
     '/auth/register',
     { email, password },

@@ -9,7 +9,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Alert,
   StyleProp,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -25,6 +24,8 @@ import {
   getDefaultReturnDate,
   parseDateYMD,
 } from '@/util/date';
+import CustomAlert from '@/components/ui/CustomAlert';
+import { useAlert } from '@/hooks/useAlert';
 
 function formatDateYMD(date: Date): string {
   const year = date.getFullYear();
@@ -40,6 +41,7 @@ export default function AddBorrowingScreen() {
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
+  const { alertProps, showAlert } = useAlert();
   const [bookTitle, setBookTitle] = useState('');
   const [bookAuthor, setBookAuthor] = useState('');
   const [lenderName, setLenderName] = useState('');
@@ -86,11 +88,16 @@ export default function AddBorrowingScreen() {
 
       if (error) throw error;
 
-      Alert.alert('Succès', "L'emprunt a été enregistré", [
-        { text: 'OK', onPress: () => router.back() },
-      ]);
+      showAlert({
+        title: 'Succès',
+        message: "L'emprunt a été enregistré",
+        buttons: [{ text: 'OK', onPress: () => router.back() }],
+      });
     } catch (error: any) {
-      Alert.alert('Erreur', error.message || 'Une erreur est survenue');
+      showAlert({
+        title: 'Erreur',
+        message: error.message || 'Une erreur est survenue',
+      });
     } finally {
       setLoading(false);
     }
@@ -277,6 +284,7 @@ export default function AddBorrowingScreen() {
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+      <CustomAlert {...alertProps} theme={theme} />
     </SafeAreaView>
   );
 }
