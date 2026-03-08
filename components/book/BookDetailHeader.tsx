@@ -5,7 +5,6 @@ import {
   TouchableOpacity,
   Dimensions,
   TextStyle,
-  ActivityIndicator,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated from 'react-native-reanimated';
@@ -18,7 +17,6 @@ import {
   BookOpen,
   HandHelping,
   CheckCircle,
-  Image,
 } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';

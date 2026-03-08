@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback } from 'react';
 import {
   View,
   Text,
@@ -36,12 +36,6 @@ import CoverUrlModal from '@/components/CoverUrlModal';
 
 // Components
 import BookDetailTabs, { TabKey } from '@/components/BookDetailTabs';
-import AddContentModal from '@/components/AddContentModal';
-import EditPurchaseInfoModal from '@/components/EditPurchaseInfoModal';
-import EditDescriptionModal from '@/components/EditDescriptionModal';
-import EditBookInfoModal, {
-  BookInfoData,
-} from '@/components/EditBookInfoModal';
 import BookDetailHeader, {
   HEADER_MAX_HEIGHT,
 } from '@/components/book/BookDetailHeader';
@@ -74,10 +68,6 @@ export default function BookDetailScreen() {
 
   // UI states
   const [activeTab, setActiveTab] = useState<TabKey>('details');
-  const [noteModalVisible, setNoteModalVisible] = useState(false);
-  const [purchaseModalVisible, setPurchaseModalVisible] = useState(false);
-  const [descriptionModalVisible, setDescriptionModalVisible] = useState(false);
-  const [bookInfoModalVisible, setBookInfoModalVisible] = useState(false);
   const [coverLoading, setCoverLoading] = useState(false);
   const [coverMenuVisible, setCoverMenuVisible] = useState(false);
   const [coverUrlModalVisible, setCoverUrlModalVisible] = useState(false);
@@ -92,7 +82,6 @@ export default function BookDetailScreen() {
     setRating,
     setCurrentPage,
     setTotalPages,
-    addNote,
     deleteNote,
     clearLocalData,
     readingStatus,
@@ -107,6 +96,12 @@ export default function BookDetailScreen() {
     coverAnimatedStyle,
     titleAnimatedStyle,
   } = useBookDetailAnimations();
+
+  useLayoutEffect(() => {
+    if (id) {
+      fetchBook();
+    }
+  }, [id]);
 
   useEffect(() => {
     if (id) {
@@ -428,9 +423,35 @@ export default function BookDetailScreen() {
             book={book}
             theme={theme}
             purchaseInfo={purchaseInfo}
-            onEditPurchaseInfo={() => setPurchaseModalVisible(true)}
-            onEditDescription={() => setDescriptionModalVisible(true)}
-            onEditBookInfo={() => setBookInfoModalVisible(true)}
+            onEditPurchaseInfo={() =>
+              router.push({
+                pathname: '/book/edit-purchase-info',
+                params: { id, purchaseInfo: JSON.stringify(purchaseInfo) },
+              })
+            }
+            onEditDescription={() =>
+              router.push({
+                pathname: '/book/edit-description',
+                params: { id, description: book?.description || '' },
+              })
+            }
+            onEditBookInfo={() =>
+              router.push({
+                pathname: '/book/edit-book-info',
+                params: {
+                  id,
+                  bookInfo: JSON.stringify({
+                    genre: book?.genre || '',
+                    language: book?.language ?? 'fr',
+                    condition: book?.condition ?? 'good',
+                    copies: book?.copies ?? 1,
+                    page_count: book?.page_count ?? null,
+                    publisher: book?.publisher ?? '',
+                    publication_date: book?.publication_date ?? '',
+                  }),
+                },
+              })
+            }
           />
         );
       case 'reading':
@@ -452,7 +473,7 @@ export default function BookDetailScreen() {
           <NotesTab
             theme={theme}
             notes={notes}
-            onAddNote={() => setNoteModalVisible(true)}
+            onAddNote={() => router.push(`/book/add-note?id=${id}`)}
             onDeleteNote={handleDeleteNote}
           />
         );
@@ -518,46 +539,7 @@ export default function BookDetailScreen() {
         {renderTabContent()}
       </AnimatedScrollView>
 
-      {/* Add Note Modal */}
-      <AddContentModal
-        visible={noteModalVisible}
-        type={'note'}
-        onClose={() => setNoteModalVisible(false)}
-        onSubmit={addNote}
-        theme={theme}
-      />
 
-      {/* Edit Purchase Info Modal */}
-      <EditPurchaseInfoModal
-        visible={purchaseModalVisible}
-        purchaseInfo={purchaseInfo}
-        onClose={() => setPurchaseModalVisible(false)}
-        onSave={setPurchaseInfo}
-        theme={theme}
-      />
-
-      {/* Edit Description Modal */}
-      <EditDescriptionModal
-        visible={descriptionModalVisible}
-        description={book?.description || ''}
-        onClose={() => setDescriptionModalVisible(false)}
-        onSave={handleSaveDescription}
-        theme={theme}
-      />
-
-      {/* Edit Book Info Modal */}
-      <EditBookInfoModal
-        visible={bookInfoModalVisible}
-        bookInfo={{
-          genre: book?.genre || '',
-          language: book?.language ?? 'fr',
-          condition: book?.condition ?? 'good',
-          copies: book?.copies ?? 1,
-        }}
-        onClose={() => setBookInfoModalVisible(false)}
-        onSave={handleSaveBookInfo}
-        theme={theme}
-      />
 
       {/* Cover Change Bottom Sheet */}
       <ActionMenuBottomSheet

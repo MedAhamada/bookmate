@@ -161,6 +161,21 @@ export function DetailsTab({
         </View>
 
         <View style={styles.detailRow}>
+          <Text style={styles.detailLabel}>Pages</Text>
+          <Text style={styles.detailValue}>{book.page_count ?? 'N/A'}</Text>
+        </View>
+
+        <View style={styles.detailRow}>
+          <Text style={styles.detailLabel}>Éditeur</Text>
+          <Text style={styles.detailValue}>{book.publisher || 'N/A'}</Text>
+        </View>
+
+        <View style={styles.detailRow}>
+          <Text style={styles.detailLabel}>Date de publication</Text>
+          <Text style={styles.detailValue}>{book.publication_date || 'N/A'}</Text>
+        </View>
+
+        <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>Date d'ajout</Text>
           <Text style={styles.detailValue}>
             {new Date(book.added_date).toLocaleDateString('fr-FR')}

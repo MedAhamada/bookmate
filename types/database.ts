@@ -20,6 +20,9 @@ export interface Book {
   language?: BookLanguage;
   condition?: BookCondition;
   copies?: number;
+  page_count?: number;
+  publisher?: string;
+  publication_date?: string;
   added_date: string;
   created_at: string;
   updated_at: string;
