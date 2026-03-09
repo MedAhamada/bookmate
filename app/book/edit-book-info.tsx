@@ -77,7 +77,9 @@ export default function EditBookInfoScreen() {
   useEffect(() => {
     if (bookInfoStr) {
       try {
-        const info = JSON.parse(Array.isArray(bookInfoStr) ? bookInfoStr[0] : bookInfoStr) as BookInfoData;
+        const info = JSON.parse(
+          Array.isArray(bookInfoStr) ? bookInfoStr[0] : bookInfoStr,
+        ) as BookInfoData;
         reset({
           genre: info.genre || '',
           language: info.language || 'fr',
@@ -102,13 +104,14 @@ export default function EditBookInfoScreen() {
 
     setLoading(true);
     try {
-
       const bookInfo: BookInfoData = {
         genre: data.genre || undefined,
         language: data.language,
         condition: data.condition,
         copies: data.copies ? parseInt(data.copies.toString(), 10) : undefined,
-        page_count: data.page_count ? parseInt(data.page_count.toString(), 10) : undefined,
+        page_count: data.page_count
+          ? parseInt(data.page_count.toString(), 10)
+          : undefined,
         publisher: data.publisher || undefined,
         publication_date: data.publication_date || undefined,
       };
@@ -211,10 +214,13 @@ export default function EditBookInfoScreen() {
                         disabled={loading}
                       >
                         <Text
-                          style={[
-                            styles.optionButtonText,
-                            value === option.value && styles.optionButtonTextActive,
-                          ] as TextStyle}
+                          style={
+                            [
+                              styles.optionButtonText,
+                              value === option.value &&
+                                styles.optionButtonTextActive,
+                            ] as TextStyle
+                          }
                         >
                           {option.label}
                         </Text>
@@ -244,10 +250,13 @@ export default function EditBookInfoScreen() {
                         disabled={loading}
                       >
                         <Text
-                          style={[
-                            styles.optionButtonText,
-                            value === option.value && styles.optionButtonTextActive,
-                          ] as TextStyle}
+                          style={
+                            [
+                              styles.optionButtonText,
+                              value === option.value &&
+                                styles.optionButtonTextActive,
+                            ] as TextStyle
+                          }
                         >
                           {option.label}
                         </Text>
@@ -268,7 +277,9 @@ export default function EditBookInfoScreen() {
                   <TextInput
                     style={styles.input}
                     value={value ? value.toString() : ''}
-                    onChangeText={(text) => onChange(text ? parseInt(text, 10) : undefined)}
+                    onChangeText={(text) =>
+                      onChange(text ? parseInt(text, 10) : undefined)
+                    }
                     placeholder="1"
                     placeholderTextColor={theme.textTertiary}
                     keyboardType="number-pad"
@@ -288,7 +299,9 @@ export default function EditBookInfoScreen() {
                   <TextInput
                     style={styles.input}
                     value={value ? value.toString() : ''}
-                    onChangeText={(text) => onChange(text ? parseInt(text, 10) : undefined)}
+                    onChangeText={(text) =>
+                      onChange(text ? parseInt(text, 10) : undefined)
+                    }
                     placeholder="Ex: 350"
                     placeholderTextColor={theme.textTertiary}
                     keyboardType="number-pad"
@@ -345,12 +358,14 @@ export default function EditBookInfoScreen() {
             onPress={handleClose}
             disabled={loading}
           >
-            <Text style={styles.cancelButtonText as TextStyle}>
-              Annuler
-            </Text>
+            <Text style={styles.cancelButtonText as TextStyle}>Annuler</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.button, styles.saveButton, loading && styles.buttonDisabled]}
+            style={[
+              styles.button,
+              styles.saveButton,
+              loading && styles.buttonDisabled,
+            ]}
             onPress={handleSubmit(onSubmit)}
             disabled={loading}
           >
@@ -494,4 +509,3 @@ const createStyles = (theme: Theme, bottomInset: number) =>
       color: '#FFFFFF',
     },
   });
-

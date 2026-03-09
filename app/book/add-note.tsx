@@ -12,13 +12,7 @@ import {
   StatusBar,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import {
-  X,
-  FileText,
-  BookOpen,
-  Type,
-  AlignLeft,
-} from 'lucide-react-native';
+import { X, FileText, BookOpen, Type, AlignLeft } from 'lucide-react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme, Theme } from '@/constants/theme';
@@ -90,18 +84,13 @@ export default function AddNoteScreen() {
               <Icon size={22} color={iconColor} />
             </View>
             <View>
-              <Text style={styles.modalTitle as TextStyle}>
-                {modalTitle}
-              </Text>
+              <Text style={styles.modalTitle as TextStyle}>{modalTitle}</Text>
               <Text style={styles.modalSubtitle as TextStyle}>
                 Notez vos réflexions
               </Text>
             </View>
           </View>
-          <TouchableOpacity
-            onPress={handleClose}
-            style={styles.closeButton}
-          >
+          <TouchableOpacity onPress={handleClose} style={styles.closeButton}>
             <X size={24} color={theme.textSecondary} />
           </TouchableOpacity>
         </View>
@@ -118,9 +107,7 @@ export default function AddNoteScreen() {
               <View style={styles.labelRow}>
                 <Type size={16} color={theme.textTertiary} />
                 <Text style={styles.label as TextStyle}>Titre</Text>
-                <Text style={styles.optional as TextStyle}>
-                  optionnel
-                </Text>
+                <Text style={styles.optional as TextStyle}>optionnel</Text>
               </View>
               <TextInput
                 style={styles.input}
@@ -136,9 +123,7 @@ export default function AddNoteScreen() {
             <View style={styles.inputGroup}>
               <View style={styles.labelRow}>
                 <AlignLeft size={16} color={theme.textTertiary} />
-                <Text style={styles.label as TextStyle}>
-                  Contenu
-                </Text>
+                <Text style={styles.label as TextStyle}>Contenu</Text>
                 <Text style={styles.required as TextStyle}>*</Text>
               </View>
               <View style={styles.textAreaContainer}>
@@ -156,7 +141,8 @@ export default function AddNoteScreen() {
             <View style={styles.tipsContainer}>
               <BookOpen size={16} color={theme.textTertiary} />
               <Text style={styles.tipsText as TextStyle}>
-                Astuce : Notez vos impressions à chaud, vos questions ou les liens avec d'autres lectures.
+                Astuce : Notez vos impressions à chaud, vos questions ou les
+                liens avec d'autres lectures.
               </Text>
             </View>
           </View>
@@ -164,13 +150,8 @@ export default function AddNoteScreen() {
 
         {/* Actions */}
         <View style={styles.actions}>
-          <TouchableOpacity
-            style={styles.cancelButton}
-            onPress={handleClose}
-          >
-            <Text style={styles.cancelButtonText as TextStyle}>
-              Annuler
-            </Text>
+          <TouchableOpacity style={styles.cancelButton} onPress={handleClose}>
+            <Text style={styles.cancelButtonText as TextStyle}>Annuler</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[
@@ -341,4 +322,3 @@ const createStyles = (theme: Theme, bottomInset: number) =>
       color: '#FFFFFF',
     },
   });
-

@@ -36,7 +36,11 @@ export default function EditDescriptionScreen() {
 
   useEffect(() => {
     if (initialDescription) {
-      setText(Array.isArray(initialDescription) ? initialDescription[0] : initialDescription);
+      setText(
+        Array.isArray(initialDescription)
+          ? initialDescription[0]
+          : initialDescription,
+      );
     }
   }, [initialDescription]);
 
@@ -124,12 +128,14 @@ export default function EditDescriptionScreen() {
             onPress={handleClose}
             disabled={loading}
           >
-            <Text style={styles.cancelButtonText as TextStyle}>
-              Annuler
-            </Text>
+            <Text style={styles.cancelButtonText as TextStyle}>Annuler</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.button, styles.saveButton, loading && styles.buttonDisabled]}
+            style={[
+              styles.button,
+              styles.saveButton,
+              loading && styles.buttonDisabled,
+            ]}
             onPress={handleSave}
             disabled={loading}
           >
@@ -242,4 +248,3 @@ const createStyles = (theme: Theme, bottomInset: number) =>
       color: '#FFFFFF',
     },
   });
-

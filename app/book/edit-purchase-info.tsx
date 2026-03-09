@@ -47,7 +47,9 @@ export default function EditPurchaseInfoScreen() {
   useEffect(() => {
     if (purchaseInfoStr) {
       try {
-        const info = JSON.parse(Array.isArray(purchaseInfoStr) ? purchaseInfoStr[0] : purchaseInfoStr) as PurchaseInfo;
+        const info = JSON.parse(
+          Array.isArray(purchaseInfoStr) ? purchaseInfoStr[0] : purchaseInfoStr,
+        ) as PurchaseInfo;
         setPrice(info.price?.toString() || '');
         setSeller(info.seller || '');
         setPurchaseDate(formatDateInput(info.purchaseDate || ''));
@@ -88,7 +90,8 @@ export default function EditPurchaseInfoScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       showAlert({
         title: 'Erreur',
-        message: error.message || 'Impossible de sauvegarder les informations d\'achat',
+        message:
+          error.message || "Impossible de sauvegarder les informations d'achat",
       });
     } finally {
       setLoading(false);
@@ -194,12 +197,14 @@ export default function EditPurchaseInfoScreen() {
             onPress={handleClose}
             disabled={loading}
           >
-            <Text style={styles.cancelButtonText as TextStyle}>
-              Annuler
-            </Text>
+            <Text style={styles.cancelButtonText as TextStyle}>Annuler</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            style={[styles.button, styles.saveButton, loading && styles.buttonDisabled]}
+            style={[
+              styles.button,
+              styles.saveButton,
+              loading && styles.buttonDisabled,
+            ]}
             onPress={handleSave}
             disabled={loading}
           >
@@ -332,4 +337,3 @@ const createStyles = (theme: Theme, bottomInset: number) =>
       color: '#FFFFFF',
     },
   });
-

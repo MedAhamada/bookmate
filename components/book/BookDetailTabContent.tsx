@@ -172,7 +172,9 @@ export function DetailsTab({
 
         <View style={styles.detailRow}>
           <Text style={styles.detailLabel}>Date de publication</Text>
-          <Text style={styles.detailValue}>{book.publication_date || 'N/A'}</Text>
+          <Text style={styles.detailValue}>
+            {book.publication_date || 'N/A'}
+          </Text>
         </View>
 
         <View style={styles.detailRow}>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -14,8 +14,8 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAuth } from '@/contexts/AuthContext';
 import { lightTheme, darkTheme } from '@/constants/theme';
-import { createBorrowing } from '@/lib/api';
-import { ArrowLeft, BookMarked } from 'lucide-react-native';
+import { createBorrowing, findAvailableBooks } from '@/lib/api';
+import { ArrowLeft, BookMarked, Plus } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Edge, SafeAreaView } from 'react-native-safe-area-context';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -26,12 +26,19 @@ import {
 } from '@/util/date';
 import CustomAlert from '@/components/ui/CustomAlert';
 import { useAlert } from '@/hooks/useAlert';
+import { useForm, Controller } from 'react-hook-form';
+import SearchableSelect from '@/components/SearchableSelect';
+import { Book, BorrowingFormData } from '@/types/database';
 
 function formatDateYMD(date: Date): string {
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, '0');
   const day = String(date.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
+}
+
+interface BorrowingFormFields extends BorrowingFormData {
+  book_id?: string;
 }
 
 export default function AddBorrowingScreen() {
@@ -41,49 +48,79 @@ export default function AddBorrowingScreen() {
   const router = useRouter();
 
   const [loading, setLoading] = useState(false);
+  const [loadingData, setLoadingData] = useState(true);
   const { alertProps, showAlert } = useAlert();
-  const [bookTitle, setBookTitle] = useState('');
-  const [bookAuthor, setBookAuthor] = useState('');
-  const [lenderName, setLenderName] = useState('');
+  const [books, setBooks] = useState<Book[]>([]);
   const defaultReturnDate = getDefaultReturnDate();
-  const [expectedReturnDate, setExpectedReturnDate] =
-    useState(defaultReturnDate);
   const [selectedReturnDate, setSelectedReturnDate] = useState(() =>
     parseDateYMD(defaultReturnDate),
   );
   const [showDatePicker, setShowDatePicker] = useState(false);
-  const [notes, setNotes] = useState('');
-  const [errors, setErrors] = useState<any>({});
 
-  const validateForm = (): boolean => {
-    const newErrors: any = {};
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+    setValue,
+  } = useForm<BorrowingFormFields>({
+    defaultValues: {
+      book_id: '',
+      book_title: '',
+      book_author: '',
+      lender_name: '',
+      expected_return_date: defaultReturnDate,
+      notes: '',
+    },
+  });
 
-    if (!bookTitle.trim()) {
-      newErrors.bookTitle = 'Le titre du livre est requis';
-    }
-    if (!lenderName.trim()) {
-      newErrors.lenderName = 'Le nom du prêteur est requis';
-    }
-    if (!expectedReturnDate) {
-      newErrors.date = 'Veuillez saisir une date de retour prévue';
-    }
+  useEffect(() => {
+    fetchBooks();
+  }, []);
 
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+  const fetchBooks = async () => {
+    try {
+      const result = await findAvailableBooks();
+      if (result.error) throw result.error;
+      setBooks(result.data || []);
+    } catch (error) {
+      console.error('Erreur lors du chargement des livres:', error);
+      showAlert({
+        title: 'Erreur',
+        message: 'Impossible de charger les livres',
+      });
+    } finally {
+      setLoadingData(false);
+    }
   };
 
-  const handleSubmit = async () => {
-    if (!validateForm()) return;
+  const handleSelectBook = (bookId: string) => {
+    const selectedBook = books.find((b) => b.id === bookId);
+    if (selectedBook) {
+      setValue('book_id', bookId);
+      setValue('book_title', selectedBook.title);
+      setValue('book_author', selectedBook.authors || '');
+    }
+  };
+
+  const onSubmit = async (data: BorrowingFormFields) => {
+    if (!data.expected_return_date) {
+      showAlert({
+        title: 'Erreur',
+        message: 'Veuillez sélectionner une date de retour',
+      });
+      return;
+    }
 
     setLoading(true);
     try {
       const { error } = await createBorrowing({
-        book_title: bookTitle.trim(),
-        book_author: bookAuthor.trim() || undefined,
-        lender_name: lenderName.trim(),
-        expected_return_date: new Date(expectedReturnDate).toISOString(),
+        book_title: data.book_title,
+        book_author: data.book_author || undefined,
+        lender_name: data.lender_name.trim(),
+        expected_return_date: new Date(data.expected_return_date).toISOString(),
         borrow_date: new Date().toISOString(),
-        notes: notes.trim() || undefined,
+        notes: data.notes?.trim() || undefined,
+        book_id: data.book_id || undefined,
       });
 
       if (error) throw error;
@@ -102,6 +139,14 @@ export default function AddBorrowingScreen() {
       setLoading(false);
     }
   };
+
+  if (loadingData) {
+    return (
+      <View style={[styles.container, styles.centerContent]}>
+        <ActivityIndicator size="large" color={theme.primary} />
+      </View>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container} edges={['top'] as Edge[]}>
@@ -140,138 +185,176 @@ export default function AddBorrowingScreen() {
           </View>
 
           <View style={styles.form}>
+            {/* Sélection du livre */}
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>
-                Titre du livre <Text style={styles.required}>*</Text>
-              </Text>
-              <TextInput
-                style={[styles.input, errors.bookTitle && styles.inputError]}
-                placeholder="Titre du livre emprunté..."
-                placeholderTextColor={theme.textTertiary}
-                value={bookTitle}
-                onChangeText={(text) => {
-                  setBookTitle(text);
-                  if (errors.bookTitle)
-                    setErrors((prev: any) => ({
-                      ...prev,
-                      bookTitle: undefined,
-                    }));
-                }}
-                editable={!loading}
-              />
-              {errors.bookTitle && (
-                <Text style={styles.errorText}>{errors.bookTitle}</Text>
+              <View style={styles.labelRow}>
+                <Text style={styles.label}>
+                  Livre <Text style={styles.required}>*</Text>
+                </Text>
+                <TouchableOpacity
+                  onPress={() => router.push('/book/add')}
+                  disabled={loading}
+                >
+                  <Plus size={20} color={theme.secondary} />
+                </TouchableOpacity>
+              </View>
+              {books.length === 0 ? (
+                <Text style={styles.noDataText}>
+                  Aucun livre disponible. Ajoutez d'abord des livres à votre
+                  bibliothèque.
+                </Text>
+              ) : (
+                <Controller
+                  control={control}
+                  name="book_id"
+                  rules={{ required: 'Veuillez sélectionner un livre' }}
+                  render={({ field: { value } }) => (
+                    <SearchableSelect
+                      items={books.map((book) => ({
+                        id: book.id,
+                        label: book.title,
+                        subtitle: book.authors,
+                      }))}
+                      selectedId={value || ''}
+                      onSelect={handleSelectBook}
+                      placeholder="Sélectionner un livre..."
+                      searchPlaceholder="Rechercher par titre, auteur..."
+                      theme={theme}
+                      disabled={loading}
+                      error={!!errors.book_id}
+                      noItemsText="Aucun livre trouvé"
+                    />
+                  )}
+                />
+              )}
+              {errors.book_id && (
+                <Text style={styles.errorText}>{errors.book_id.message}</Text>
               )}
             </View>
 
-            <View style={styles.inputGroup}>
-              <Text style={styles.label}>Auteur (optionnel)</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Auteur du livre..."
-                placeholderTextColor={theme.textTertiary}
-                value={bookAuthor}
-                onChangeText={setBookAuthor}
-                editable={!loading}
-              />
-            </View>
-
+            {/* Prêteur */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
                 Prêté par <Text style={styles.required}>*</Text>
               </Text>
-              <TextInput
-                style={[styles.input, errors.lenderName && styles.inputError]}
-                placeholder="Nom de la personne qui vous prête..."
-                placeholderTextColor={theme.textTertiary}
-                value={lenderName}
-                onChangeText={(text) => {
-                  setLenderName(text);
-                  if (errors.lenderName)
-                    setErrors((prev: any) => ({
-                      ...prev,
-                      lenderName: undefined,
-                    }));
-                }}
-                editable={!loading}
+              <Controller
+                control={control}
+                name="lender_name"
+                rules={{ required: 'Le nom du prêteur est requis' }}
+                render={({ field: { onChange, onBlur, value } }) => (
+                  <>
+                    <TextInput
+                      style={[
+                        styles.input,
+                        errors.lender_name && styles.inputError,
+                      ]}
+                      placeholder="Nom de la personne qui vous prête..."
+                      placeholderTextColor={theme.textTertiary}
+                      value={value}
+                      onChangeText={onChange}
+                      onBlur={onBlur}
+                      editable={!loading}
+                    />
+                    {errors.lender_name && (
+                      <Text style={styles.errorText}>
+                        {errors.lender_name.message}
+                      </Text>
+                    )}
+                  </>
+                )}
               />
-              {errors.lenderName && (
-                <Text style={styles.errorText}>{errors.lenderName}</Text>
-              )}
             </View>
 
+            {/* Date de retour */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>
                 Date de retour prévue <Text style={styles.required}>*</Text>
               </Text>
-              <TouchableOpacity
-                style={[
-                  styles.input,
-                  styles.dateButton,
-                  errors.date && styles.inputError,
-                ]}
-                onPress={() => setShowDatePicker(true)}
-                disabled={loading}
-              >
-                <Text
-                  style={
-                    expectedReturnDate
-                      ? styles.dateText
-                      : [styles.dateText, styles.datePlaceholder]
-                  }
-                >
-                  {expectedReturnDate
-                    ? formatDateDisplay(selectedReturnDate)
-                    : formatDateDisplay(parseDateYMD(getDefaultReturnDate()))}
-                </Text>
-              </TouchableOpacity>
-              {showDatePicker && (
-                <DateTimePicker
-                  value={selectedReturnDate}
-                  mode="date"
-                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                  onChange={(_, date) => {
-                    if (Platform.OS !== 'ios') setShowDatePicker(false);
-                    if (date) {
-                      setSelectedReturnDate(date);
-                      setExpectedReturnDate(formatDateYMD(date));
-                      if (errors.date)
-                        setErrors((prev: any) => ({
-                          ...prev,
-                          date: undefined,
-                        }));
-                    }
-                  }}
-                />
-              )}
-              <Text style={styles.helperText}>Format: JJ/MM/AAAA</Text>
-              {errors.date && (
-                <Text style={styles.errorText}>{errors.date}</Text>
-              )}
+              <Controller
+                control={control}
+                name="expected_return_date"
+                rules={{
+                  required: 'Veuillez saisir une date de retour prévue',
+                }}
+                render={({ field: { onChange, value } }) => (
+                  <>
+                    <TouchableOpacity
+                      style={[
+                        styles.input,
+                        styles.dateButton,
+                        errors.expected_return_date && styles.inputError,
+                      ]}
+                      onPress={() => setShowDatePicker(true)}
+                      disabled={loading}
+                    >
+                      <Text
+                        style={
+                          value
+                            ? styles.dateText
+                            : [styles.dateText, styles.datePlaceholder]
+                        }
+                      >
+                        {value
+                          ? formatDateDisplay(parseDateYMD(value))
+                          : formatDateDisplay(selectedReturnDate)}
+                      </Text>
+                    </TouchableOpacity>
+                    {showDatePicker && (
+                      <DateTimePicker
+                        value={selectedReturnDate}
+                        mode="date"
+                        display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                        onChange={(_, date) => {
+                          if (Platform.OS !== 'ios') {
+                            setShowDatePicker(false);
+                          }
+                          if (date) {
+                            setSelectedReturnDate(date);
+                            onChange(formatDateYMD(date));
+                          }
+                        }}
+                      />
+                    )}
+                    <Text style={styles.helperText}>Format: JJ/MM/AAAA</Text>
+                    {errors.expected_return_date && (
+                      <Text style={styles.errorText}>
+                        {errors.expected_return_date.message}
+                      </Text>
+                    )}
+                  </>
+                )}
+              />
             </View>
 
+            {/* Notes */}
             <View style={styles.inputGroup}>
               <Text style={styles.label}>Notes (optionnel)</Text>
-              <TextInput
-                style={[styles.input, styles.textArea]}
-                placeholder="Notes supplémentaires..."
-                placeholderTextColor={theme.textTertiary}
-                value={notes}
-                onChangeText={setNotes}
-                multiline
-                numberOfLines={4}
-                textAlignVertical="top"
-                editable={!loading}
+              <Controller
+                control={control}
+                name="notes"
+                render={({ field: { onChange, value } }) => (
+                  <TextInput
+                    style={[styles.input, styles.textArea]}
+                    placeholder="Notes supplémentaires..."
+                    placeholderTextColor={theme.textTertiary}
+                    value={value}
+                    onChangeText={onChange}
+                    multiline
+                    numberOfLines={4}
+                    textAlignVertical="top"
+                    editable={!loading}
+                  />
+                )}
               />
             </View>
 
             <TouchableOpacity
               style={[
                 styles.submitButton,
-                loading && styles.submitButtonDisabled,
+                (loading || books.length === 0) && styles.submitButtonDisabled,
               ]}
-              onPress={handleSubmit}
-              disabled={loading}
+              onPress={handleSubmit(onSubmit)}
+              disabled={loading || books.length === 0}
             >
               {loading ? (
                 <ActivityIndicator color="#FFFFFF" />
@@ -294,6 +377,10 @@ const createStyles = (theme: typeof lightTheme) =>
     container: {
       flex: 1,
       backgroundColor: theme.background,
+    },
+    centerContent: {
+      justifyContent: 'center',
+      alignItems: 'center',
     },
     scroll: {
       flex: 1,
@@ -349,6 +436,11 @@ const createStyles = (theme: typeof lightTheme) =>
     inputGroup: {
       gap: 8,
     },
+    labelRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
     label: {
       fontSize: 14,
       fontWeight: '600',
@@ -392,6 +484,11 @@ const createStyles = (theme: typeof lightTheme) =>
     errorText: {
       fontSize: 12,
       color: theme.error,
+    },
+    noDataText: {
+      fontSize: 14,
+      color: theme.textSecondary,
+      fontStyle: 'italic',
     },
     submitButton: {
       height: 48,

@@ -1,4 +1,9 @@
-import React, { useState, useEffect, useLayoutEffect, useCallback } from 'react';
+import React, {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useCallback,
+} from 'react';
 import {
   View,
   Text,
@@ -538,8 +543,6 @@ export default function BookDetailScreen() {
         {/* Tab Content */}
         {renderTabContent()}
       </AnimatedScrollView>
-
-
 
       {/* Cover Change Bottom Sheet */}
       <ActionMenuBottomSheet

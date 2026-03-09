@@ -117,6 +117,7 @@ export type BorrowingStatus = 'active' | 'returned';
 export interface Borrowing {
   id: string;
   user_id: string;
+  book_id: string;
   book_title: string;
   book_author?: string;
   lender_name: string;
